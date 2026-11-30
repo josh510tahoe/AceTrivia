@@ -1,248 +1,252 @@
-import { initFirebase } from "/firebase-config.js";
+import {
+  buildPromptCatalog,
+  generateSlate,
+  scorePromptAnswer,
+  getRarestAnswers
+} from "/prompts.js";
 
 const SHOT_CLOCK_SECONDS = 25;
-const STORAGE_KEY = "acetrivia_poc_stats_v1";
+const SERVES_PER_MATCH = 7;
+const PROFILE_STORAGE_KEY = "acetrivia_profile_v2";
+const MATCH_STORAGE_PREFIX = "acetrivia_match_v2:";
 
-/**
- * Curated Open Era (1968–present) singles Grand Slam champions grouped by
- * trivia rarity tier for the Hello World proof of concept.
- */
-const CHAMPIONS = [
-  // Tier 1: Household Name (25 pts)
-  { name: "Roger Federer", tour: "ATP", tier: "Household Name", points: 25, fact: "20 Grand Slam singles titles (8 Wimbledon, 6 Australian Open, 5 US Open, 1 Roland-Garros).", aliases: ["federer", "fed"] },
-  { name: "Rafael Nadal", tour: "ATP", tier: "Household Name", points: 25, fact: "22 Grand Slam singles titles, including a record 14 Roland-Garros crowns.", aliases: ["nadal", "rafa", "rafa nadal"] },
-  { name: "Novak Djokovic", tour: "ATP", tier: "Household Name", points: 25, fact: "24 Grand Slam singles titles, including 10 Australian Open crowns.", aliases: ["djokovic", "nole"] },
-  { name: "Serena Williams", tour: "WTA", tier: "Household Name", points: 25, fact: "23 Open Era Grand Slam singles titles across all four majors.", aliases: ["serena"] },
-  { name: "Steffi Graf", tour: "WTA", tier: "Household Name", points: 25, fact: "22 Grand Slam singles titles and the 1988 Calendar Golden Slam.", aliases: ["graf"] },
-  { name: "Martina Navratilova", tour: "WTA", tier: "Household Name", points: 25, fact: "18 Grand Slam singles titles, including 9 at Wimbledon.", aliases: ["navratilova"] },
-  { name: "Chris Evert", tour: "WTA", tier: "Household Name", points: 25, fact: "18 Grand Slam singles titles, including 7 at Roland-Garros.", aliases: ["evert"] },
-  { name: "Pete Sampras", tour: "ATP", tier: "Household Name", points: 25, fact: "14 Grand Slam singles titles, including 7 Wimbledon championships.", aliases: ["sampras"] },
-  { name: "Andre Agassi", tour: "ATP", tier: "Household Name", points: 25, fact: "8 Grand Slam singles titles and a Career Golden Slam.", aliases: ["agassi"] },
-  { name: "Bjorn Borg", tour: "ATP", tier: "Household Name", points: 25, fact: "11 Grand Slam singles titles (6 Roland-Garros, 5 consecutive Wimbledons).", aliases: ["borg", "bjorn borg"] },
-  { name: "John McEnroe", tour: "ATP", tier: "Household Name", points: 25, fact: "7 Grand Slam singles titles (4 US Open, 3 Wimbledon).", aliases: ["mcenroe"] },
-  { name: "Jimmy Connors", tour: "ATP", tier: "Household Name", points: 25, fact: "8 Grand Slam singles titles, including 5 US Open titles on three surfaces.", aliases: ["connors"] },
-  { name: "Venus Williams", tour: "WTA", tier: "Household Name", points: 25, fact: "7 Grand Slam singles titles (5 Wimbledon, 2 US Open).", aliases: ["venus"] },
-  { name: "Billie Jean King", tour: "WTA", tier: "Household Name", points: 25, fact: "8 Open Era singles Slams (12 overall) and trailblazer of the WTA.", aliases: ["bjk", "billie jean"] },
-  { name: "Carlos Alcaraz", tour: "ATP", tier: "Household Name", points: 25, fact: "Multi-Slam champion with titles at the US Open, Wimbledon, and Roland-Garros.", aliases: ["alcaraz", "carlitos"] },
-  { name: "Jannik Sinner", tour: "ATP", tier: "Household Name", points: 25, fact: "Multi-Slam champion who broke through at the 2024 Australian Open.", aliases: ["sinner"] },
-  { name: "Iga Swiatek", tour: "WTA", tier: "Household Name", points: 25, fact: "Multi-Slam champion and dominant clay-court force at Roland-Garros.", aliases: ["swiatek", "iga"] },
-  { name: "Coco Gauff", tour: "WTA", tier: "Household Name", points: 25, fact: "Multi-Slam champion who won her first major at the 2023 US Open.", aliases: ["gauff", "coco"] },
-  { name: "Aryna Sabalenka", tour: "WTA", tier: "Household Name", points: 25, fact: "Multi-Slam champion with titles at the Australian Open and US Open.", aliases: ["sabalenka"] },
-
-  // Tier 2: Fan Favorite (50 pts)
-  { name: "Andy Murray", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "3 Grand Slam singles titles (2012 US Open, 2013 & 2016 Wimbledon).", aliases: ["murray"] },
-  { name: "Maria Sharapova", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "5 Grand Slam singles titles and a Career Grand Slam.", aliases: ["sharapova"] },
-  { name: "Naomi Osaka", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "4 Grand Slam singles titles (2 US Open, 2 Australian Open).", aliases: ["osaka"] },
-  { name: "Stan Wawrinka", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "3 Grand Slam singles titles (Australian Open, Roland-Garros, US Open).", aliases: ["wawrinka", "stan the man"] },
-  { name: "Monica Seles", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "9 Grand Slam singles titles, winning 8 before turning 20.", aliases: ["seles"] },
-  { name: "Ivan Lendl", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "8 Grand Slam singles titles across 19 major finals.", aliases: ["lendl"] },
-  { name: "Boris Becker", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "6 Grand Slam singles titles; won Wimbledon in 1985 at age 17.", aliases: ["becker"] },
-  { name: "Stefan Edberg", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "6 Grand Slam singles titles (2 Australian Open, 2 Wimbledon, 2 US Open).", aliases: ["edberg"] },
-  { name: "Rod Laver", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "5 Open Era singles Slams, including the 1969 Calendar Grand Slam.", aliases: ["laver"] },
-  { name: "Arthur Ashe", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "3 Grand Slam singles titles (1968 US Open, 1970 Australian Open, 1975 Wimbledon).", aliases: ["ashe"] },
-  { name: "Martina Hingis", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "5 Grand Slam singles titles (3 Australian Open, 1 Wimbledon, 1 US Open).", aliases: ["hingis"] },
-  { name: "Justine Henin", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "7 Grand Slam singles titles, including 4 at Roland-Garros.", aliases: ["henin", "justine henin-hardenne"] },
-  { name: "Kim Clijsters", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "4 Grand Slam singles titles (3 US Open, 1 Australian Open).", aliases: ["clijsters"] },
-  { name: "Juan Martin del Potro", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "2009 US Open champion, defeating Nadal and Federer back-to-back.", aliases: ["del potro", "delpo"] },
-  { name: "Andy Roddick", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "2003 US Open champion and 4-time major finalist.", aliases: ["roddick"] },
-  { name: "Daniil Medvedev", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "2021 US Open champion, stopping Novak Djokovic's Calendar Slam bid.", aliases: ["medvedev"] },
-  { name: "Dominic Thiem", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "2020 US Open champion after coming back from two sets down.", aliases: ["thiem"] },
-  { name: "Ashleigh Barty", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "3 Grand Slam singles titles on all three surfaces (Roland-Garros, Wimbledon, AO).", aliases: ["barty", "ash barty"] },
-  { name: "Simona Halep", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "2 Grand Slam singles titles (2018 Roland-Garros, 2019 Wimbledon).", aliases: ["halep"] },
-  { name: "Garbine Muguruza", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "2 Grand Slam singles titles (2016 Roland-Garros, 2017 Wimbledon).", aliases: ["muguruza"] },
-  { name: "Angelique Kerber", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "3 Grand Slam singles titles (2016 AO & US Open, 2018 Wimbledon).", aliases: ["kerber"] },
-  { name: "Victoria Azarenka", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "Back-to-back Australian Open champion in 2012 and 2013.", aliases: ["azarenka", "vika"] },
-  { name: "Caroline Wozniacki", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "2018 Australian Open champion and former World No. 1.", aliases: ["wozniacki"] },
-  { name: "Lleyton Hewitt", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "2 Grand Slam singles titles (2001 US Open, 2002 Wimbledon).", aliases: ["hewitt"] },
-  { name: "Marat Safin", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "2 Grand Slam singles titles (2000 US Open, 2005 Australian Open).", aliases: ["safin"] },
-  { name: "Gustavo Kuerten", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "3-time Roland-Garros champion (1997, 2000, 2001).", aliases: ["kuerten", "guga"] },
-  { name: "Mats Wilander", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "7 Grand Slam singles titles, winning 3 of 4 majors in 1988.", aliases: ["wilander"] },
-  { name: "Jim Courier", tour: "ATP", tier: "Fan Favorite", points: 50, fact: "4 Grand Slam singles titles (2 Roland-Garros, 2 Australian Open).", aliases: ["courier"] },
-  { name: "Li Na", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "2 Grand Slam singles titles (2011 Roland-Garros, 2014 Australian Open).", aliases: ["na li"] },
-  { name: "Petra Kvitova", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "2-time Wimbledon champion (2011 and 2014).", aliases: ["kvitova"] },
-  { name: "Elena Rybakina", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "2022 Wimbledon singles champion.", aliases: ["rybakina"] },
-  { name: "Bianca Andreescu", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "2019 US Open champion at age 19.", aliases: ["andreescu"] },
-  { name: "Sloane Stephens", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "2017 US Open singles champion.", aliases: ["stephens"] },
-  { name: "Lindsay Davenport", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "3 Grand Slam singles titles (1998 US Open, 1999 Wimbledon, 2000 AO).", aliases: ["davenport"] },
-  { name: "Jennifer Capriati", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "3 Grand Slam singles titles (2001 & 2002 Australian Open, 2001 Roland-Garros).", aliases: ["capriati"] },
-  { name: "Amelie Mauresmo", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "2 Grand Slam singles titles in 2006 (Australian Open and Wimbledon).", aliases: ["mauresmo"] },
-  { name: "Svetlana Kuznetsova", tour: "WTA", tier: "Fan Favorite", points: 50, fact: "2 Grand Slam singles titles (2004 US Open, 2009 Roland-Garros).", aliases: ["kuznetsova"] },
-
-  // Tier 3: Deep Cut (75 pts)
-  { name: "Emma Raducanu", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2021 US Open champion—the first qualifier in Open Era history to win a Slam.", aliases: ["raducanu"] },
-  { name: "Goran Ivanisevic", tour: "ATP", tier: "Deep Cut", points: 75, fact: "2001 Wimbledon champion as a wildcard ranked No. 125.", aliases: ["ivanisevic"] },
-  { name: "Marin Cilic", tour: "ATP", tier: "Deep Cut", points: 75, fact: "2014 US Open champion.", aliases: ["cilic"] },
-  { name: "Michael Chang", tour: "ATP", tier: "Deep Cut", points: 75, fact: "1989 Roland-Garros champion—youngest men's singles Slam winner at 17.", aliases: ["chang"] },
-  { name: "Pat Rafter", tour: "ATP", tier: "Deep Cut", points: 75, fact: "Back-to-back US Open champion in 1997 and 1998.", aliases: ["rafter", "patrick rafter"] },
-  { name: "Yevgeny Kafelnikov", tour: "ATP", tier: "Deep Cut", points: 75, fact: "2 Grand Slam singles titles (1996 Roland-Garros, 1999 Australian Open).", aliases: ["kafelnikov"] },
-  { name: "Juan Carlos Ferrero", tour: "ATP", tier: "Deep Cut", points: 75, fact: "2003 Roland-Garros champion and former World No. 1.", aliases: ["ferrero"] },
-  { name: "Carlos Moya", tour: "ATP", tier: "Deep Cut", points: 75, fact: "1998 Roland-Garros champion.", aliases: ["moya"] },
-  { name: "Pat Cash", tour: "ATP", tier: "Deep Cut", points: 75, fact: "1987 Wimbledon champion, famous for climbing into the player's box.", aliases: ["cash"] },
-  { name: "Michael Stich", tour: "ATP", tier: "Deep Cut", points: 75, fact: "1991 Wimbledon champion, beating Edberg and Becker in straight sets.", aliases: ["stich"] },
-  { name: "Richard Krajicek", tour: "ATP", tier: "Deep Cut", points: 75, fact: "1996 Wimbledon champion—the only man to beat Pete Sampras there in 8 years.", aliases: ["krajicek"] },
-  { name: "Thomas Muster", tour: "ATP", tier: "Deep Cut", points: 75, fact: "1995 Roland-Garros champion and former World No. 1.", aliases: ["muster"] },
-  { name: "Sergi Bruguera", tour: "ATP", tier: "Deep Cut", points: 75, fact: "Back-to-back Roland-Garros champion in 1993 and 1994.", aliases: ["bruguera"] },
-  { name: "Guillermo Vilas", tour: "ATP", tier: "Deep Cut", points: 75, fact: "4 Grand Slam singles titles (1977 Roland-Garros & US Open, 1978–79 AO).", aliases: ["vilas"] },
-  { name: "Ilie Nastase", tour: "ATP", tier: "Deep Cut", points: 75, fact: "2 Grand Slam singles titles (1972 US Open, 1973 Roland-Garros).", aliases: ["nastase"] },
-  { name: "Stan Smith", tour: "ATP", tier: "Deep Cut", points: 75, fact: "2 Grand Slam singles titles (1971 US Open, 1972 Wimbledon).", aliases: ["stan smith"] },
-  { name: "Ken Rosewall", tour: "ATP", tier: "Deep Cut", points: 75, fact: "4 Open Era singles Slams (8 overall), winning the 1972 AO at age 37.", aliases: ["rosewall"] },
-  { name: "John Newcombe", tour: "ATP", tier: "Deep Cut", points: 75, fact: "5 Open Era singles Slams (7 overall).", aliases: ["newcombe"] },
-  { name: "Yannick Noah", tour: "ATP", tier: "Deep Cut", points: 75, fact: "1983 Roland-Garros champion—the most recent French men's singles winner.", aliases: ["noah"] },
-  { name: "Jelena Ostapenko", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2017 Roland-Garros champion as an unseeded 20-year-old.", aliases: ["ostapenko"] },
-  { name: "Barbora Krejcikova", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2 Grand Slam singles titles (2021 Roland-Garros, 2024 Wimbledon).", aliases: ["krejcikova"] },
-  { name: "Marketa Vondrousova", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2023 Wimbledon champion—first unseeded women's champion there in the Open Era.", aliases: ["vondrousova"] },
-  { name: "Sofia Kenin", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2020 Australian Open champion.", aliases: ["kenin"] },
-  { name: "Flavia Pennetta", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2015 US Open champion, retiring from tennis on the trophy stage.", aliases: ["pennetta"] },
-  { name: "Marion Bartoli", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2013 Wimbledon champion without dropping a set.", aliases: ["bartoli"] },
-  { name: "Samantha Stosur", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2011 US Open champion.", aliases: ["stosur", "sam stosur"] },
-  { name: "Francesca Schiavone", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2010 Roland-Garros champion—the first Italian woman to win a Slam singles title.", aliases: ["schiavone"] },
-  { name: "Ana Ivanovic", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2008 Roland-Garros champion and former World No. 1.", aliases: ["ivanovic"] },
-  { name: "Mary Pierce", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2 Grand Slam singles titles (1995 Australian Open, 2000 Roland-Garros).", aliases: ["pierce"] },
-  { name: "Arantxa Sanchez Vicario", tour: "WTA", tier: "Deep Cut", points: 75, fact: "4 Grand Slam singles titles (3 Roland-Garros, 1 US Open).", aliases: ["sanchez vicario", "arantxa sanchez"] },
-  { name: "Gabriela Sabatini", tour: "WTA", tier: "Deep Cut", points: 75, fact: "1990 US Open champion.", aliases: ["sabatini"] },
-  { name: "Conchita Martinez", tour: "WTA", tier: "Deep Cut", points: 75, fact: "1994 Wimbledon champion.", aliases: ["conchita martinez"] },
-  { name: "Jana Novotna", tour: "WTA", tier: "Deep Cut", points: 75, fact: "1998 Wimbledon champion.", aliases: ["novotna"] },
-  { name: "Evonne Goolagong", tour: "WTA", tier: "Deep Cut", points: 75, fact: "7 Grand Slam singles titles (4 Australian Open, 2 Wimbledon, 1 Roland-Garros).", aliases: ["goolagong", "evonne goolagong cawley"] },
-  { name: "Hana Mandlikova", tour: "WTA", tier: "Deep Cut", points: 75, fact: "4 Grand Slam singles titles across three majors.", aliases: ["mandlikova"] },
-  { name: "Tracy Austin", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2-time US Open champion (1979 at age 16, and 1981).", aliases: ["tracy austin"] },
-  { name: "Virginia Wade", tour: "WTA", tier: "Deep Cut", points: 75, fact: "3 Grand Slam singles titles, highlighted by the 1977 Wimbledon centenary.", aliases: ["wade"] },
-  { name: "Margaret Court", tour: "WTA", tier: "Deep Cut", points: 75, fact: "11 Open Era singles Slams (24 overall), including the 1970 Calendar Slam.", aliases: ["margaret court"] },
-  { name: "Madison Keys", tour: "WTA", tier: "Deep Cut", points: 75, fact: "2025 Australian Open singles champion.", aliases: ["keys"] },
-
-  // Tier 4: Ace (100 pts)
-  { name: "Gaston Gaudio", tour: "ATP", tier: "Ace", points: 100, fact: "2004 Roland-Garros champion—saved two match points in an all-Argentine five-set final.", aliases: ["gaudio"] },
-  { name: "Thomas Johansson", tour: "ATP", tier: "Ace", points: 100, fact: "2002 Australian Open champion, defeating Marat Safin in four sets.", aliases: ["johansson"] },
-  { name: "Albert Costa", tour: "ATP", tier: "Ace", points: 100, fact: "2002 Roland-Garros champion.", aliases: ["albert costa"] },
-  { name: "Petr Korda", tour: "ATP", tier: "Ace", points: 100, fact: "1998 Australian Open champion.", aliases: ["korda", "petr korda"] },
-  { name: "Andres Gomez", tour: "ATP", tier: "Ace", points: 100, fact: "1990 Roland-Garros champion from Ecuador.", aliases: ["andres gomez", "gomez"] },
-  { name: "Johan Kriek", tour: "ATP", tier: "Ace", points: 100, fact: "Back-to-back Australian Open champion in 1981 and 1982.", aliases: ["kriek"] },
-  { name: "Brian Teacher", tour: "ATP", tier: "Ace", points: 100, fact: "1980 Australian Open champion.", aliases: ["teacher"] },
-  { name: "Roscoe Tanner", tour: "ATP", tier: "Ace", points: 100, fact: "January 1977 Australian Open champion.", aliases: ["tanner"] },
-  { name: "Vitas Gerulaitis", tour: "ATP", tier: "Ace", points: 100, fact: "December 1977 Australian Open champion.", aliases: ["gerulaitis"] },
-  { name: "Mark Edmondson", tour: "ATP", tier: "Ace", points: 100, fact: "1976 Australian Open champion—lowest-ranked men's Slam winner at No. 212.", aliases: ["edmondson"] },
-  { name: "Manuel Orantes", tour: "ATP", tier: "Ace", points: 100, fact: "1975 US Open champion on green clay at Forest Hills.", aliases: ["orantes"] },
-  { name: "Adriano Panatta", tour: "ATP", tier: "Ace", points: 100, fact: "1976 Roland-Garros champion.", aliases: ["panatta"] },
-  { name: "Jan Kodes", tour: "ATP", tier: "Ace", points: 100, fact: "3 Grand Slam singles titles (1970 & 1971 Roland-Garros, 1973 Wimbledon).", aliases: ["kodes"] },
-  { name: "Andres Gimeno", tour: "ATP", tier: "Ace", points: 100, fact: "1972 Roland-Garros champion at age 34.", aliases: ["gimeno"] },
-  { name: "Iva Majoli", tour: "WTA", tier: "Ace", points: 100, fact: "1997 Roland-Garros champion, ending Martina Hingis's Calendar Slam bid.", aliases: ["majoli"] },
-  { name: "Anastasia Myskina", tour: "WTA", tier: "Ace", points: 100, fact: "2004 Roland-Garros champion—the first Russian woman to win a singles Slam.", aliases: ["myskina"] },
-  { name: "Barbara Jordan", tour: "WTA", tier: "Ace", points: 100, fact: "1979 Australian Open champion.", aliases: ["barbara jordan"] },
-  { name: "Chris O'Neil", tour: "WTA", tier: "Ace", points: 100, fact: "1978 Australian Open champion as an unseeded player.", aliases: ["oneil", "chris oneil", "o'neil"] },
-  { name: "Kerry Melville Reid", tour: "WTA", tier: "Ace", points: 100, fact: "January 1977 Australian Open champion.", aliases: ["kerry reid", "kerry melville", "melville"] },
-  { name: "Sue Barker", tour: "WTA", tier: "Ace", points: 100, fact: "1976 Roland-Garros champion.", aliases: ["barker"] },
-  { name: "Virginia Ruzici", tour: "WTA", tier: "Ace", points: 100, fact: "1978 Roland-Garros champion.", aliases: ["ruzici"] },
-  { name: "Mima Jausovec", tour: "WTA", tier: "Ace", points: 100, fact: "1977 Roland-Garros champion.", aliases: ["jausovec"] },
-  { name: "Ann Haydon-Jones", tour: "WTA", tier: "Ace", points: 100, fact: "1969 Wimbledon champion (3 career singles Slams).", aliases: ["ann jones", "haydon-jones", "haydon jones"] },
-  { name: "Nancy Richey", tour: "WTA", tier: "Ace", points: 100, fact: "1968 Roland-Garros—the very first women's singles Slam of the Open Era.", aliases: ["richey"] }
-];
-
-// Normalize strings for diacritic- and punctuation-tolerant matching.
+// Utilities
 function normalize(value) {
   return value
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
 
-const LOOKUP = new Map();
-for (const champ of CHAMPIONS) {
-  LOOKUP.set(normalize(champ.name), champ);
-  for (const alias of champ.aliases || []) {
-    LOOKUP.set(normalize(alias), champ);
-  }
+function formatDateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
-// DOM elements
-const statusEl = document.getElementById("firebase-status");
+function getTodayKey() {
+  return formatDateKey(new Date());
+}
+
+function formatDisplayDate(dateKey) {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+function getRecentDateKeys(days = 14) {
+  const keys = [];
+  const base = new Date();
+  for (let i = 0; i < days; i++) {
+    const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
+    keys.push(formatDateKey(dt));
+  }
+  return keys;
+}
+
+// DOM refs
+const modeSubtitleEl = document.getElementById("mode-subtitle");
+const dailyBtn = document.getElementById("daily-btn");
+const archiveBtn = document.getElementById("archive-btn");
+const practiceBtn = document.getElementById("practice-btn");
+const rulesBtn = document.getElementById("rules-btn");
+
 const clockEl = document.getElementById("shot-clock");
 const clockStateEl = document.getElementById("clock-state");
 const clockBarEl = document.getElementById("clock-bar");
 const clockTrackEl = document.querySelector(".clock-track");
-const statBestEl = document.getElementById("stat-best");
+const statScoreEl = document.getElementById("stat-score");
 const statStreakEl = document.getElementById("stat-streak");
-const statAcesEl = document.getElementById("stat-aces");
+const statBestEl = document.getElementById("stat-best");
+
+const serveStripEl = document.getElementById("serve-strip");
+const playCardEl = document.getElementById("play-card");
+const serveCounterEl = document.getElementById("serve-counter");
+const promptCategoryEl = document.getElementById("prompt-category");
+const promptPoolCountEl = document.getElementById("prompt-pool-count");
+const promptHeadingEl = document.getElementById("prompt-heading");
+const promptHintEl = document.getElementById("prompt-hint");
+
 const formEl = document.getElementById("guess-form");
 const inputEl = document.getElementById("player-input");
+const suggestionsEl = document.getElementById("suggestions-list");
 const submitBtn = document.getElementById("submit-btn");
-const resetBtn = document.getElementById("reset-btn");
-const resultPanel = document.getElementById("result-panel");
+const passBtn = document.getElementById("pass-btn");
+const inputHintEl = document.getElementById("input-hint");
+
+const resultPanelEl = document.getElementById("result-panel");
 const resultTierEl = document.getElementById("result-tier");
 const resultNameEl = document.getElementById("result-name");
 const resultPointsEl = document.getElementById("result-points");
 const resultDetailEl = document.getElementById("result-detail");
 const rarerPicksEl = document.getElementById("rarer-picks");
+const rarerLabelEl = document.getElementById("rarer-label");
 const rarerPicksListEl = document.getElementById("rarer-picks-list");
-const historySection = document.getElementById("history-section");
-const historyList = document.getElementById("history-list");
-const clearHistoryBtn = document.getElementById("clear-history-btn");
+const nextServeBtn = document.getElementById("next-serve-btn");
 
-// Game state
+const summaryCardEl = document.getElementById("summary-card");
+const summaryKickerEl = document.getElementById("summary-kicker");
+const summaryTotalEl = document.getElementById("summary-total");
+const summaryAccuracyEl = document.getElementById("summary-accuracy");
+const summaryAcesEl = document.getElementById("summary-aces");
+const summaryAvgEl = document.getElementById("summary-avg");
+const shareBtn = document.getElementById("share-btn");
+const playPracticeBtn = document.getElementById("play-practice-btn");
+const openArchiveBtn = document.getElementById("open-archive-btn");
+const breakdownListEl = document.getElementById("breakdown-list");
+const datasetFooterEl = document.getElementById("dataset-footer");
+
+const archiveModalEl = document.getElementById("archive-modal");
+const archiveListEl = document.getElementById("archive-list");
+const rulesModalEl = document.getElementById("rules-modal");
+
+// App state
+let players = [];
+let playerById = new Map();
+let playerByNorm = new Map();
+let lastNameIndex = new Map(); // unambiguous last names
+let catalog = [];
+
+let currentMode = "daily"; // "daily" | "archive" | "practice"
+let currentSeedKey = "";
+let currentDateKey = getTodayKey();
+let slate = [];
+let results = []; // array of length <= 7: { promptId, playerId, playerName, points, tier, tierKey, elapsed, reason }
+let usedPlayerIds = new Set();
+let activeServeIndex = 0;
+let serveResolved = false;
+
+// Shot clock state
 let remainingMs = SHOT_CLOCK_SECONDS * 1000;
 let timerId = null;
 let lastTick = 0;
-let roundEnded = false;
 
-function loadStats() {
+// Autocomplete state
+let currentSuggestions = [];
+let highlightedIndex = -1;
+
+// Persistence
+function loadProfile() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { best: 0, streak: 0, aces: 0, history: [] };
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (!raw) return { bestDaily: 0, streak: 0, lastDailyCompleted: null, completedDates: {} };
     const parsed = JSON.parse(raw);
     return {
-      best: Number(parsed.best) || 0,
+      bestDaily: Number(parsed.bestDaily) || 0,
       streak: Number(parsed.streak) || 0,
-      aces: Number(parsed.aces) || 0,
-      history: Array.isArray(parsed.history) ? parsed.history.slice(0, 6) : []
+      lastDailyCompleted: parsed.lastDailyCompleted || null,
+      completedDates: parsed.completedDates && typeof parsed.completedDates === "object" ? parsed.completedDates : {}
     };
   } catch {
-    return { best: 0, streak: 0, aces: 0, history: [] };
+    return { bestDaily: 0, streak: 0, lastDailyCompleted: null, completedDates: {} };
   }
 }
 
-let stats = loadStats();
+let profile = loadProfile();
 
-function saveStats() {
+function saveProfile() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
   } catch {
-    // Ignore storage quota / privacy mode errors.
+    // Ignore private browsing storage errors.
   }
 }
 
-function renderStats() {
-  statBestEl.textContent = String(stats.best);
-  statStreakEl.textContent = String(stats.streak);
-  statAcesEl.textContent = String(stats.aces);
+function loadMatchState(seedKey) {
+  try {
+    const raw = localStorage.getItem(MATCH_STORAGE_PREFIX + seedKey);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
 
-  if (stats.history.length === 0) {
-    historySection.hidden = true;
-    return;
+function saveMatchState() {
+  if (currentMode === "practice") return;
+  try {
+    localStorage.setItem(
+      MATCH_STORAGE_PREFIX + currentSeedKey,
+      JSON.stringify({
+        dateKey: currentDateKey,
+        results
+      })
+    );
+  } catch {
+    // Ignore storage quota errors.
+  }
+}
+
+// Player index & search
+function indexPlayers(list) {
+  players = list;
+  playerById = new Map();
+  playerByNorm = new Map();
+  const lastCounts = new Map();
+
+  for (const p of players) {
+    playerById.set(p.id, p);
+    playerByNorm.set(p.k, p);
+    const tokens = p.k.split(" ");
+    const last = tokens[tokens.length - 1];
+    if (last && last.length >= 3) {
+      lastCounts.set(last, (lastCounts.get(last) || 0) + 1);
+    }
   }
 
-  historySection.hidden = false;
-  historyList.innerHTML = "";
-  for (const item of stats.history) {
-    const li = document.createElement("li");
-    li.className = "history-row";
+  lastNameIndex = new Map();
+  for (const p of players) {
+    const tokens = p.k.split(" ");
+    const last = tokens[tokens.length - 1];
+    if (lastCounts.get(last) === 1) {
+      lastNameIndex.set(last, p);
+    }
+  }
+}
 
-    const label = document.createElement("span");
-    label.textContent = item.label;
+function searchPlayers(query) {
+  const q = normalize(query);
+  if (q.length < 2) return [];
 
-    const meta = document.createElement("span");
-    meta.className = "history-meta";
+  const exactOrStarts = [];
+  const tokenStarts = [];
+  const contains = [];
 
-    const tierSpan = document.createElement("span");
-    tierSpan.textContent = item.tier;
+  for (const p of players) {
+    if (p.k === q || p.k.startsWith(q)) {
+      exactOrStarts.push(p);
+    } else if (p.k.split(" ").some((tok) => tok.startsWith(q))) {
+      tokenStarts.push(p);
+    } else if (p.k.includes(q)) {
+      contains.push(p);
+    }
+  }
 
-    const scoreSpan = document.createElement("span");
-    scoreSpan.className = `history-score${item.points === 0 ? " is-zero" : ""}`;
-    scoreSpan.textContent = `${item.points} pts`;
+  const byProminence = (a, b) => a.rar - b.rar || a.n.localeCompare(b.n);
+  exactOrStarts.sort(byProminence);
+  tokenStarts.sort(byProminence);
+  contains.sort(byProminence);
 
-    meta.append(tierSpan, scoreSpan);
-    li.append(label, meta);
-    historyList.appendChild(li);
+  return [...exactOrStarts, ...tokenStarts, ...contains].slice(0, 7);
+}
+
+function resolveTypedPlayer(raw) {
+  const q = normalize(raw);
+  if (!q) return null;
+  if (playerByNorm.has(q)) return playerByNorm.get(q);
+  if (lastNameIndex.has(q)) return lastNameIndex.get(q);
+  const matches = searchPlayers(raw);
+  if (matches.length === 1) return matches[0];
+  return null;
+}
+
+// Shot clock
+function stopClock() {
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
   }
 }
 
@@ -256,22 +260,14 @@ function updateClockUI() {
 
   const isDanger = seconds <= 6;
   const isWarning = !isDanger && seconds <= 12;
-
   clockEl.classList.toggle("is-danger", isDanger);
   clockEl.classList.toggle("is-warning", isWarning);
   clockBarEl.classList.toggle("is-danger", isDanger);
   clockBarEl.classList.toggle("is-warning", isWarning);
 }
 
-function stopClock() {
-  if (timerId !== null) {
-    clearInterval(timerId);
-    timerId = null;
-  }
-}
-
 function startClock() {
-  if (timerId !== null || roundEnded) return;
+  if (timerId !== null || serveResolved) return;
   lastTick = performance.now();
   clockStateEl.textContent = "Clock running";
   timerId = setInterval(() => {
@@ -279,164 +275,643 @@ function startClock() {
     remainingMs = Math.max(0, remainingMs - (now - lastTick));
     lastTick = now;
     updateClockUI();
-
     if (remainingMs <= 0) {
       stopClock();
-      finishRound(null, "Time Violation");
+      resolveServe(null, "Time Violation");
     }
   }, 60);
 }
 
-function sampleRarerPicks(minPoints) {
-  const pool = CHAMPIONS.filter((c) => c.points > minPoints);
-  const copy = [...pool];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy.slice(0, 3);
+// UI rendering
+function getMatchTotal() {
+  return results.reduce((sum, r) => sum + r.points, 0);
 }
 
-function tierBadgeClass(tier) {
-  if (tier === "Ace") return "tier-badge tier-ace";
-  if (tier === "Deep Cut") return "tier-badge tier-deep";
-  if (tier === "Fan Favorite") return "tier-badge tier-fan";
-  if (tier === "Fault" || tier === "Time Violation") return "tier-badge tier-miss";
+function renderScoreboard() {
+  statScoreEl.textContent = String(getMatchTotal());
+  statStreakEl.textContent = String(profile.streak);
+  statBestEl.textContent = String(profile.bestDaily);
+}
+
+function renderServeStrip() {
+  serveStripEl.innerHTML = "";
+  for (let i = 0; i < SERVES_PER_MATCH; i++) {
+    const pip = document.createElement("div");
+    pip.className = "serve-pip";
+    const res = results[i];
+
+    if (res) {
+      pip.classList.add(res.points === 0 ? "is-miss" : `is-${res.tierKey}`);
+    } else if (i === activeServeIndex && results.length < SERVES_PER_MATCH) {
+      pip.classList.add("is-current");
+    }
+
+    const num = document.createElement("span");
+    num.className = "serve-pip-num";
+    num.textContent = `S${i + 1}`;
+
+    const val = document.createElement("span");
+    val.className = "serve-pip-val";
+    val.textContent = res ? (res.points > 0 ? `+${res.points}` : "0") : "—";
+
+    pip.append(num, val);
+    serveStripEl.appendChild(pip);
+  }
+}
+
+function hideSuggestions() {
+  currentSuggestions = [];
+  highlightedIndex = -1;
+  suggestionsEl.hidden = true;
+  suggestionsEl.innerHTML = "";
+  inputEl.setAttribute("aria-expanded", "false");
+}
+
+function renderSuggestions(list) {
+  currentSuggestions = list;
+  highlightedIndex = -1;
+
+  if (list.length === 0) {
+    hideSuggestions();
+    return;
+  }
+
+  suggestionsEl.innerHTML = "";
+  list.forEach((player, idx) => {
+    const li = document.createElement("li");
+    const isUsed = usedPlayerIds.has(player.id);
+    li.className = `suggestion-item${isUsed ? " is-used" : ""}`;
+    li.setAttribute("role", "option");
+    li.dataset.index = String(idx);
+
+    const nameSpan = document.createElement("span");
+    nameSpan.textContent = player.n;
+
+    const metaSpan = document.createElement("span");
+    metaSpan.className = "suggestion-meta";
+    const cSpan = document.createElement("span");
+    cSpan.textContent = player.c;
+    metaSpan.appendChild(cSpan);
+
+    if (isUsed) {
+      const usedPill = document.createElement("span");
+      usedPill.className = "used-pill";
+      usedPill.textContent = "Used";
+      metaSpan.appendChild(usedPill);
+    }
+
+    li.append(nameSpan, metaSpan);
+
+    li.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      if (isUsed || serveResolved) return;
+      selectSuggestion(player);
+    });
+
+    suggestionsEl.appendChild(li);
+  });
+
+  suggestionsEl.hidden = false;
+  inputEl.setAttribute("aria-expanded", "true");
+}
+
+function updateHighlightedSuggestion() {
+  const items = suggestionsEl.querySelectorAll(".suggestion-item");
+  items.forEach((el, idx) => {
+    el.classList.toggle("is-highlighted", idx === highlightedIndex);
+  });
+}
+
+function selectSuggestion(player) {
+  inputEl.value = player.n;
+  hideSuggestions();
+  submitPlayer(player, player.n);
+}
+
+function renderActiveServe() {
+  if (results.length >= SERVES_PER_MATCH) {
+    renderSummary();
+    return;
+  }
+
+  playCardEl.hidden = false;
+  summaryCardEl.hidden = true;
+
+  const prompt = slate[activeServeIndex];
+  serveResolved = false;
+  stopClock();
+  remainingMs = SHOT_CLOCK_SECONDS * 1000;
+  updateClockUI();
+  clockStateEl.textContent = "Starts on first key";
+
+  serveCounterEl.textContent = `Serve ${activeServeIndex + 1} of ${SERVES_PER_MATCH}`;
+  promptCategoryEl.textContent = prompt.categoryLabel;
+  promptPoolCountEl.textContent = `${prompt.validCount} valid answers`;
+  promptHeadingEl.textContent = prompt.text;
+  promptHintEl.textContent = prompt.hint;
+
+  inputEl.disabled = false;
+  submitBtn.disabled = false;
+  passBtn.disabled = false;
+  inputEl.value = "";
+  inputHintEl.textContent =
+    usedPlayerIds.size > 0
+      ? `${usedPlayerIds.size} player${usedPlayerIds.size === 1 ? "" : "s"} already used in this match.`
+      : "No duplicate players across the 7 serves.";
+
+  hideSuggestions();
+  resultPanelEl.hidden = true;
+  renderServeStrip();
+  renderScoreboard();
+  inputEl.focus();
+}
+
+function badgeClassForTier(tierKey) {
+  if (tierKey === "ace") return "tier-badge tier-ace";
+  if (tierKey === "deep") return "tier-badge tier-deep";
+  if (tierKey === "solid") return "tier-badge tier-solid";
+  if (tierKey === "miss") return "tier-badge tier-miss";
   return "tier-badge";
 }
 
-function finishRound(match, missReason = null, rawGuess = "") {
-  roundEnded = true;
+function submitPlayer(player, rawInput) {
+  if (serveResolved) return;
+  const prompt = slate[activeServeIndex];
+
+  if (!player) {
+    resolveServe(null, "Not Found", rawInput);
+    return;
+  }
+
+  if (usedPlayerIds.has(player.id)) {
+    inputHintEl.textContent = `${player.n} was already used earlier in this match—pick someone else!`;
+    inputEl.select();
+    return;
+  }
+
+  if (prompt.validIds.has(player.id)) {
+    resolveServe(player, null, rawInput);
+  } else {
+    resolveServe(player, "Fault", rawInput);
+  }
+}
+
+function resolveServe(player, missReason, rawInput = "") {
+  serveResolved = true;
   stopClock();
+  hideSuggestions();
+
   inputEl.disabled = true;
   submitBtn.disabled = true;
+  passBtn.disabled = true;
 
-  resultPanel.hidden = false;
-  resultPanel.classList.remove("is-ace", "is-miss");
+  const prompt = slate[activeServeIndex];
+  const elapsed = Number((SHOT_CLOCK_SECONDS - remainingMs / 1000).toFixed(1));
+  resultPanelEl.hidden = false;
+  resultPanelEl.classList.remove("is-ace", "is-miss");
 
-  if (match) {
-    const elapsed = (SHOT_CLOCK_SECONDS - remainingMs / 1000).toFixed(1);
-    clockStateEl.textContent = `Returned in ${elapsed}s`;
+  let entry;
 
-    resultTierEl.className = tierBadgeClass(match.tier);
-    resultTierEl.textContent = `${match.tier} · ${match.tour}`;
-    resultNameEl.textContent = match.name;
-    resultPointsEl.textContent = String(match.points);
-    resultDetailEl.textContent = match.fact;
+  if (player && !missReason) {
+    const scored = scorePromptAnswer(prompt, player);
+    usedPlayerIds.add(player.id);
+    clockStateEl.textContent = `Returned in ${elapsed.toFixed(1)}s`;
 
-    if (match.points === 100) {
-      resultPanel.classList.add("is-ace");
-      stats.aces += 1;
+    resultTierEl.className = badgeClassForTier(scored.tierKey);
+    resultTierEl.textContent = scored.tier;
+    resultNameEl.textContent = player.n;
+    resultPointsEl.textContent = String(scored.points);
+    resultDetailEl.textContent = player.b;
+
+    if (scored.tierKey === "ace") {
+      resultPanelEl.classList.add("is-ace");
     }
 
-    stats.streak += 1;
-    if (match.points > stats.best) stats.best = match.points;
-    stats.history.unshift({ label: match.name, tier: match.tier, points: match.points });
-    stats.history = stats.history.slice(0, 6);
+    entry = {
+      promptId: prompt.id,
+      playerId: player.id,
+      playerName: player.n,
+      points: scored.points,
+      tier: scored.tier,
+      tierKey: scored.tierKey,
+      elapsed,
+      reason: null
+    };
 
-    const rarer = sampleRarerPicks(match.points);
-    if (rarer.length > 0) {
-      rarerPicksEl.hidden = false;
-      rarerPicksListEl.innerHTML = "";
-      for (const pick of rarer) {
-        const chip = document.createElement("span");
-        chip.className = "rarer-chip";
-        chip.textContent = `${pick.name} (${pick.points})`;
-        rarerPicksListEl.appendChild(chip);
-      }
-    } else {
-      rarerPicksEl.hidden = true;
-    }
+    const rarest = getRarestAnswers(prompt, player.id, 3);
+    rarerLabelEl.textContent = scored.points >= 95 ? "Other rarest Aces for this serve" : "Rarer high-scoring Aces for this serve";
+    renderRarerChips(rarest);
   } else {
     const reason = missReason || "Fault";
     clockStateEl.textContent = reason;
-    resultPanel.classList.add("is-miss");
-    resultTierEl.className = tierBadgeClass(reason);
+    resultPanelEl.classList.add("is-miss");
+    resultTierEl.className = badgeClassForTier("miss");
     resultTierEl.textContent = reason;
-    resultNameEl.textContent = reason === "Time Violation" ? "Shot clock expired" : `"${rawGuess}" not matched`;
-    resultPointsEl.textContent = "0";
-    resultDetailEl.textContent =
-      reason === "Time Violation"
-        ? "You ran out of time on the 25-second serve clock. Hit New Serve to try again."
-        : "Not recognized as an Open Era (1968–present) singles Grand Slam champion in this proof-of-concept pool. Try full name spelling or hit New Serve.";
 
-    stats.streak = 0;
-    stats.history.unshift({
-      label: reason === "Time Violation" ? "Time Violation" : rawGuess,
-      tier: reason,
-      points: 0
-    });
-    stats.history = stats.history.slice(0, 6);
-
-    const sampleAces = sampleRarerPicks(75);
-    rarerPicksEl.hidden = false;
-    rarerPicksListEl.innerHTML = "";
-    for (const pick of sampleAces) {
-      const chip = document.createElement("span");
-      chip.className = "rarer-chip";
-      chip.textContent = `${pick.name} (${pick.points})`;
-      rarerPicksListEl.appendChild(chip);
+    if (reason === "Time Violation") {
+      resultNameEl.textContent = "Shot clock expired";
+      resultDetailEl.textContent = "You ran out of time on the 25-second shot clock.";
+    } else if (reason === "Passed") {
+      resultNameEl.textContent = "Serve passed";
+      resultDetailEl.textContent = "No points on this serve—check the top Aces below.";
+    } else if (player && reason === "Fault") {
+      resultNameEl.textContent = `${player.n} doesn't qualify`;
+      resultDetailEl.textContent = `${player.b}. Didn't meet this serve's criteria.`;
+    } else {
+      resultNameEl.textContent = `"${rawInput}" not in ATP database`;
+      resultDetailEl.textContent = "Tip: use the autocomplete dropdown to pick from all 592 ATP players (1973–2026).";
     }
+
+    resultPointsEl.textContent = "0";
+    entry = {
+      promptId: prompt.id,
+      playerId: player ? player.id : null,
+      playerName: player ? player.n : rawInput || reason,
+      points: 0,
+      tier: reason,
+      tierKey: "miss",
+      elapsed,
+      reason
+    };
+
+    rarerLabelEl.textContent = "Top 100-pt Aces for this serve";
+    renderRarerChips(getRarestAnswers(prompt, null, 3));
   }
 
-  saveStats();
-  renderStats();
+  results[activeServeIndex] = entry;
+  saveMatchState();
+
+  const isLast = activeServeIndex >= SERVES_PER_MATCH - 1;
+  nextServeBtn.textContent = isLast ? "View Match Scorecard →" : `Next Serve (${activeServeIndex + 2}/${SERVES_PER_MATCH}) →`;
+
+  if (isLast) {
+    recordMatchCompletion();
+  }
+
+  renderServeStrip();
+  renderScoreboard();
+  nextServeBtn.focus();
 }
 
-function resetRound() {
+function renderRarerChips(list) {
+  if (!list.length) {
+    rarerPicksEl.hidden = true;
+    return;
+  }
+  rarerPicksEl.hidden = false;
+  rarerPicksListEl.innerHTML = "";
+  for (const item of list) {
+    const chip = document.createElement("span");
+    chip.className = "rarer-chip";
+    chip.textContent = `${item.player.n} (${item.points})`;
+    rarerPicksListEl.appendChild(chip);
+  }
+}
+
+function recordMatchCompletion() {
+  if (currentMode === "practice") return;
+
+  const total = getMatchTotal();
+  const alreadyRecorded = Boolean(profile.completedDates[currentDateKey]);
+  profile.completedDates[currentDateKey] = {
+    score: total,
+    correct: results.filter((r) => r.points > 0).length
+  };
+
+  if (total > profile.bestDaily) {
+    profile.bestDaily = total;
+  }
+
+  const today = getTodayKey();
+  if (currentDateKey === today && !alreadyRecorded) {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayKey = formatDateKey(yesterday);
+    if (profile.lastDailyCompleted === yesterdayKey) {
+      profile.streak += 1;
+    } else if (profile.lastDailyCompleted !== today) {
+      profile.streak = 1;
+    }
+    profile.lastDailyCompleted = today;
+  }
+
+  saveProfile();
+}
+
+function renderSummary() {
   stopClock();
-  roundEnded = false;
-  remainingMs = SHOT_CLOCK_SECONDS * 1000;
-  updateClockUI();
-  clockStateEl.textContent = "Ready on first key";
-  inputEl.disabled = false;
-  submitBtn.disabled = false;
-  inputEl.value = "";
-  resultPanel.hidden = true;
-  inputEl.focus();
+  playCardEl.hidden = true;
+  summaryCardEl.hidden = false;
+
+  const total = getMatchTotal();
+  const hits = results.filter((r) => r.points > 0);
+  const aces = results.filter((r) => r.points >= 90).length;
+  const avgHit = hits.length > 0 ? Math.round(total / hits.length) : 0;
+
+  summaryKickerEl.textContent =
+    currentMode === "practice"
+      ? "Practice Match Complete"
+      : `Daily Match · ${formatDisplayDate(currentDateKey)}`;
+  summaryTotalEl.textContent = String(total);
+  summaryAccuracyEl.textContent = `${hits.length} / ${SERVES_PER_MATCH}`;
+  summaryAcesEl.textContent = String(aces);
+  summaryAvgEl.textContent = String(avgHit);
+
+  clockEl.textContent = "Done";
+  clockStateEl.textContent = `${hits.length}/${SERVES_PER_MATCH} returned`;
+  clockBarEl.style.width = "100%";
+  clockEl.classList.remove("is-warning", "is-danger");
+  clockBarEl.classList.remove("is-warning", "is-danger");
+
+  breakdownListEl.innerHTML = "";
+  slate.forEach((prompt, idx) => {
+    const res = results[idx];
+    const topAce = getRarestAnswers(prompt, null, 1)[0];
+
+    const li = document.createElement("li");
+    li.className = "breakdown-row";
+
+    const left = document.createElement("div");
+    const qDiv = document.createElement("div");
+    qDiv.className = "breakdown-prompt";
+    qDiv.textContent = `${idx + 1}. ${prompt.text}`;
+
+    const pickDiv = document.createElement("div");
+    pickDiv.className = "breakdown-pick";
+    const pickText = res && res.points > 0 ? `Your pick: ${res.playerName} (${res.tier})` : `Missed (${res ? res.tier : "—"})`;
+    const aceText = topAce ? ` · Top Ace: ${topAce.player.n}` : "";
+    pickDiv.innerHTML = `${escapeHtml(pickText)}<span class="breakdown-ace">${escapeHtml(aceText)}</span>`;
+
+    left.append(qDiv, pickDiv);
+
+    const scoreDiv = document.createElement("div");
+    scoreDiv.className = `breakdown-score${!res || res.points === 0 ? " is-zero" : ""}`;
+    scoreDiv.textContent = res ? `+${res.points}` : "0";
+
+    li.append(left, scoreDiv);
+    breakdownListEl.appendChild(li);
+  });
+
+  renderServeStrip();
+  renderScoreboard();
+}
+
+function escapeHtml(text) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function buildShareText() {
+  const total = getMatchTotal();
+  const hits = results.filter((r) => r.points > 0).length;
+  const aces = results.filter((r) => r.points >= 90).length;
+  const grid = results
+    .map((r) => {
+      if (r.points >= 90) return "🟩";
+      if (r.points >= 70) return "🟢";
+      if (r.points >= 40) return "🟨";
+      if (r.points > 0) return "⬜";
+      return "🟥";
+    })
+    .join("");
+
+  const label = currentMode === "practice" ? "Practice" : currentDateKey;
+  const aceSuffix = aces > 0 ? ` · 🎾 ${aces} Ace${aces === 1 ? "" : "s"}` : "";
+  return `AceTrivia · ${label}\nScore: ${total} / 700 (${hits}/7)${aceSuffix}\n${grid}\nhttps://acetrivia.web.app`;
+}
+
+// Match initialization
+function updateNavActive() {
+  dailyBtn.classList.toggle("is-active", currentMode === "daily");
+  archiveBtn.classList.toggle("is-active", currentMode === "archive");
+  practiceBtn.classList.toggle("is-active", currentMode === "practice");
+}
+
+function startDailyMatch(dateKey) {
+  const today = getTodayKey();
+  currentMode = dateKey === today ? "daily" : "archive";
+  currentDateKey = dateKey;
+  currentSeedKey = `daily:${dateKey}`;
+  slate = generateSlate(catalog, currentSeedKey);
+
+  const saved = loadMatchState(currentSeedKey);
+  results = saved && Array.isArray(saved.results) ? saved.results.slice(0, SERVES_PER_MATCH) : [];
+  usedPlayerIds = new Set(results.filter((r) => r && r.points > 0 && r.playerId).map((r) => r.playerId));
+  activeServeIndex = results.length;
+
+  modeSubtitleEl.textContent =
+    dateKey === today
+      ? `Daily 7-Serve Match · ${formatDisplayDate(dateKey)}`
+      : `Archive Match · ${formatDisplayDate(dateKey)}`;
+
+  updateNavActive();
+  if (results.length >= SERVES_PER_MATCH) {
+    renderSummary();
+  } else {
+    renderActiveServe();
+  }
+}
+
+function startPracticeMatch() {
+  currentMode = "practice";
+  currentDateKey = getTodayKey();
+  currentSeedKey = `practice:${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  slate = generateSlate(catalog, currentSeedKey);
+  results = [];
+  usedPlayerIds = new Set();
+  activeServeIndex = 0;
+
+  modeSubtitleEl.textContent = "Practice 7-Serve Match · Unlimited";
+  updateNavActive();
+  renderActiveServe();
+}
+
+// Modals
+function openModal(modalEl) {
+  modalEl.hidden = false;
+}
+
+function closeModal(modalEl) {
+  modalEl.hidden = true;
+}
+
+function renderArchiveModal() {
+  const keys = getRecentDateKeys(14);
+  const today = getTodayKey();
+  archiveListEl.innerHTML = "";
+
+  for (const key of keys) {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "archive-item";
+
+    const label = document.createElement("span");
+    label.textContent = key === today ? `${formatDisplayDate(key)} (Today)` : formatDisplayDate(key);
+
+    const badge = document.createElement("span");
+    const completed = profile.completedDates[key];
+    if (completed) {
+      badge.className = "archive-badge";
+      badge.textContent = `${completed.score} / 700 (${completed.correct}/7)`;
+    } else {
+      badge.className = "archive-badge is-pending";
+      badge.textContent = "Play →";
+    }
+
+    btn.append(label, badge);
+    btn.addEventListener("click", () => {
+      closeModal(archiveModalEl);
+      startDailyMatch(key);
+    });
+
+    li.appendChild(btn);
+    archiveListEl.appendChild(li);
+  }
+  openModal(archiveModalEl);
 }
 
 // Event listeners
 inputEl.addEventListener("input", () => {
-  if (!roundEnded && inputEl.value.trim().length > 0) {
+  if (serveResolved) return;
+  const val = inputEl.value;
+  if (val.trim().length > 0) {
     startClock();
+  }
+  renderSuggestions(searchPlayers(val));
+});
+
+inputEl.addEventListener("keydown", (event) => {
+  if (serveResolved) return;
+  if (event.key === "ArrowDown") {
+    if (currentSuggestions.length > 0) {
+      event.preventDefault();
+      highlightedIndex = (highlightedIndex + 1) % currentSuggestions.length;
+      updateHighlightedSuggestion();
+    }
+  } else if (event.key === "ArrowUp") {
+    if (currentSuggestions.length > 0) {
+      event.preventDefault();
+      highlightedIndex = (highlightedIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
+      updateHighlightedSuggestion();
+    }
+  } else if (event.key === "Escape") {
+    hideSuggestions();
+  } else if (event.key === "Enter" && highlightedIndex >= 0 && currentSuggestions[highlightedIndex]) {
+    event.preventDefault();
+    const chosen = currentSuggestions[highlightedIndex];
+    if (!usedPlayerIds.has(chosen.id)) {
+      selectSuggestion(chosen);
+    }
+  }
+});
+
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".autocomplete-wrap")) {
+    hideSuggestions();
   }
 });
 
 formEl.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (roundEnded) return;
+  if (serveResolved) return;
 
-  const rawGuess = inputEl.value.trim();
-  if (!rawGuess) {
+  const raw = inputEl.value.trim();
+  if (!raw) {
     inputEl.focus();
     return;
   }
 
-  const key = normalize(rawGuess);
-  const match = LOOKUP.get(key) || null;
-  finishRound(match, match ? null : "Fault", rawGuess);
+  if (highlightedIndex >= 0 && currentSuggestions[highlightedIndex]) {
+    const chosen = currentSuggestions[highlightedIndex];
+    if (!usedPlayerIds.has(chosen.id)) {
+      selectSuggestion(chosen);
+      return;
+    }
+  }
+
+  const matched = resolveTypedPlayer(raw);
+  submitPlayer(matched, raw);
 });
 
-resetBtn.addEventListener("click", resetRound);
+passBtn.addEventListener("click", () => {
+  if (serveResolved) return;
+  resolveServe(null, "Passed");
+});
 
-clearHistoryBtn.addEventListener("click", () => {
-  stats = { best: 0, streak: 0, aces: 0, history: [] };
-  saveStats();
-  renderStats();
+nextServeBtn.addEventListener("click", () => {
+  if (!serveResolved) return;
+  if (activeServeIndex >= SERVES_PER_MATCH - 1) {
+    renderSummary();
+  } else {
+    activeServeIndex += 1;
+    renderActiveServe();
+  }
+});
+
+shareBtn.addEventListener("click", async () => {
+  const text = buildShareText();
+  try {
+    await navigator.clipboard.writeText(text);
+    const orig = shareBtn.textContent;
+    shareBtn.textContent = "Copied to Clipboard!";
+    setTimeout(() => {
+      shareBtn.textContent = orig;
+    }, 1800);
+  } catch {
+    prompt("Copy your AceTrivia scorecard:", text);
+  }
+});
+
+dailyBtn.addEventListener("click", () => startDailyMatch(getTodayKey()));
+archiveBtn.addEventListener("click", renderArchiveModal);
+openArchiveBtn.addEventListener("click", renderArchiveModal);
+practiceBtn.addEventListener("click", startPracticeMatch);
+playPracticeBtn.addEventListener("click", startPracticeMatch);
+rulesBtn.addEventListener("click", () => openModal(rulesModalEl));
+
+document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = document.getElementById(btn.dataset.closeModal);
+    if (target) closeModal(target);
+  });
+});
+
+[archiveModalEl, rulesModalEl].forEach((modal) => {
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) closeModal(modal);
+  });
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeModal(archiveModalEl);
+    closeModal(rulesModalEl);
+  }
 });
 
 // Boot
 async function boot() {
-  renderStats();
-  updateClockUI();
+  try {
+    const response = await fetch("/data/atp_game_data.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const dataset = await response.json();
 
-  const fb = await initFirebase();
-  if (fb.mode === "firebase") {
-    statusEl.textContent = "Firebase Connected";
-    statusEl.classList.add("is-connected");
-  } else {
-    statusEl.textContent = "Local Mode · Firebase Ready";
+    indexPlayers(dataset.players);
+    catalog = buildPromptCatalog(players);
+
+    datasetFooterEl.innerHTML =
+      `<strong>AceTrivia</strong> &middot; ${dataset.meta.totalPlayers} ATP players (${dataset.meta.yearStart}&ndash;${dataset.meta.yearEnd}) ` +
+      `&middot; ${dataset.meta.grandSlams} Open Era Grand Slams &middot; ${dataset.meta.masters} Masters 1000 titles.`;
+
+    startDailyMatch(getTodayKey());
+  } catch (err) {
+    console.error("AceTrivia boot failed:", err);
+    promptHeadingEl.textContent = "Could not load ATP database.";
+    promptHintEl.textContent = "Please refresh the page to retry.";
   }
 }
 

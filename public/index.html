@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AceTrivia — Daily Tennis Trivia</title>
-  <meta name="description" content="AceTrivia is a daily rarity-scored tennis trivia game with a 25-second shot clock, built on Firebase Hosting and Cloud Firestore." />
+  <title>AceTrivia — Daily 7-Serve ATP Tennis Trivia</title>
+  <meta name="description" content="Daily 7-prompt ATP tennis trivia with a 25-second shot clock and rarity scoring across 54 years of rankings, 234 Grand Slams, and 325 Masters 1000 titles." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -18,20 +18,24 @@
           <span class="court-mark" aria-hidden="true"></span>
           <span class="brand-name">ACE TRIVIA</span>
         </div>
-        <span class="edition-label">Hello World &middot; Firebase Proof of Concept</span>
+        <span id="mode-subtitle" class="edition-label">Daily 7-Serve ATP Match</span>
       </div>
-      <div class="masthead-right">
-        <span id="firebase-status" class="status-tag" title="Firebase connection status">Local Mode</span>
-      </div>
+      <nav class="masthead-actions" aria-label="Game controls">
+        <button id="daily-btn" type="button" class="nav-btn is-active">Daily</button>
+        <button id="archive-btn" type="button" class="nav-btn">Archive</button>
+        <button id="practice-btn" type="button" class="nav-btn">Practice</button>
+        <button id="rules-btn" type="button" class="nav-btn nav-btn-icon" aria-label="How to play" title="How to play">?</button>
+      </nav>
     </header>
 
     <main class="court-column">
-      <section class="scoreboard" aria-label="Player stats and shot clock">
+      <!-- Scoreboard & Shot Clock -->
+      <section class="scoreboard" aria-label="Shot clock and match stats">
         <div class="clock-block">
           <span class="meta-label">Shot Clock</span>
           <div class="clock-readout-row">
             <span id="shot-clock" class="clock-value" aria-live="off">25.0s</span>
-            <span id="clock-state" class="clock-state">Ready on first key</span>
+            <span id="clock-state" class="clock-state">Starts on first key</span>
           </div>
           <div class="clock-track" role="progressbar" aria-label="Shot clock remaining" aria-valuemin="0" aria-valuemax="25" aria-valuenow="25">
             <div id="clock-bar" class="clock-bar"></div>
@@ -40,58 +44,71 @@
 
         <div class="stats-strip">
           <div class="stat-cell">
-            <span class="meta-label">Best</span>
-            <span id="stat-best" class="stat-value">0</span>
+            <span class="meta-label">Match</span>
+            <span id="stat-score" class="stat-value">0</span>
           </div>
           <div class="stat-cell">
             <span class="meta-label">Streak</span>
             <span id="stat-streak" class="stat-value">0</span>
           </div>
           <div class="stat-cell">
-            <span class="meta-label">Aces</span>
-            <span id="stat-aces" class="stat-value">0</span>
+            <span class="meta-label">Best</span>
+            <span id="stat-best" class="stat-value">0</span>
           </div>
         </div>
       </section>
 
-      <section class="prompt-card" aria-labelledby="prompt-heading">
+      <!-- 7-Serve Progress Strip -->
+      <section class="serve-strip" id="serve-strip" aria-label="7-serve progress"></section>
+
+      <!-- Active Play Card -->
+      <section id="play-card" class="prompt-card" aria-labelledby="prompt-heading">
         <div class="prompt-kicker">
-          <span>Serve #001</span>
+          <span id="serve-counter">Serve 1 of 7</span>
           <span class="kicker-sep">/</span>
-          <span>Open Era (1968&ndash;Present)</span>
+          <span id="prompt-category">Loading...</span>
+          <span class="kicker-sep">/</span>
+          <span id="prompt-pool-count" class="pool-count">-- valid</span>
         </div>
-        <h1 id="prompt-heading" class="prompt-title">
-          Name an Open Era Singles Grand Slam Champion.
-        </h1>
-        <p class="prompt-sub">
-          ATP or WTA. Beat the 25-second shot clock—the deeper the cut, the higher your rarity score.
+
+        <h1 id="prompt-heading" class="prompt-title">Loading today's ATP match...</h1>
+        <p id="prompt-hint" class="prompt-sub">
+          Worse career-best ranking &amp; fewer Grand Slams/Masters earn more rarity points (up to 100).
         </p>
 
         <form id="guess-form" class="guess-form" autocomplete="off">
-          <label for="player-input" class="sr-only">Enter a Grand Slam champion's name</label>
+          <label for="player-input" class="sr-only">Search and enter an ATP player's name</label>
           <div class="input-row">
-            <input
-              id="player-input"
-              name="player"
-              type="text"
-              placeholder="e.g., Federer, Serena Williams, Raducanu, Gaston Gaudio..."
-              spellcheck="false"
-              autocapitalize="words"
-              aria-describedby="input-hint"
-            />
-            <button id="submit-btn" type="submit" class="btn-primary">Return</button>
+            <div class="autocomplete-wrap">
+              <input
+                id="player-input"
+                name="player"
+                type="text"
+                placeholder="Type an ATP player (1973–2026)..."
+                spellcheck="false"
+                autocapitalize="words"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="suggestions-list"
+                disabled
+              />
+              <ul id="suggestions-list" class="suggestions-list" role="listbox" hidden></ul>
+            </div>
+            <button id="submit-btn" type="submit" class="btn-primary" disabled>Return</button>
           </div>
           <div class="form-footer">
-            <span id="input-hint" class="input-hint">Full name or unambiguous last name accepted.</span>
-            <button id="reset-btn" type="button" class="btn-ghost">New Serve</button>
+            <span id="input-hint" class="input-hint">No duplicate players across the 7 serves.</span>
+            <button id="pass-btn" type="button" class="btn-ghost" disabled>Pass (0 pts)</button>
           </div>
         </form>
 
+        <!-- Per-Serve Feedback -->
         <div id="result-panel" class="result-panel" hidden aria-live="polite">
           <div class="result-header">
             <div class="result-identity">
               <span id="result-tier" class="tier-badge">Ace</span>
-              <h2 id="result-name" class="result-name">Gaston Gaudio</h2>
+              <h2 id="result-name" class="result-name"></h2>
             </div>
             <div class="result-score-box">
               <span id="result-points" class="result-points">100</span>
@@ -99,59 +116,127 @@
             </div>
           </div>
           <p id="result-detail" class="result-detail"></p>
+
           <div id="rarer-picks" class="rarer-picks" hidden>
-            <span class="meta-label">Rarer answers in this pool</span>
+            <span id="rarer-label" class="meta-label">Rarest Aces for this serve</span>
             <div id="rarer-picks-list" class="rarer-list"></div>
+          </div>
+
+          <div class="result-actions">
+            <button id="next-serve-btn" type="button" class="btn-primary btn-next">Next Serve &rarr;</button>
           </div>
         </div>
       </section>
 
+      <!-- Final 7-Serve Match Scorecard -->
+      <section id="summary-card" class="summary-card" hidden aria-labelledby="summary-heading">
+        <div class="summary-top">
+          <div>
+            <span id="summary-kicker" class="prompt-kicker">Daily Match Complete</span>
+            <h1 id="summary-heading" class="summary-title">Final Scorecard</h1>
+          </div>
+          <div class="summary-total-box">
+            <span id="summary-total" class="summary-total">0</span>
+            <span class="summary-total-max">/ 700</span>
+          </div>
+        </div>
+
+        <div class="summary-metrics">
+          <div class="metric-pill">
+            <span class="meta-label">Accuracy</span>
+            <strong id="summary-accuracy">0 / 7</strong>
+          </div>
+          <div class="metric-pill">
+            <span class="meta-label">Aces (90+)</span>
+            <strong id="summary-aces">0</strong>
+          </div>
+          <div class="metric-pill">
+            <span class="meta-label">Avg / Hit</span>
+            <strong id="summary-avg">0</strong>
+          </div>
+        </div>
+
+        <div class="summary-cta-row">
+          <button id="share-btn" type="button" class="btn-primary">Share Scorecard</button>
+          <button id="play-practice-btn" type="button" class="btn-secondary">Play Practice Match</button>
+          <button id="open-archive-btn" type="button" class="btn-ghost">Past Matches</button>
+        </div>
+
+        <div class="breakdown-wrap">
+          <span class="meta-label">Serve-by-Serve Breakdown</span>
+          <ol id="breakdown-list" class="breakdown-list"></ol>
+        </div>
+      </section>
+
+      <!-- Scoring Guide -->
       <section class="tiers-legend" aria-label="Rarity scoring tiers">
         <div class="tier-item">
-          <span class="tier-pts">25</span>
+          <span class="tier-pts">15–39</span>
           <div>
             <strong class="tier-title">Household Name</strong>
-            <span class="tier-desc">All-time icons &amp; modern headliners</span>
+            <span class="tier-desc">Most common valid pick</span>
           </div>
         </div>
         <div class="tier-item">
-          <span class="tier-pts">50</span>
+          <span class="tier-pts">40–69</span>
           <div>
-            <strong class="tier-title">Fan Favorite</strong>
-            <span class="tier-desc">Beloved multi-Slam &amp; tour stars</span>
+            <strong class="tier-title">Solid Return</strong>
+            <span class="tier-desc">Strong tour contender</span>
           </div>
         </div>
         <div class="tier-item">
-          <span class="tier-pts">75</span>
+          <span class="tier-pts">70–89</span>
           <div>
             <strong class="tier-title">Deep Cut</strong>
-            <span class="tier-desc">Cult champions &amp; historic runs</span>
+            <span class="tier-desc">Lower rank / fewer titles</span>
           </div>
         </div>
         <div class="tier-item tier-item-ace">
-          <span class="tier-pts">100</span>
+          <span class="tier-pts">90–100</span>
           <div>
             <strong class="tier-title">Ace</strong>
-            <span class="tier-desc">True tennis-historian pulls</span>
+            <span class="tier-desc">Rarest pull in the pool</span>
           </div>
         </div>
-      </section>
-
-      <section id="history-section" class="history-section" hidden aria-label="Recent serves">
-        <div class="history-header">
-          <span class="meta-label">Recent Serves</span>
-          <button id="clear-history-btn" type="button" class="btn-link">Clear stats</button>
-        </div>
-        <ul id="history-list" class="history-list"></ul>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>
-        <strong>AceTrivia</strong> &middot; Hello World on Firebase Hosting.
-        Add your Firebase web config in <code>public/firebase-config.js</code> to connect Cloud Firestore.
+      <p id="dataset-footer">
+        <strong>AceTrivia</strong> &middot; ATP Year-End Top 50 (1973&ndash;2026), Open Era Grand Slams &amp; Masters 1000 titles.
       </p>
     </footer>
+  </div>
+
+  <!-- Archive Modal -->
+  <div id="archive-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="archive-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="archive-title" class="modal-title">Past Daily Matches</h2>
+        <button type="button" class="modal-close" data-close-modal="archive-modal" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-desc">Play any recent daily 7-serve ATP slate or revisit your completed scorecards.</p>
+      <ul id="archive-list" class="archive-list"></ul>
+    </div>
+  </div>
+
+  <!-- How to Play Modal -->
+  <div id="rules-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="rules-title" class="modal-title">How to Play AceTrivia</h2>
+        <button type="button" class="modal-close" data-close-modal="rules-modal" aria-label="Close">&times;</button>
+      </div>
+      <ul class="rules-list">
+        <li><strong>7 Serves per Match:</strong> Answer 7 distinct ATP tennis trivia prompts spanning 1973&ndash;2026 rankings, Open Era Grand Slams (1968&ndash;2026), and Masters 1000 titles (1990&ndash;2026).</li>
+        <li><strong>25-Second Shot Clock:</strong> The clock starts as soon as you begin typing on each serve. Use the autocomplete menu or hit Enter to submit.</li>
+        <li><strong>Rarity Scoring (15&ndash;100 pts):</strong> Every prompt has multiple valid answers. Players with a worse career-best Year-End rank, fewer Grand Slams, and fewer Masters titles score more points—up to <strong>100 pts (Ace)</strong> per serve (<strong>700 max</strong>).</li>
+        <li><strong>No Duplicate Players:</strong> Once you use a player on a serve, you can't reuse them on the remaining serves in that match.</li>
+      </ul>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary" data-close-modal="rules-modal">Got it, let's play</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="/app.js"></script>
