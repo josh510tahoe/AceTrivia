@@ -13,8 +13,10 @@ import {
   fetchUserProfile,
   claimOrUpdateUsername,
   submitDailyScore,
+  submitOpenPlayScore,
   fetchDailyLeaderboard,
-  fetchAllTimeLeaderboard
+  fetchAllTimeLeaderboard,
+  fetchOpenPlayLeaderboard
 } from "/leaderboard.js";
 
 const SHOT_CLOCK_SECONDS = 25;
@@ -124,6 +126,7 @@ const datasetFooterEl = document.getElementById("dataset-footer");
 const leaderboardModalEl = document.getElementById("leaderboard-modal");
 const lbTabDailyBtn = document.getElementById("lb-tab-daily");
 const lbTabAlltimeBtn = document.getElementById("lb-tab-alltime");
+const lbTabOpenplayBtn = document.getElementById("lb-tab-openplay");
 const lbStatusEl = document.getElementById("lb-status");
 const lbTableEl = document.getElementById("lb-table");
 const lbTheadRowEl = document.getElementById("lb-thead-row");
@@ -157,7 +160,7 @@ let playerByNorm = new Map();
 let lastNameIndex = new Map(); // unambiguous last names
 let catalog = [];
 
-let currentMode = "daily"; // "daily" | "archive" | "practice"
+let currentMode = "daily"; // "daily" | "archive" | "openplay"
 let currentSeedKey = "";
 let currentDateKey = getTodayKey();
 let slate = [];
@@ -177,8 +180,9 @@ let highlightedIndex = -1;
 
 // Auth & Leaderboard state
 let firebaseUser = null;
-let userProfile = null; // { uid, username, usernameLower, bestDaily, streak, ... }
-let activeLbTab = "daily"; // "daily" | "alltime"
+let userProfile = null; // { uid, username, usernameLower, bestDaily, streak, openTotalPoints, ... }
+let activeLbTab = "daily"; // "daily" | "alltime" | "openplay"
+const openPlayPostedSeeds = new Set();
 
 // Persistence
 function loadProfile() {
@@ -217,7 +221,7 @@ function loadMatchState(seedKey) {
 }
 
 function saveMatchState() {
-  if (currentMode === "practice") return;
+  if (currentMode === "openplay") return;
   try {
     localStorage.setItem(
       MATCH_STORAGE_PREFIX + currentSeedKey,
@@ -451,8 +455,8 @@ function renderStartScreen() {
   playCardEl.hidden = true;
   summaryCardEl.hidden = true;
 
-  if (currentMode === "practice") {
-    startKickerEl.textContent = "Practice 7-Serve Match · Unlimited";
+  if (currentMode === "openplay") {
+    startKickerEl.textContent = "Open Play · Cumulative Leaderboard";
     startHeadingEl.textContent = "Step up to the baseline.";
   } else if (currentMode === "archive") {
     startKickerEl.textContent = `Archive Match · ${formatDisplayDate(currentDateKey)}`;
@@ -654,7 +658,10 @@ function renderRarerChips(list) {
 }
 
 function recordMatchCompletion() {
-  if (currentMode === "practice") return;
+  if (currentMode === "openplay") {
+    tryPostCurrentMatchToLeaderboard();
+    return;
+  }
 
   const total = getMatchTotal();
   const alreadyRecorded = Boolean(profile.completedDates[currentDateKey]);
@@ -685,32 +692,71 @@ function recordMatchCompletion() {
 }
 
 function updateLeaderboardPostBar(customMsg = null) {
-  if (currentMode === "practice" || results.length < SERVES_PER_MATCH) {
+  if (results.length < SERVES_PER_MATCH) {
     leaderboardPostBarEl.hidden = true;
     return;
   }
 
+  const targetTab = currentMode === "openplay" ? "openplay" : "daily";
+  const boardName = currentMode === "openplay" ? "Open Play leaderboard" : "Daily leaderboard";
+
   leaderboardPostBarEl.hidden = false;
   if (!firebaseUser) {
-    leaderboardPostMsgEl.textContent = customMsg || "Pick a handle (anonymously or with Google) to post this score.";
+    leaderboardPostMsgEl.textContent =
+      customMsg || `Pick a handle (anonymously or with Google) to post this score to the ${boardName}.`;
     leaderboardPostBtn.textContent = "Join & Post";
     leaderboardPostBtn.onclick = handleSignInClick;
   } else if (!userProfile || !userProfile.username) {
-    leaderboardPostMsgEl.textContent = customMsg || "Choose a leaderboard handle to post your score.";
+    leaderboardPostMsgEl.textContent = customMsg || `Choose a leaderboard handle to post to the ${boardName}.`;
     leaderboardPostBtn.textContent = "Set Handle";
     leaderboardPostBtn.onclick = () => openAccountModal(true);
   } else {
     leaderboardPostMsgEl.textContent =
-      customMsg || `Signed in as @${userProfile.username} · Daily score synced to leaderboard.`;
-    leaderboardPostBtn.textContent = "View Board";
-    leaderboardPostBtn.onclick = () => openLeaderboardModal("daily");
+      customMsg ||
+      (currentMode === "openplay"
+        ? `Signed in as @${userProfile.username} · Open Play points synced.`
+        : `Signed in as @${userProfile.username} · Daily score synced to leaderboard.`);
+    leaderboardPostBtn.textContent = currentMode === "openplay" ? "View Open Play" : "View Board";
+    leaderboardPostBtn.onclick = () => openLeaderboardModal(targetTab);
   }
 }
 
 async function tryPostCurrentMatchToLeaderboard() {
-  if (currentMode === "practice" || results.length < SERVES_PER_MATCH) return;
+  if (results.length < SERVES_PER_MATCH) return;
   if (!firebaseUser || !userProfile || !userProfile.username) {
     updateLeaderboardPostBar();
+    return;
+  }
+
+  if (currentMode === "openplay") {
+    if (openPlayPostedSeeds.has(currentSeedKey)) return;
+    openPlayPostedSeeds.add(currentSeedKey);
+    try {
+      const score = getMatchTotal();
+      const aces = results.filter((r) => r.points >= 90).length;
+      const res = await submitOpenPlayScore({
+        uid: firebaseUser.uid,
+        username: userProfile.username,
+        score,
+        aces
+      });
+      if (res.submitted) {
+        userProfile.openTotalPoints = res.openTotalPoints;
+        userProfile.openBestScore = res.openBestScore;
+        userProfile.openGamesPlayed = res.openGamesPlayed;
+        updateLeaderboardPostBar(
+          `Added +${score} pts to @${userProfile.username}'s Open Play total (${res.openTotalPoints.toLocaleString()} pts)!`
+        );
+      }
+    } catch (err) {
+      openPlayPostedSeeds.delete(currentSeedKey);
+      console.warn("Open Play submit skipped:", err);
+      if (err && err.code === "permission-denied") {
+        updateLeaderboardPostBar("Publish updated firestore.rules in Firebase Console to enable Open Play leaderboard.");
+      } else {
+        updateLeaderboardPostBar("Could not post Open Play score right now.");
+      }
+    }
     return;
   }
 
@@ -752,9 +798,10 @@ function renderSummary() {
   const avgHit = hits.length > 0 ? Math.round(total / hits.length) : 0;
 
   summaryKickerEl.textContent =
-    currentMode === "practice"
-      ? "Practice Match Complete"
+    currentMode === "openplay"
+      ? "Open Play Match Complete"
       : `Daily Match · ${formatDisplayDate(currentDateKey)}`;
+  playPracticeBtn.textContent = currentMode === "openplay" ? "Play Another Open Play" : "Open Play";
   summaryTotalEl.textContent = String(total);
   summaryAccuracyEl.textContent = `${hits.length} / ${SERVES_PER_MATCH}`;
   summaryAcesEl.textContent = String(aces);
@@ -822,7 +869,7 @@ function buildShareText() {
     })
     .join("");
 
-  const label = currentMode === "practice" ? "Practice" : currentDateKey;
+  const label = currentMode === "openplay" ? "Open Play" : currentDateKey;
   const aceSuffix = aces > 0 ? ` · 🎾 ${aces} Ace${aces === 1 ? "" : "s"}` : "";
   return `AceTrivia · ${label}\nScore: ${total} / 700 (${hits}/7)${aceSuffix}\n${grid}\nhttps://acetrivia.web.app`;
 }
@@ -876,6 +923,8 @@ async function renderLeaderboardTab(tab) {
   lbTabDailyBtn.setAttribute("aria-selected", String(tab === "daily"));
   lbTabAlltimeBtn.classList.toggle("is-active", tab === "alltime");
   lbTabAlltimeBtn.setAttribute("aria-selected", String(tab === "alltime"));
+  lbTabOpenplayBtn.classList.toggle("is-active", tab === "openplay");
+  lbTabOpenplayBtn.setAttribute("aria-selected", String(tab === "openplay"));
 
   lbTableEl.hidden = true;
   lbStatusEl.hidden = false;
@@ -883,22 +932,35 @@ async function renderLeaderboardTab(tab) {
   renderLeaderboardFooter();
 
   try {
-    const rows = tab === "daily" ? await fetchDailyLeaderboard(currentDateKey) : await fetchAllTimeLeaderboard();
+    let rows = [];
+    if (tab === "daily") {
+      rows = await fetchDailyLeaderboard(currentDateKey);
+    } else if (tab === "alltime") {
+      rows = await fetchAllTimeLeaderboard();
+    } else {
+      rows = await fetchOpenPlayLeaderboard();
+    }
 
     if (rows.length === 0) {
-      lbStatusEl.textContent =
-        tab === "daily"
-          ? `No scores posted yet for ${formatDisplayDate(currentDateKey)}. Finish today's 7 serves and claim #1!`
-          : "No all-time scores posted yet. Finish a daily match and join the board!";
+      if (tab === "daily") {
+        lbStatusEl.textContent = `No scores posted yet for ${formatDisplayDate(currentDateKey)}. Finish today's 7 serves and claim #1!`;
+      } else if (tab === "alltime") {
+        lbStatusEl.textContent = "No all-time Daily scores posted yet. Finish a daily match and join the board!";
+      } else {
+        lbStatusEl.textContent = "No Open Play totals yet. Play an Open Play match to take #1!";
+      }
       return;
     }
 
     lbStatusEl.hidden = true;
     lbTableEl.hidden = false;
-    lbTheadRowEl.innerHTML =
-      tab === "daily"
-        ? `<th>#</th><th>Player</th><th class="num">Score</th><th class="num">Hits</th><th class="num">Aces</th>`
-        : `<th>#</th><th>Player</th><th class="num">Best</th><th class="num">Streak</th><th class="num">Matches</th>`;
+    if (tab === "daily") {
+      lbTheadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Score</th><th class="num">Hits</th><th class="num">Aces</th>`;
+    } else if (tab === "alltime") {
+      lbTheadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Best</th><th class="num">Streak</th><th class="num">Matches</th>`;
+    } else {
+      lbTheadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Total Pts</th><th class="num">Best</th><th class="num">Matches</th>`;
+    }
 
     lbTbodyEl.innerHTML = "";
     rows.forEach((row, idx) => {
@@ -916,13 +978,20 @@ async function renderLeaderboardTab(tab) {
           `<td class="num"><strong>${row.score}</strong></td>` +
           `<td class="num">${row.correct}/7</td>` +
           `<td class="num">${row.aces ?? 0}</td>`;
-      } else {
+      } else if (tab === "alltime") {
         tr.innerHTML =
           `<td><span class="${rankClass}">${rank}</span></td>` +
           `<td class="lb-handle">@${escapeHtml(row.username || "player")}</td>` +
           `<td class="num"><strong>${row.bestDaily}</strong></td>` +
           `<td class="num">${row.streak ?? 0}</td>` +
           `<td class="num">${row.gamesPlayed ?? 0}</td>`;
+      } else {
+        tr.innerHTML =
+          `<td><span class="${rankClass}">${rank}</span></td>` +
+          `<td class="lb-handle">@${escapeHtml(row.username || "player")}</td>` +
+          `<td class="num"><strong>${Number(row.openTotalPoints || 0).toLocaleString()}</strong></td>` +
+          `<td class="num">${row.openBestScore ?? 0}</td>` +
+          `<td class="num">${row.openGamesPlayed ?? 0}</td>`;
       }
       lbTbodyEl.appendChild(tr);
     });
@@ -971,7 +1040,7 @@ function renderLeaderboardFooter() {
 function updateNavActive() {
   dailyBtn.classList.toggle("is-active", currentMode === "daily");
   archiveBtn.classList.toggle("is-active", currentMode === "archive");
-  practiceBtn.classList.toggle("is-active", currentMode === "practice");
+  practiceBtn.classList.toggle("is-active", currentMode === "openplay");
 }
 
 function startDailyMatch(dateKey) {
@@ -999,16 +1068,16 @@ function startDailyMatch(dateKey) {
   }
 }
 
-function startPracticeMatch() {
-  currentMode = "practice";
+function startOpenPlayMatch() {
+  currentMode = "openplay";
   currentDateKey = getTodayKey();
-  currentSeedKey = `practice:${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  currentSeedKey = `openplay:${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   slate = generateSlate(catalog, currentSeedKey);
   results = [];
   usedPlayerIds = new Set();
   activeServeIndex = 0;
 
-  modeSubtitleEl.textContent = "Practice 7-Serve Match · Unlimited";
+  modeSubtitleEl.textContent = "Open Play · Cumulative Leaderboard";
   updateNavActive();
   renderStartScreen();
 }
@@ -1270,12 +1339,17 @@ linkGoogleBtn.addEventListener("click", async () => {
 dailyBtn.addEventListener("click", () => startDailyMatch(getTodayKey()));
 archiveBtn.addEventListener("click", renderArchiveModal);
 openArchiveBtn.addEventListener("click", renderArchiveModal);
-practiceBtn.addEventListener("click", startPracticeMatch);
-playPracticeBtn.addEventListener("click", startPracticeMatch);
-leaderboardBtn.addEventListener("click", () => openLeaderboardModal("daily"));
-openLeaderboardBtn.addEventListener("click", () => openLeaderboardModal("daily"));
+practiceBtn.addEventListener("click", startOpenPlayMatch);
+playPracticeBtn.addEventListener("click", startOpenPlayMatch);
+leaderboardBtn.addEventListener("click", () =>
+  openLeaderboardModal(currentMode === "openplay" ? "openplay" : "daily")
+);
+openLeaderboardBtn.addEventListener("click", () =>
+  openLeaderboardModal(currentMode === "openplay" ? "openplay" : "daily")
+);
 lbTabDailyBtn.addEventListener("click", () => renderLeaderboardTab("daily"));
 lbTabAlltimeBtn.addEventListener("click", () => renderLeaderboardTab("alltime"));
+lbTabOpenplayBtn.addEventListener("click", () => renderLeaderboardTab("openplay"));
 accountBtn.addEventListener("click", () => {
   if (!firebaseUser) {
     handleSignInClick();

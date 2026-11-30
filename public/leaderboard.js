@@ -122,6 +122,10 @@ export async function claimOrUpdateUsername(uid, rawUsername, localStats = {}, t
     const gamesPlayed = Number(existingUser?.gamesPlayed) || 0;
     const totalPoints = Number(existingUser?.totalPoints) || 0;
     const acesTotal = Number(existingUser?.acesTotal) || 0;
+    const openTotalPoints = Number(existingUser?.openTotalPoints) || 0;
+    const openBestScore = Number(existingUser?.openBestScore) || 0;
+    const openGamesPlayed = Number(existingUser?.openGamesPlayed) || 0;
+    const openAcesTotal = Number(existingUser?.openAcesTotal) || 0;
     const lastDailyCompleted = existingUser?.lastDailyCompleted || localStats.lastDailyCompleted || null;
 
     const nextProfile = {
@@ -134,6 +138,10 @@ export async function claimOrUpdateUsername(uid, rawUsername, localStats = {}, t
       gamesPlayed,
       totalPoints,
       acesTotal,
+      openTotalPoints,
+      openBestScore,
+      openGamesPlayed,
+      openAcesTotal,
       updatedAt: serverTimestamp()
     };
 
@@ -185,7 +193,7 @@ export async function submitDailyScore({ uid, username, dateKey, score, correct,
 
   await setDoc(entryRef, entryData);
 
-  // Update aggregate player profile stats for All-Time Leaderboard
+  // Update aggregate player profile stats for All-Time Daily Leaderboard
   const userRef = doc(db, "users", uid);
   const userSnap = await getDoc(userRef);
   if (userSnap.exists()) {
@@ -204,11 +212,60 @@ export async function submitDailyScore({ uid, username, dateKey, score, correct,
       gamesPlayed: (Number(cur.gamesPlayed) || 0) + 1,
       totalPoints: (Number(cur.totalPoints) || 0) + entryData.score,
       acesTotal: (Number(cur.acesTotal) || 0) + entryData.aces,
+      openTotalPoints: Number(cur.openTotalPoints) || 0,
+      openBestScore: Number(cur.openBestScore) || 0,
+      openGamesPlayed: Number(cur.openGamesPlayed) || 0,
+      openAcesTotal: Number(cur.openAcesTotal) || 0,
       updatedAt: serverTimestamp()
     });
   }
 
   return { submitted: true, entry: entryData };
+}
+
+/**
+ * Atomically add a completed Open Play match score to the user's cumulative Open Play total.
+ */
+export async function submitOpenPlayScore({ uid, username, score, aces }) {
+  if (!uid || !username) return { submitted: false, reason: "no_profile" };
+
+  const cleanScore = Math.max(0, Math.min(700, Math.round(score)));
+  const cleanAces = Math.max(0, Math.min(7, Math.round(aces)));
+  const userRef = doc(db, "users", uid);
+
+  const result = await runTransaction(db, async (tx) => {
+    const snap = await tx.get(userRef);
+    if (!snap.exists()) {
+      return null;
+    }
+    const cur = snap.data();
+    const openTotalPoints = (Number(cur.openTotalPoints) || 0) + cleanScore;
+    const openBestScore = Math.max(Number(cur.openBestScore) || 0, cleanScore);
+    const openGamesPlayed = (Number(cur.openGamesPlayed) || 0) + 1;
+    const openAcesTotal = (Number(cur.openAcesTotal) || 0) + cleanAces;
+
+    tx.set(userRef, {
+      uid,
+      username: cur.username,
+      usernameLower: cur.usernameLower,
+      bestDaily: Number(cur.bestDaily) || 0,
+      streak: Number(cur.streak) || 0,
+      lastDailyCompleted: cur.lastDailyCompleted || null,
+      gamesPlayed: Number(cur.gamesPlayed) || 0,
+      totalPoints: Number(cur.totalPoints) || 0,
+      acesTotal: Number(cur.acesTotal) || 0,
+      openTotalPoints,
+      openBestScore,
+      openGamesPlayed,
+      openAcesTotal,
+      updatedAt: serverTimestamp()
+    });
+
+    return { openTotalPoints, openBestScore, openGamesPlayed, openAcesTotal };
+  });
+
+  if (!result) return { submitted: false, reason: "no_profile" };
+  return { submitted: true, ...result };
 }
 
 export async function fetchDailyLeaderboard(dateKey, maxRows = 25) {
@@ -225,4 +282,10 @@ export async function fetchAllTimeLeaderboard(maxRows = 25) {
   const q = query(collection(db, "users"), orderBy("bestDaily", "desc"), limit(maxRows));
   const snap = await getDocs(q);
   return snap.docs.map((d) => d.data()).filter((u) => (Number(u.bestDaily) || 0) > 0);
+}
+
+export async function fetchOpenPlayLeaderboard(maxRows = 25) {
+  const q = query(collection(db, "users"), orderBy("openTotalPoints", "desc"), limit(maxRows));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => d.data()).filter((u) => (Number(u.openTotalPoints) || 0) > 0);
 }

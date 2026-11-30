@@ -63,6 +63,10 @@ service cloud.firestore {
           'gamesPlayed',
           'totalPoints',
           'acesTotal',
+          'openTotalPoints',
+          'openBestScore',
+          'openGamesPlayed',
+          'openAcesTotal',
           'updatedAt'
         ])
         && request.resource.data.uid == uid
@@ -78,7 +82,11 @@ service cloud.firestore {
         && request.resource.data.totalPoints is int
         && request.resource.data.totalPoints >= 0
         && request.resource.data.acesTotal is int
-        && request.resource.data.acesTotal >= 0;
+        && request.resource.data.acesTotal >= 0
+        && (!('openTotalPoints' in request.resource.data) || (request.resource.data.openTotalPoints is int && request.resource.data.openTotalPoints >= 0))
+        && (!('openBestScore' in request.resource.data) || (request.resource.data.openBestScore is int && request.resource.data.openBestScore >= 0 && request.resource.data.openBestScore <= 700))
+        && (!('openGamesPlayed' in request.resource.data) || (request.resource.data.openGamesPlayed is int && request.resource.data.openGamesPlayed >= 0))
+        && (!('openAcesTotal' in request.resource.data) || (request.resource.data.openAcesTotal is int && request.resource.data.openAcesTotal >= 0));
       allow delete: if false;
     }
 
