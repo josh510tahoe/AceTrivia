@@ -97,6 +97,32 @@
         </div>
       </section>
 
+      <!-- Home Page Live Leaderboards -->
+      <section id="home-leaderboard-card" class="home-leaderboard-card" aria-labelledby="home-lb-title">
+        <div class="home-lb-header">
+          <div>
+            <span class="meta-label">Standings</span>
+            <h2 id="home-lb-title" class="home-lb-title">Live Leaderboards</h2>
+          </div>
+          <button id="home-lb-expand-btn" type="button" class="btn-ghost">Full Board &rarr;</button>
+        </div>
+        <div class="lb-tabs" role="tablist" aria-label="Home leaderboard categories">
+          <button id="home-lb-tab-daily" type="button" class="lb-tab is-active" role="tab" aria-selected="true">Daily Match</button>
+          <button id="home-lb-tab-alltime" type="button" class="lb-tab" role="tab" aria-selected="false">All-Time Daily</button>
+          <button id="home-lb-tab-openplay" type="button" class="lb-tab" role="tab" aria-selected="false">Open Play</button>
+        </div>
+        <div id="home-lb-status" class="lb-status">Loading standings...</div>
+        <div class="lb-table-wrap">
+          <table id="home-lb-table" class="lb-table" hidden>
+            <thead>
+              <tr id="home-lb-thead-row"></tr>
+            </thead>
+            <tbody id="home-lb-tbody"></tbody>
+          </table>
+        </div>
+        <div id="home-lb-footer-cta" class="lb-footer-cta"></div>
+      </section>
+
       <!-- Active Play Card -->
       <section id="play-card" class="prompt-card" hidden aria-labelledby="prompt-heading">
         <!-- Prominent In-Card Shot Clock -->

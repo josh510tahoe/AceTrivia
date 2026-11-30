@@ -1259,7 +1259,36 @@ body {
   font-weight: 500;
 }
 
-/* Leaderboard Modal */
+/* Home Page Live Leaderboards Card */
+.home-leaderboard-card {
+  padding: 20px 22px;
+  background: var(--paper-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.home-leaderboard-card[hidden] {
+  display: none;
+}
+
+.home-lb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-lb-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+/* Leaderboard Modal & Home Tabs */
 .lb-tabs {
   display: flex;
   gap: 6px;
@@ -1833,9 +1862,15 @@ body {
   }
 
   .start-card,
+  .home-leaderboard-card,
   .prompt-card,
   .summary-card {
     padding: 16px 14px;
+  }
+
+  .lb-tab {
+    padding: 7px 6px;
+    font-size: 0.76rem;
   }
 
   .prompt-title {

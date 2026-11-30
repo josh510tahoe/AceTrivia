@@ -150,6 +150,17 @@ const lbTheadRowEl = document.getElementById("lb-thead-row");
 const lbTbodyEl = document.getElementById("lb-tbody");
 const lbFooterCtaEl = document.getElementById("lb-footer-cta");
 
+const homeLeaderboardCardEl = document.getElementById("home-leaderboard-card");
+const homeLbExpandBtn = document.getElementById("home-lb-expand-btn");
+const homeLbTabDailyBtn = document.getElementById("home-lb-tab-daily");
+const homeLbTabAlltimeBtn = document.getElementById("home-lb-tab-alltime");
+const homeLbTabOpenplayBtn = document.getElementById("home-lb-tab-openplay");
+const homeLbStatusEl = document.getElementById("home-lb-status");
+const homeLbTableEl = document.getElementById("home-lb-table");
+const homeLbTheadRowEl = document.getElementById("home-lb-thead-row");
+const homeLbTbodyEl = document.getElementById("home-lb-tbody");
+const homeLbFooterCtaEl = document.getElementById("home-lb-footer-cta");
+
 const authModalEl = document.getElementById("auth-modal");
 const authAnonBtn = document.getElementById("auth-anon-btn");
 const authGoogleBtn = document.getElementById("auth-google-btn");
@@ -210,6 +221,7 @@ let highlightedIndex = -1;
 let firebaseUser = null;
 let userProfile = null; // { uid, username, usernameLower, bestDaily, streak, openTotalPoints, ... }
 let activeLbTab = "daily"; // "daily" | "alltime" | "openplay"
+let activeHomeLbTab = "daily"; // "daily" | "alltime" | "openplay"
 const openPlayPostedSeeds = new Set();
 let lastLeaderboardPostState = null; // { seedKey, message, isError }
 
@@ -805,6 +817,7 @@ function renderStartScreen() {
   clearFaultFeedback();
 
   startCardEl.hidden = false;
+  if (homeLeaderboardCardEl) homeLeaderboardCardEl.hidden = false;
   playCardEl.hidden = true;
   summaryCardEl.hidden = true;
   updateClockUI();
@@ -829,6 +842,7 @@ function renderStartScreen() {
 
   renderServeStrip();
   renderScoreboard();
+  renderHomeLeaderboard(activeHomeLbTab);
 }
 
 function renderActiveServe() {
@@ -838,6 +852,7 @@ function renderActiveServe() {
   }
 
   startCardEl.hidden = true;
+  if (homeLeaderboardCardEl) homeLeaderboardCardEl.hidden = true;
   playCardEl.hidden = false;
   summaryCardEl.hidden = true;
 
@@ -1136,6 +1151,9 @@ async function tryPostCurrentMatchToLeaderboard() {
           `Added +${score} pts to @${userProfile.username}'s Open Play total (${res.openTotalPoints.toLocaleString()} pts)!`,
           false
         );
+        if (homeLeaderboardCardEl && !homeLeaderboardCardEl.hidden) {
+          renderHomeLeaderboard(activeHomeLbTab);
+        }
       } else {
         openPlayPostedSeeds.delete(currentSeedKey);
         updateLeaderboardPostBar("Set your @handle first to post Open Play scores.", true);
@@ -1171,6 +1189,9 @@ async function tryPostCurrentMatchToLeaderboard() {
         `Posted ${getMatchTotal()} pts to ${formatDisplayDate(currentDateKey)} Leaderboard as @${userProfile.username}!`,
         false
       );
+      if (homeLeaderboardCardEl && !homeLeaderboardCardEl.hidden) {
+        renderHomeLeaderboard(activeHomeLbTab);
+      }
     } else if (res.reason === "already_submitted") {
       updateLeaderboardPostBar(
         `Score on ${formatDisplayDate(currentDateKey)} Leaderboard as @${userProfile.username} (${res.entry.score} pts).`,
@@ -1192,6 +1213,10 @@ function renderSummary() {
   startCardEl.hidden = true;
   playCardEl.hidden = true;
   summaryCardEl.hidden = false;
+  if (homeLeaderboardCardEl) {
+    homeLeaderboardCardEl.hidden = false;
+    renderHomeLeaderboard(currentMode === "openplay" ? "openplay" : activeHomeLbTab);
+  }
 
   const total = getMatchTotal();
   const hits = results.filter((r) => r.points > 0);
@@ -1310,60 +1335,100 @@ function openAccountModal(isFirstTime = false) {
   requestAnimationFrame(() => usernameInputEl.focus());
 }
 
-// Leaderboard Modal UI
-async function openLeaderboardModal(tab = "daily") {
-  activeLbTab = tab;
-  lbTabDailyBtn.textContent = `Daily · ${formatDisplayDate(currentDateKey)}`;
-  openModal(leaderboardModalEl);
-  await renderLeaderboardTab(tab);
+// Leaderboard UI (shared by full modal & home page live standings card)
+const lbRenderSeq = { modal: 0, home: 0 };
+
+function renderLeaderboardFooterInto(containerEl) {
+  if (!containerEl) return;
+  containerEl.innerHTML = "";
+  const msg = document.createElement("span");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-ghost";
+
+  if (!firebaseUser) {
+    msg.textContent = "Join anonymously or with Google to pick a @handle and post scores.";
+    btn.textContent = "Join Leaderboard";
+    btn.addEventListener("click", handleSignInClick);
+  } else if (!userProfile || !userProfile.username) {
+    msg.textContent = "Connected—set your public username to post scores.";
+    btn.textContent = "Set Handle";
+    btn.addEventListener("click", () => {
+      leaderboardModalEl.hidden = true;
+      openAccountModal(true);
+    });
+  } else {
+    msg.textContent = firebaseUser.isAnonymous
+      ? `Playing anonymously as @${userProfile.username}`
+      : `Signed in as @${userProfile.username}`;
+    btn.textContent = "Manage Handle";
+    btn.addEventListener("click", () => {
+      leaderboardModalEl.hidden = true;
+      openAccountModal(false);
+    });
+  }
+
+  containerEl.append(msg, btn);
 }
 
-async function renderLeaderboardTab(tab) {
-  activeLbTab = tab;
-  lbTabDailyBtn.classList.toggle("is-active", tab === "daily");
-  lbTabDailyBtn.setAttribute("aria-selected", String(tab === "daily"));
-  lbTabAlltimeBtn.classList.toggle("is-active", tab === "alltime");
-  lbTabAlltimeBtn.setAttribute("aria-selected", String(tab === "alltime"));
-  lbTabOpenplayBtn.classList.toggle("is-active", tab === "openplay");
-  lbTabOpenplayBtn.setAttribute("aria-selected", String(tab === "openplay"));
+async function renderLeaderboardSurface({
+  surfaceKey,
+  tab,
+  tabBtns,
+  statusEl,
+  tableEl,
+  theadRowEl,
+  tbodyEl,
+  footerEl,
+  maxRows = 25
+}) {
+  const seq = ++lbRenderSeq[surfaceKey];
+  tabBtns.daily.classList.toggle("is-active", tab === "daily");
+  tabBtns.daily.setAttribute("aria-selected", String(tab === "daily"));
+  tabBtns.alltime.classList.toggle("is-active", tab === "alltime");
+  tabBtns.alltime.setAttribute("aria-selected", String(tab === "alltime"));
+  tabBtns.openplay.classList.toggle("is-active", tab === "openplay");
+  tabBtns.openplay.setAttribute("aria-selected", String(tab === "openplay"));
 
-  lbTableEl.hidden = true;
-  lbStatusEl.hidden = false;
-  lbStatusEl.textContent = "Loading standings...";
-  renderLeaderboardFooter();
+  tableEl.hidden = true;
+  statusEl.hidden = false;
+  statusEl.textContent = "Loading standings...";
+  renderLeaderboardFooterInto(footerEl);
 
   try {
     let rows = [];
     if (tab === "daily") {
-      rows = await fetchDailyLeaderboard(currentDateKey);
+      rows = await fetchDailyLeaderboard(currentDateKey, maxRows);
     } else if (tab === "alltime") {
-      rows = await fetchAllTimeLeaderboard();
+      rows = await fetchAllTimeLeaderboard(maxRows);
     } else {
-      rows = await fetchOpenPlayLeaderboard();
+      rows = await fetchOpenPlayLeaderboard(maxRows);
     }
+
+    if (seq !== lbRenderSeq[surfaceKey]) return;
 
     if (rows.length === 0) {
       if (tab === "daily") {
-        lbStatusEl.textContent = `No scores posted yet for ${formatDisplayDate(currentDateKey)}. Finish today's 7 serves and claim #1!`;
+        statusEl.textContent = `No scores posted yet for ${formatDisplayDate(currentDateKey)}. Finish today's 7 serves and claim #1!`;
       } else if (tab === "alltime") {
-        lbStatusEl.textContent = "No all-time Daily scores posted yet. Finish a daily match and join the board!";
+        statusEl.textContent = "No all-time Daily scores posted yet. Finish a daily match and join the board!";
       } else {
-        lbStatusEl.textContent = "No Open Play totals yet. Play an Open Play match to take #1!";
+        statusEl.textContent = "No Open Play totals yet. Play an Open Play match to take #1!";
       }
       return;
     }
 
-    lbStatusEl.hidden = true;
-    lbTableEl.hidden = false;
+    statusEl.hidden = true;
+    tableEl.hidden = false;
     if (tab === "daily") {
-      lbTheadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Score</th><th class="num">Hits</th><th class="num">Aces</th>`;
+      theadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Score</th><th class="num">Hits</th><th class="num">Aces</th>`;
     } else if (tab === "alltime") {
-      lbTheadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Best</th><th class="num">Streak</th><th class="num">Matches</th>`;
+      theadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Best</th><th class="num">Streak</th><th class="num">Matches</th>`;
     } else {
-      lbTheadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Total Pts</th><th class="num">Best</th><th class="num">Matches</th>`;
+      theadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Total Pts</th><th class="num">Best</th><th class="num">Matches</th>`;
     }
 
-    lbTbodyEl.innerHTML = "";
+    tbodyEl.innerHTML = "";
     rows.forEach((row, idx) => {
       const rank = idx + 1;
       const tr = document.createElement("tr");
@@ -1394,47 +1459,55 @@ async function renderLeaderboardTab(tab) {
           `<td class="num">${row.openBestScore ?? 0}</td>` +
           `<td class="num">${row.openGamesPlayed ?? 0}</td>`;
       }
-      lbTbodyEl.appendChild(tr);
+      tbodyEl.appendChild(tr);
     });
   } catch (err) {
+    if (seq !== lbRenderSeq[surfaceKey]) return;
     console.warn("Leaderboard fetch failed:", err);
-    lbStatusEl.textContent =
+    statusEl.textContent =
       err && err.code === "permission-denied"
         ? "Leaderboard rules aren't published yet. Paste firestore.rules in Firebase Console → Firestore Database → Rules → Publish."
         : "Could not load leaderboard right now. Please try again in a moment.";
   }
 }
 
-function renderLeaderboardFooter() {
-  lbFooterCtaEl.innerHTML = "";
-  const msg = document.createElement("span");
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "btn-ghost";
+async function openLeaderboardModal(tab = "daily") {
+  activeLbTab = tab;
+  lbTabDailyBtn.textContent = `Daily · ${formatDisplayDate(currentDateKey)}`;
+  openModal(leaderboardModalEl);
+  await renderLeaderboardTab(tab);
+}
 
-  if (!firebaseUser) {
-    msg.textContent = "Join anonymously or with Google to pick a @handle and post scores.";
-    btn.textContent = "Join Leaderboard";
-    btn.addEventListener("click", handleSignInClick);
-  } else if (!userProfile || !userProfile.username) {
-    msg.textContent = "Connected—set your public username to post scores.";
-    btn.textContent = "Set Handle";
-    btn.addEventListener("click", () => {
-      leaderboardModalEl.hidden = true;
-      openAccountModal(true);
-    });
-  } else {
-    msg.textContent = firebaseUser.isAnonymous
-      ? `Playing anonymously as @${userProfile.username}`
-      : `Signed in as @${userProfile.username}`;
-    btn.textContent = "Manage Handle";
-    btn.addEventListener("click", () => {
-      leaderboardModalEl.hidden = true;
-      openAccountModal(false);
-    });
-  }
+async function renderLeaderboardTab(tab) {
+  activeLbTab = tab;
+  await renderLeaderboardSurface({
+    surfaceKey: "modal",
+    tab,
+    tabBtns: { daily: lbTabDailyBtn, alltime: lbTabAlltimeBtn, openplay: lbTabOpenplayBtn },
+    statusEl: lbStatusEl,
+    tableEl: lbTableEl,
+    theadRowEl: lbTheadRowEl,
+    tbodyEl: lbTbodyEl,
+    footerEl: lbFooterCtaEl,
+    maxRows: 25
+  });
+}
 
-  lbFooterCtaEl.append(msg, btn);
+async function renderHomeLeaderboard(tab = activeHomeLbTab) {
+  if (!homeLeaderboardCardEl) return;
+  activeHomeLbTab = tab;
+  homeLbTabDailyBtn.textContent = `Daily · ${formatDisplayDate(currentDateKey)}`;
+  await renderLeaderboardSurface({
+    surfaceKey: "home",
+    tab,
+    tabBtns: { daily: homeLbTabDailyBtn, alltime: homeLbTabAlltimeBtn, openplay: homeLbTabOpenplayBtn },
+    statusEl: homeLbStatusEl,
+    tableEl: homeLbTableEl,
+    theadRowEl: homeLbTheadRowEl,
+    tbodyEl: homeLbTbodyEl,
+    footerEl: homeLbFooterCtaEl,
+    maxRows: 10
+  });
 }
 
 // Match initialization
@@ -1449,6 +1522,7 @@ function startDailyMatch(dateKey) {
   currentMode = dateKey === today ? "daily" : "archive";
   currentDateKey = dateKey;
   currentSeedKey = `daily:${dateKey}`;
+  activeHomeLbTab = "daily";
   slate = generateSlate(catalog, currentSeedKey);
 
   const saved = loadMatchState(currentSeedKey);
@@ -1472,6 +1546,7 @@ function startOpenPlayMatch() {
   currentMode = "openplay";
   currentDateKey = getTodayKey();
   currentSeedKey = `openplay:${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  activeHomeLbTab = "openplay";
   slate = generateSlate(catalog, currentSeedKey);
   results = [];
   activeServeIndex = 0;
@@ -1660,6 +1735,9 @@ usernameFormEl.addEventListener("submit", async (event) => {
     usernameSuccessEl.textContent = `Saved! You'll appear on the leaderboard as @${userProfile.username}.`;
     usernameSuccessEl.hidden = false;
     await tryPostCurrentMatchToLeaderboard();
+    if (homeLeaderboardCardEl && !homeLeaderboardCardEl.hidden) {
+      renderHomeLeaderboard(activeHomeLbTab);
+    }
     setTimeout(() => closeModal(accountModalEl), 750);
   } catch (err) {
     usernameErrorEl.textContent =
@@ -1758,6 +1836,10 @@ openLeaderboardBtn.addEventListener("click", () =>
 lbTabDailyBtn.addEventListener("click", () => renderLeaderboardTab("daily"));
 lbTabAlltimeBtn.addEventListener("click", () => renderLeaderboardTab("alltime"));
 lbTabOpenplayBtn.addEventListener("click", () => renderLeaderboardTab("openplay"));
+homeLbTabDailyBtn.addEventListener("click", () => renderHomeLeaderboard("daily"));
+homeLbTabAlltimeBtn.addEventListener("click", () => renderHomeLeaderboard("alltime"));
+homeLbTabOpenplayBtn.addEventListener("click", () => renderHomeLeaderboard("openplay"));
+homeLbExpandBtn.addEventListener("click", () => openLeaderboardModal(activeHomeLbTab));
 accountBtn.addEventListener("click", () => {
   if (!firebaseUser) {
     handleSignInClick();
@@ -1833,6 +1915,9 @@ function initAuthListener() {
     updateLeaderboardPostBar();
     if (!leaderboardModalEl.hidden) {
       renderLeaderboardTab(activeLbTab);
+    }
+    if (homeLeaderboardCardEl && !homeLeaderboardCardEl.hidden) {
+      renderHomeLeaderboard(activeHomeLbTab);
     }
   });
 }
