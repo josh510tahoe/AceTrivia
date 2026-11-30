@@ -4,6 +4,16 @@ import {
   scorePromptAnswer,
   getRarestAnswers
 } from "/prompts.js";
+import {
+  subscribeAuth,
+  signInWithGoogle,
+  signOutUser,
+  fetchUserProfile,
+  claimOrUpdateUsername,
+  submitDailyScore,
+  fetchDailyLeaderboard,
+  fetchAllTimeLeaderboard
+} from "/leaderboard.js";
 
 const SHOT_CLOCK_SECONDS = 25;
 const SERVES_PER_MATCH = 7;
@@ -52,6 +62,8 @@ const modeSubtitleEl = document.getElementById("mode-subtitle");
 const dailyBtn = document.getElementById("daily-btn");
 const archiveBtn = document.getElementById("archive-btn");
 const practiceBtn = document.getElementById("practice-btn");
+const leaderboardBtn = document.getElementById("leaderboard-btn");
+const accountBtn = document.getElementById("account-btn");
 const rulesBtn = document.getElementById("rules-btn");
 
 const clockEl = document.getElementById("shot-clock");
@@ -97,11 +109,33 @@ const summaryTotalEl = document.getElementById("summary-total");
 const summaryAccuracyEl = document.getElementById("summary-accuracy");
 const summaryAcesEl = document.getElementById("summary-aces");
 const summaryAvgEl = document.getElementById("summary-avg");
+const leaderboardPostBarEl = document.getElementById("leaderboard-post-bar");
+const leaderboardPostMsgEl = document.getElementById("leaderboard-post-msg");
+const leaderboardPostBtn = document.getElementById("leaderboard-post-btn");
 const shareBtn = document.getElementById("share-btn");
+const openLeaderboardBtn = document.getElementById("open-leaderboard-btn");
 const playPracticeBtn = document.getElementById("play-practice-btn");
 const openArchiveBtn = document.getElementById("open-archive-btn");
 const breakdownListEl = document.getElementById("breakdown-list");
 const datasetFooterEl = document.getElementById("dataset-footer");
+
+const leaderboardModalEl = document.getElementById("leaderboard-modal");
+const lbTabDailyBtn = document.getElementById("lb-tab-daily");
+const lbTabAlltimeBtn = document.getElementById("lb-tab-alltime");
+const lbStatusEl = document.getElementById("lb-status");
+const lbTableEl = document.getElementById("lb-table");
+const lbTheadRowEl = document.getElementById("lb-thead-row");
+const lbTbodyEl = document.getElementById("lb-tbody");
+const lbFooterCtaEl = document.getElementById("lb-footer-cta");
+
+const accountModalEl = document.getElementById("account-modal");
+const accountTitleEl = document.getElementById("account-title");
+const usernameFormEl = document.getElementById("username-form");
+const usernameInputEl = document.getElementById("username-input");
+const usernameErrorEl = document.getElementById("username-error");
+const usernameSuccessEl = document.getElementById("username-success");
+const saveUsernameBtn = document.getElementById("save-username-btn");
+const signOutBtn = document.getElementById("sign-out-btn");
 
 const archiveModalEl = document.getElementById("archive-modal");
 const archiveListEl = document.getElementById("archive-list");
@@ -131,6 +165,11 @@ let lastTick = 0;
 // Autocomplete state
 let currentSuggestions = [];
 let highlightedIndex = -1;
+
+// Auth & Leaderboard state
+let firebaseUser = null;
+let userProfile = null; // { uid, username, usernameLower, bestDaily, streak, ... }
+let activeLbTab = "daily"; // "daily" | "alltime"
 
 // Persistence
 function loadProfile() {
@@ -633,6 +672,63 @@ function recordMatchCompletion() {
   }
 
   saveProfile();
+  tryPostCurrentMatchToLeaderboard();
+}
+
+function updateLeaderboardPostBar(customMsg = null) {
+  if (currentMode === "practice" || results.length < SERVES_PER_MATCH) {
+    leaderboardPostBarEl.hidden = true;
+    return;
+  }
+
+  leaderboardPostBarEl.hidden = false;
+  if (!firebaseUser) {
+    leaderboardPostMsgEl.textContent = customMsg || "Sign in with Google to post this score to the leaderboard.";
+    leaderboardPostBtn.textContent = "Sign In & Post";
+    leaderboardPostBtn.onclick = handleSignInClick;
+  } else if (!userProfile || !userProfile.username) {
+    leaderboardPostMsgEl.textContent = customMsg || "Choose a leaderboard handle to post your score.";
+    leaderboardPostBtn.textContent = "Set Handle";
+    leaderboardPostBtn.onclick = () => openAccountModal(true);
+  } else {
+    leaderboardPostMsgEl.textContent =
+      customMsg || `Signed in as @${userProfile.username} · Daily score synced to leaderboard.`;
+    leaderboardPostBtn.textContent = "View Board";
+    leaderboardPostBtn.onclick = () => openLeaderboardModal("daily");
+  }
+}
+
+async function tryPostCurrentMatchToLeaderboard() {
+  if (currentMode === "practice" || results.length < SERVES_PER_MATCH) return;
+  if (!firebaseUser || !userProfile || !userProfile.username) {
+    updateLeaderboardPostBar();
+    return;
+  }
+
+  try {
+    const res = await submitDailyScore({
+      uid: firebaseUser.uid,
+      username: userProfile.username,
+      dateKey: currentDateKey,
+      score: getMatchTotal(),
+      correct: results.filter((r) => r.points > 0).length,
+      aces: results.filter((r) => r.points >= 90).length,
+      localProfile: profile
+    });
+
+    if (res.submitted) {
+      updateLeaderboardPostBar(`Posted ${getMatchTotal()} pts to ${formatDisplayDate(currentDateKey)} Leaderboard as @${userProfile.username}!`);
+    } else if (res.reason === "already_submitted") {
+      updateLeaderboardPostBar(`Score on ${formatDisplayDate(currentDateKey)} Leaderboard as @${userProfile.username} (${res.entry.score} pts).`);
+    }
+  } catch (err) {
+    console.warn("Leaderboard submit skipped:", err);
+    if (err && err.code === "permission-denied") {
+      updateLeaderboardPostBar("Publish firestore.rules in Firebase Console to enable live leaderboard posting.");
+    } else {
+      updateLeaderboardPostBar("Could not post score right now—try refreshing later.");
+    }
+  }
 }
 
 function renderSummary() {
@@ -692,6 +788,7 @@ function renderSummary() {
 
   renderServeStrip();
   renderScoreboard();
+  updateLeaderboardPostBar();
 }
 
 function escapeHtml(text) {
@@ -719,6 +816,153 @@ function buildShareText() {
   const label = currentMode === "practice" ? "Practice" : currentDateKey;
   const aceSuffix = aces > 0 ? ` · 🎾 ${aces} Ace${aces === 1 ? "" : "s"}` : "";
   return `AceTrivia · ${label}\nScore: ${total} / 700 (${hits}/7)${aceSuffix}\n${grid}\nhttps://acetrivia.web.app`;
+}
+
+// Auth & Account UI
+function renderAccountButton() {
+  if (!firebaseUser) {
+    accountBtn.textContent = "Sign In";
+    accountBtn.classList.remove("is-signed-in");
+    accountBtn.title = "Sign in with Google";
+  } else if (userProfile && userProfile.username) {
+    accountBtn.textContent = `@${userProfile.username}`;
+    accountBtn.classList.add("is-signed-in");
+    accountBtn.title = "Manage your AceTrivia handle";
+  } else {
+    accountBtn.textContent = "Set Handle";
+    accountBtn.classList.add("is-signed-in");
+    accountBtn.title = "Choose your public leaderboard username";
+  }
+}
+
+async function handleSignInClick() {
+  try {
+    accountBtn.disabled = true;
+    await signInWithGoogle();
+  } catch (err) {
+    console.warn("Google sign-in error:", err);
+    if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+      alert(
+        err.code === "auth/operation-not-allowed"
+          ? "Google Sign-In is not enabled yet in Firebase Console (Security → Authentication → Sign-in method → Google)."
+          : `Could not sign in: ${err.message || err.code}`
+      );
+    }
+  } finally {
+    accountBtn.disabled = false;
+  }
+}
+
+function openAccountModal(isFirstTime = false) {
+  usernameErrorEl.hidden = true;
+  usernameSuccessEl.hidden = true;
+  accountTitleEl.textContent = isFirstTime ? "Choose Your AceTrivia Handle" : "Your AceTrivia Handle";
+  usernameInputEl.value = userProfile?.username || "";
+  openModal(accountModalEl);
+  requestAnimationFrame(() => usernameInputEl.focus());
+}
+
+// Leaderboard Modal UI
+async function openLeaderboardModal(tab = "daily") {
+  activeLbTab = tab;
+  lbTabDailyBtn.textContent = `Daily · ${formatDisplayDate(currentDateKey)}`;
+  openModal(leaderboardModalEl);
+  await renderLeaderboardTab(tab);
+}
+
+async function renderLeaderboardTab(tab) {
+  activeLbTab = tab;
+  lbTabDailyBtn.classList.toggle("is-active", tab === "daily");
+  lbTabDailyBtn.setAttribute("aria-selected", String(tab === "daily"));
+  lbTabAlltimeBtn.classList.toggle("is-active", tab === "alltime");
+  lbTabAlltimeBtn.setAttribute("aria-selected", String(tab === "alltime"));
+
+  lbTableEl.hidden = true;
+  lbStatusEl.hidden = false;
+  lbStatusEl.textContent = "Loading standings...";
+  renderLeaderboardFooter();
+
+  try {
+    const rows = tab === "daily" ? await fetchDailyLeaderboard(currentDateKey) : await fetchAllTimeLeaderboard();
+
+    if (rows.length === 0) {
+      lbStatusEl.textContent =
+        tab === "daily"
+          ? `No scores posted yet for ${formatDisplayDate(currentDateKey)}. Finish today's 7 serves and sign in to claim #1!`
+          : "No all-time scores posted yet. Finish a daily match and sign in to get on the board!";
+      return;
+    }
+
+    lbStatusEl.hidden = true;
+    lbTableEl.hidden = false;
+    lbTheadRowEl.innerHTML =
+      tab === "daily"
+        ? `<th>#</th><th>Player</th><th class="num">Score</th><th class="num">Hits</th><th class="num">Aces</th>`
+        : `<th>#</th><th>Player</th><th class="num">Best</th><th class="num">Streak</th><th class="num">Matches</th>`;
+
+    lbTbodyEl.innerHTML = "";
+    rows.forEach((row, idx) => {
+      const rank = idx + 1;
+      const tr = document.createElement("tr");
+      if (firebaseUser && row.uid === firebaseUser.uid) {
+        tr.className = "lb-row-me";
+      }
+
+      const rankClass = rank <= 3 ? `lb-rank-pill lb-rank-${rank}` : "lb-rank-pill";
+      if (tab === "daily") {
+        tr.innerHTML =
+          `<td><span class="${rankClass}">${rank}</span></td>` +
+          `<td class="lb-handle">@${escapeHtml(row.username || "player")}</td>` +
+          `<td class="num"><strong>${row.score}</strong></td>` +
+          `<td class="num">${row.correct}/7</td>` +
+          `<td class="num">${row.aces ?? 0}</td>`;
+      } else {
+        tr.innerHTML =
+          `<td><span class="${rankClass}">${rank}</span></td>` +
+          `<td class="lb-handle">@${escapeHtml(row.username || "player")}</td>` +
+          `<td class="num"><strong>${row.bestDaily}</strong></td>` +
+          `<td class="num">${row.streak ?? 0}</td>` +
+          `<td class="num">${row.gamesPlayed ?? 0}</td>`;
+      }
+      lbTbodyEl.appendChild(tr);
+    });
+  } catch (err) {
+    console.warn("Leaderboard fetch failed:", err);
+    lbStatusEl.textContent =
+      err && err.code === "permission-denied"
+        ? "Leaderboard rules aren't published yet. Paste firestore.rules in Firebase Console → Firestore Database → Rules → Publish."
+        : "Could not load leaderboard right now. Please try again in a moment.";
+  }
+}
+
+function renderLeaderboardFooter() {
+  lbFooterCtaEl.innerHTML = "";
+  const msg = document.createElement("span");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-ghost";
+
+  if (!firebaseUser) {
+    msg.textContent = "Sign in with Google to set a custom handle and appear on the leaderboard.";
+    btn.textContent = "Sign In with Google";
+    btn.addEventListener("click", handleSignInClick);
+  } else if (!userProfile || !userProfile.username) {
+    msg.textContent = "Signed in—set your public username to post scores.";
+    btn.textContent = "Set Handle";
+    btn.addEventListener("click", () => {
+      leaderboardModalEl.hidden = true;
+      openAccountModal(true);
+    });
+  } else {
+    msg.textContent = `Signed in as @${userProfile.username}`;
+    btn.textContent = "Change Handle";
+    btn.addEventListener("click", () => {
+      leaderboardModalEl.hidden = true;
+      openAccountModal(false);
+    });
+  }
+
+  lbFooterCtaEl.append(msg, btn);
 }
 
 // Match initialization
@@ -767,7 +1011,9 @@ function startPracticeMatch() {
   renderStartScreen();
 }
 
-// Modals (pause active serve clock while modal is open)
+// Modals (pause active serve clock while any modal is open)
+const ALL_MODALS = [archiveModalEl, rulesModalEl, leaderboardModalEl, accountModalEl];
+
 function openModal(modalEl) {
   if (timerId !== null) {
     stopClock();
@@ -779,7 +1025,7 @@ function openModal(modalEl) {
 function closeModal(modalEl) {
   if (modalEl.hidden) return;
   modalEl.hidden = true;
-  const anyOpen = !archiveModalEl.hidden || !rulesModalEl.hidden;
+  const anyOpen = ALL_MODALS.some((m) => !m.hidden);
   if (!anyOpen && !playCardEl.hidden && !serveResolved && remainingMs > 0) {
     startClock();
     inputEl.focus();
@@ -915,11 +1161,60 @@ shareBtn.addEventListener("click", async () => {
   }
 });
 
+usernameFormEl.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!firebaseUser) return;
+
+  usernameErrorEl.hidden = true;
+  usernameSuccessEl.hidden = true;
+  saveUsernameBtn.disabled = true;
+  saveUsernameBtn.textContent = "Saving...";
+
+  try {
+    userProfile = await claimOrUpdateUsername(
+      firebaseUser.uid,
+      usernameInputEl.value,
+      profile,
+      getTodayKey()
+    );
+    renderAccountButton();
+    usernameSuccessEl.textContent = `Saved! You'll appear on the leaderboard as @${userProfile.username}.`;
+    usernameSuccessEl.hidden = false;
+    await tryPostCurrentMatchToLeaderboard();
+    setTimeout(() => closeModal(accountModalEl), 750);
+  } catch (err) {
+    usernameErrorEl.textContent =
+      err && err.code === "permission-denied"
+        ? "Publish firestore.rules in Firebase Console → Firestore Database → Rules first."
+        : err.message || "Could not save username. Try another handle.";
+    usernameErrorEl.hidden = false;
+  } finally {
+    saveUsernameBtn.disabled = false;
+    saveUsernameBtn.textContent = "Save Handle";
+  }
+});
+
+signOutBtn.addEventListener("click", async () => {
+  await signOutUser();
+  closeModal(accountModalEl);
+});
+
 dailyBtn.addEventListener("click", () => startDailyMatch(getTodayKey()));
 archiveBtn.addEventListener("click", renderArchiveModal);
 openArchiveBtn.addEventListener("click", renderArchiveModal);
 practiceBtn.addEventListener("click", startPracticeMatch);
 playPracticeBtn.addEventListener("click", startPracticeMatch);
+leaderboardBtn.addEventListener("click", () => openLeaderboardModal("daily"));
+openLeaderboardBtn.addEventListener("click", () => openLeaderboardModal("daily"));
+lbTabDailyBtn.addEventListener("click", () => renderLeaderboardTab("daily"));
+lbTabAlltimeBtn.addEventListener("click", () => renderLeaderboardTab("alltime"));
+accountBtn.addEventListener("click", () => {
+  if (!firebaseUser) {
+    handleSignInClick();
+  } else {
+    openAccountModal(!userProfile || !userProfile.username);
+  }
+});
 rulesBtn.addEventListener("click", () => openModal(rulesModalEl));
 
 document.querySelectorAll("[data-close-modal]").forEach((btn) => {
@@ -929,7 +1224,7 @@ document.querySelectorAll("[data-close-modal]").forEach((btn) => {
   });
 });
 
-[archiveModalEl, rulesModalEl].forEach((modal) => {
+ALL_MODALS.forEach((modal) => {
   modal.addEventListener("click", (event) => {
     if (event.target === modal) closeModal(modal);
   });
@@ -937,13 +1232,50 @@ document.querySelectorAll("[data-close-modal]").forEach((btn) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
-    closeModal(archiveModalEl);
-    closeModal(rulesModalEl);
+    ALL_MODALS.forEach(closeModal);
   }
 });
 
 // Boot
+function initAuthListener() {
+  subscribeAuth(async (user) => {
+    firebaseUser = user;
+    userProfile = null;
+
+    if (user) {
+      try {
+        userProfile = await fetchUserProfile(user.uid);
+        if (userProfile) {
+          if (userProfile.bestDaily > profile.bestDaily) {
+            profile.bestDaily = userProfile.bestDaily;
+            saveProfile();
+          }
+          if (userProfile.streak > profile.streak) {
+            profile.streak = userProfile.streak;
+            saveProfile();
+          }
+          renderScoreboard();
+          await tryPostCurrentMatchToLeaderboard();
+        } else {
+          // Brand-new Google sign-in: prompt to choose a public username separate from email.
+          openAccountModal(true);
+        }
+      } catch (err) {
+        console.warn("Could not fetch user profile:", err);
+      }
+    }
+
+    renderAccountButton();
+    updateLeaderboardPostBar();
+    if (!leaderboardModalEl.hidden) {
+      renderLeaderboardTab(activeLbTab);
+    }
+  });
+}
+
 async function boot() {
+  initAuthListener();
+
   try {
     const response = await fetch("/data/atp_game_data.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);

@@ -24,6 +24,8 @@
         <button id="daily-btn" type="button" class="nav-btn is-active">Daily</button>
         <button id="archive-btn" type="button" class="nav-btn">Archive</button>
         <button id="practice-btn" type="button" class="nav-btn">Practice</button>
+        <button id="leaderboard-btn" type="button" class="nav-btn">Board</button>
+        <button id="account-btn" type="button" class="nav-btn nav-btn-account">Sign In</button>
         <button id="rules-btn" type="button" class="nav-btn nav-btn-icon" aria-label="How to play" title="How to play">?</button>
       </nav>
     </header>
@@ -184,9 +186,15 @@
           </div>
         </div>
 
+        <div id="leaderboard-post-bar" class="lb-post-bar" hidden>
+          <span id="leaderboard-post-msg" class="lb-post-msg"></span>
+          <button id="leaderboard-post-btn" type="button" class="btn-ghost"></button>
+        </div>
+
         <div class="summary-cta-row">
           <button id="share-btn" type="button" class="btn-primary">Share Scorecard</button>
-          <button id="play-practice-btn" type="button" class="btn-secondary">Play Practice Match</button>
+          <button id="open-leaderboard-btn" type="button" class="btn-secondary">Leaderboard</button>
+          <button id="play-practice-btn" type="button" class="btn-ghost">Practice Match</button>
           <button id="open-archive-btn" type="button" class="btn-ghost">Past Matches</button>
         </div>
 
@@ -236,6 +244,64 @@
     </footer>
   </div>
 
+  <!-- Leaderboard Modal -->
+  <div id="leaderboard-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="modal-sheet modal-sheet-wide">
+      <div class="modal-header">
+        <h2 id="lb-title" class="modal-title">Leaderboard</h2>
+        <button type="button" class="modal-close" data-close-modal="leaderboard-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="lb-tabs" role="tablist">
+        <button id="lb-tab-daily" type="button" class="lb-tab is-active" role="tab" aria-selected="true">Daily Match</button>
+        <button id="lb-tab-alltime" type="button" class="lb-tab" role="tab" aria-selected="false">All-Time Best</button>
+      </div>
+      <div id="lb-status" class="lb-status">Loading leaderboard...</div>
+      <div class="lb-table-wrap">
+        <table id="lb-table" class="lb-table" hidden>
+          <thead>
+            <tr id="lb-thead-row"></tr>
+          </thead>
+          <tbody id="lb-tbody"></tbody>
+        </table>
+      </div>
+      <div id="lb-footer-cta" class="lb-footer-cta"></div>
+    </div>
+  </div>
+
+  <!-- Account & Username Modal -->
+  <div id="account-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="account-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="account-title" class="modal-title">Your AceTrivia Handle</h2>
+        <button type="button" class="modal-close" data-close-modal="account-modal" aria-label="Close">&times;</button>
+      </div>
+      <p id="account-desc" class="modal-desc">
+        Choose a unique public username for the leaderboard. Your Google email is never stored publicly or displayed.
+      </p>
+      <form id="username-form" class="username-form" autocomplete="off">
+        <label for="username-input" class="meta-label">Leaderboard Username</label>
+        <div class="handle-input-wrap">
+          <span class="handle-prefix" aria-hidden="true">@</span>
+          <input
+            id="username-input"
+            type="text"
+            minlength="3"
+            maxlength="20"
+            placeholder="e.g., BaselineAce"
+            spellcheck="false"
+            required
+          />
+        </div>
+        <p id="username-error" class="form-error" hidden></p>
+        <p id="username-success" class="form-success" hidden></p>
+        <div class="account-actions">
+          <button id="save-username-btn" type="submit" class="btn-primary">Save Handle</button>
+          <button id="sign-out-btn" type="button" class="btn-ghost">Sign Out</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Archive Modal -->
   <div id="archive-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="archive-title">
     <div class="modal-sheet">
@@ -260,6 +326,7 @@
         <li><strong>25-Second Shot Clock:</strong> The timer starts immediately as soon as each serve is shown. Type any ATP player name using the autocomplete menu or hit Enter to submit.</li>
         <li><strong>Rarity Scoring (15&ndash;100 pts):</strong> Every prompt has multiple valid answers. Players with a worse career-best Year-End rank, fewer Grand Slams, and fewer Masters titles score more points—up to <strong>100 pts (Ace)</strong> per serve (<strong>700 max</strong>).</li>
         <li><strong>No Duplicate Players:</strong> Once you use a player on a serve, you can't reuse them on the remaining serves in that match.</li>
+        <li><strong>Leaderboard:</strong> Sign in with Google to claim a custom handle (separate from your email) and post your daily scores to the live Daily and All-Time leaderboards.</li>
       </ul>
       <div class="modal-footer">
         <button type="button" class="btn-primary" data-close-modal="rules-modal">Got it, let's play</button>
