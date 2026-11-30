@@ -63,6 +63,10 @@ const statStreakEl = document.getElementById("stat-streak");
 const statBestEl = document.getElementById("stat-best");
 
 const serveStripEl = document.getElementById("serve-strip");
+const startCardEl = document.getElementById("start-card");
+const startKickerEl = document.getElementById("start-kicker");
+const startHeadingEl = document.getElementById("start-heading");
+const startGameBtn = document.getElementById("start-game-btn");
 const playCardEl = document.getElementById("play-card");
 const serveCounterEl = document.getElementById("serve-counter");
 const promptCategoryEl = document.getElementById("prompt-category");
@@ -388,12 +392,45 @@ function selectSuggestion(player) {
   submitPlayer(player, player.n);
 }
 
+function renderStartScreen() {
+  stopClock();
+  serveResolved = false;
+  remainingMs = SHOT_CLOCK_SECONDS * 1000;
+  updateClockUI();
+  clockStateEl.textContent = "Ready to serve";
+
+  startCardEl.hidden = false;
+  playCardEl.hidden = true;
+  summaryCardEl.hidden = true;
+
+  if (currentMode === "practice") {
+    startKickerEl.textContent = "Practice 7-Serve Match · Unlimited";
+    startHeadingEl.textContent = "Step up to the baseline.";
+  } else if (currentMode === "archive") {
+    startKickerEl.textContent = `Archive Match · ${formatDisplayDate(currentDateKey)}`;
+    startHeadingEl.textContent = `${formatDisplayDate(currentDateKey)} Match`;
+  } else {
+    startKickerEl.textContent = `Daily 7-Serve Match · ${formatDisplayDate(currentDateKey)}`;
+    startHeadingEl.textContent = "Step up to the baseline.";
+  }
+
+  startGameBtn.disabled = false;
+  startGameBtn.textContent =
+    results.length > 0
+      ? `Resume Ace Trivia (Serve ${results.length + 1} of ${SERVES_PER_MATCH})`
+      : "Start Ace Trivia";
+
+  renderServeStrip();
+  renderScoreboard();
+}
+
 function renderActiveServe() {
   if (results.length >= SERVES_PER_MATCH) {
     renderSummary();
     return;
   }
 
+  startCardEl.hidden = true;
   playCardEl.hidden = false;
   summaryCardEl.hidden = true;
 
@@ -402,7 +439,6 @@ function renderActiveServe() {
   stopClock();
   remainingMs = SHOT_CLOCK_SECONDS * 1000;
   updateClockUI();
-  clockStateEl.textContent = "Starts on first key";
 
   serveCounterEl.textContent = `Serve ${activeServeIndex + 1} of ${SERVES_PER_MATCH}`;
   promptCategoryEl.textContent = prompt.categoryLabel;
@@ -423,6 +459,7 @@ function renderActiveServe() {
   resultPanelEl.hidden = true;
   renderServeStrip();
   renderScoreboard();
+  startClock();
   inputEl.focus();
 }
 
@@ -550,7 +587,7 @@ function resolveServe(player, missReason, rawInput = "") {
 
   renderServeStrip();
   renderScoreboard();
-  nextServeBtn.focus();
+  requestAnimationFrame(() => nextServeBtn.focus());
 }
 
 function renderRarerChips(list) {
@@ -600,6 +637,7 @@ function recordMatchCompletion() {
 
 function renderSummary() {
   stopClock();
+  startCardEl.hidden = true;
   playCardEl.hidden = true;
   summaryCardEl.hidden = false;
 
@@ -711,7 +749,7 @@ function startDailyMatch(dateKey) {
   if (results.length >= SERVES_PER_MATCH) {
     renderSummary();
   } else {
-    renderActiveServe();
+    renderStartScreen();
   }
 }
 
@@ -726,16 +764,26 @@ function startPracticeMatch() {
 
   modeSubtitleEl.textContent = "Practice 7-Serve Match · Unlimited";
   updateNavActive();
-  renderActiveServe();
+  renderStartScreen();
 }
 
-// Modals
+// Modals (pause active serve clock while modal is open)
 function openModal(modalEl) {
+  if (timerId !== null) {
+    stopClock();
+    clockStateEl.textContent = "Paused";
+  }
   modalEl.hidden = false;
 }
 
 function closeModal(modalEl) {
+  if (modalEl.hidden) return;
   modalEl.hidden = true;
+  const anyOpen = !archiveModalEl.hidden || !rulesModalEl.hidden;
+  if (!anyOpen && !playCardEl.hidden && !serveResolved && remainingMs > 0) {
+    startClock();
+    inputEl.focus();
+  }
 }
 
 function renderArchiveModal() {
@@ -764,7 +812,7 @@ function renderArchiveModal() {
 
     btn.append(label, badge);
     btn.addEventListener("click", () => {
-      closeModal(archiveModalEl);
+      archiveModalEl.hidden = true;
       startDailyMatch(key);
     });
 
@@ -775,13 +823,14 @@ function renderArchiveModal() {
 }
 
 // Event listeners
+startGameBtn.addEventListener("click", () => {
+  if (slate.length === 0) return;
+  renderActiveServe();
+});
+
 inputEl.addEventListener("input", () => {
   if (serveResolved) return;
-  const val = inputEl.value;
-  if (val.trim().length > 0) {
-    startClock();
-  }
-  renderSuggestions(searchPlayers(val));
+  renderSuggestions(searchPlayers(inputEl.value));
 });
 
 inputEl.addEventListener("keydown", (event) => {
@@ -910,8 +959,10 @@ async function boot() {
     startDailyMatch(getTodayKey());
   } catch (err) {
     console.error("AceTrivia boot failed:", err);
-    promptHeadingEl.textContent = "Could not load ATP database.";
-    promptHintEl.textContent = "Please refresh the page to retry.";
+    startHeadingEl.textContent = "Could not load ATP database.";
+    startGameBtn.textContent = "Reload Page";
+    startGameBtn.disabled = false;
+    startGameBtn.onclick = () => location.reload();
   }
 }
 

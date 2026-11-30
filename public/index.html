@@ -35,7 +35,7 @@
           <span class="meta-label">Shot Clock</span>
           <div class="clock-readout-row">
             <span id="shot-clock" class="clock-value" aria-live="off">25.0s</span>
-            <span id="clock-state" class="clock-state">Starts on first key</span>
+            <span id="clock-state" class="clock-state">Ready to serve</span>
           </div>
           <div class="clock-track" role="progressbar" aria-label="Shot clock remaining" aria-valuemin="0" aria-valuemax="25" aria-valuenow="25">
             <div id="clock-bar" class="clock-bar"></div>
@@ -61,8 +61,36 @@
       <!-- 7-Serve Progress Strip -->
       <section class="serve-strip" id="serve-strip" aria-label="7-serve progress"></section>
 
+      <!-- Home / Start Card -->
+      <section id="start-card" class="start-card" aria-labelledby="start-heading">
+        <div id="start-kicker" class="prompt-kicker">Daily 7-Serve ATP Match</div>
+        <h1 id="start-heading" class="start-title">Step up to the baseline.</h1>
+        <p id="start-sub" class="start-sub">
+          Answer 7 ATP tennis prompts one at a time across 54 years of Year-End Top 50 rankings, Open Era Grand Slams, and Masters 1000 titles. The <strong>25-second shot clock starts immediately</strong> as each question appears—rarer answers score up to 100 points.
+        </p>
+
+        <div class="start-specs">
+          <div class="spec-cell">
+            <span class="meta-label">Format</span>
+            <strong>7 Serves</strong>
+          </div>
+          <div class="spec-cell">
+            <span class="meta-label">Timer</span>
+            <strong>25s / Serve</strong>
+          </div>
+          <div class="spec-cell">
+            <span class="meta-label">Max Score</span>
+            <strong>700 pts</strong>
+          </div>
+        </div>
+
+        <div class="start-cta-row">
+          <button id="start-game-btn" type="button" class="btn-primary btn-start" disabled>Loading ATP Database...</button>
+        </div>
+      </section>
+
       <!-- Active Play Card -->
-      <section id="play-card" class="prompt-card" aria-labelledby="prompt-heading">
+      <section id="play-card" class="prompt-card" hidden aria-labelledby="prompt-heading">
         <div class="prompt-kicker">
           <span id="serve-counter">Serve 1 of 7</span>
           <span class="kicker-sep">/</span>
@@ -229,7 +257,7 @@
       </div>
       <ul class="rules-list">
         <li><strong>7 Serves per Match:</strong> Answer 7 distinct ATP tennis trivia prompts spanning 1973&ndash;2026 rankings, Open Era Grand Slams (1968&ndash;2026), and Masters 1000 titles (1990&ndash;2026).</li>
-        <li><strong>25-Second Shot Clock:</strong> The clock starts as soon as you begin typing on each serve. Use the autocomplete menu or hit Enter to submit.</li>
+        <li><strong>25-Second Shot Clock:</strong> The timer starts immediately as soon as each serve is shown. Type any ATP player name using the autocomplete menu or hit Enter to submit.</li>
         <li><strong>Rarity Scoring (15&ndash;100 pts):</strong> Every prompt has multiple valid answers. Players with a worse career-best Year-End rank, fewer Grand Slams, and fewer Masters titles score more points—up to <strong>100 pts (Ace)</strong> per serve (<strong>700 max</strong>).</li>
         <li><strong>No Duplicate Players:</strong> Once you use a player on a serve, you can't reuse them on the remaining serves in that match.</li>
       </ul>

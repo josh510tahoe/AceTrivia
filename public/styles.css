@@ -364,7 +364,8 @@ body {
   color: var(--clay);
 }
 
-/* Prompt Card */
+/* Start Card, Prompt Card & Summary Card */
+.start-card,
 .prompt-card,
 .summary-card {
   background: var(--paper-elevated);
@@ -372,6 +373,56 @@ body {
   border-radius: var(--radius-md);
   padding: 24px;
   box-shadow: var(--shadow-md);
+}
+
+.start-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 3.4vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.start-sub {
+  margin: 12px 0 20px;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.start-specs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.spec-cell {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border: 1px solid var(--border);
+}
+
+.spec-cell strong {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.start-cta-row {
+  display: flex;
+}
+
+.btn-start {
+  height: 52px;
+  padding: 0 28px;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
 }
 
 .prompt-kicker {
@@ -1089,9 +1140,14 @@ body {
     gap: 5px;
   }
 
+  .start-card,
   .prompt-card,
   .summary-card {
     padding: 18px 15px;
+  }
+
+  .start-specs {
+    gap: 7px;
   }
 
   .input-row {
