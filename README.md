@@ -32,16 +32,16 @@ Then open `http://localhost:5000` in your browser. (You can also run `npm run em
 
 ## Deploy to Firebase Hosting
 
-1. Create a free Firebase project at [console.firebase.google.com](https://console.firebase.google.com).
-2. Log in, link your project, and deploy:
+### Automated Deploy via GitHub Actions (Default)
+
+Pushing to `main` automatically deploys `public/` to **[https://acetrivia.web.app](https://acetrivia.web.app)** via [`.github/workflows/firebase-hosting-merge.yml`](.github/workflows/firebase-hosting-merge.yml) using the `FIREBASE_SERVICE_ACCOUNT` repository secret. Pull requests automatically receive a temporary Firebase preview URL via [`.github/workflows/firebase-hosting-pull-request.yml`](.github/workflows/firebase-hosting-pull-request.yml).
+
+### Manual CLI Deploy (Optional)
 
 ```bash
 npx firebase-tools login
-npx firebase-tools use --add   # select your Firebase project and give it the alias "default"
 npm run deploy
 ```
-
-Your live proof of concept will be served at `https://<your-project-id>.web.app`.
 
 ### Connecting Cloud Firestore (Optional for Next Phase)
 
