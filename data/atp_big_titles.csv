@@ -1,0 +1,560 @@
+category,year,decade,date,tournament,surface,winner_id,winner_name,winner_country,runner_up_name,score
+grand_slam,1968,1960,1968-05-27,Roland Garros,Clay,R075,Ken Rosewall,AUS,Rod Laver,6-3 6-1 2-6 6-2
+grand_slam,1968,1960,1968-06-24,Wimbledon,Grass,L058,Rod Laver,AUS,Tony Roche,6-3 6-4 6-2
+grand_slam,1968,1960,1968-08-29,US Open,Grass,A063,Arthur Ashe,USA,Tom Okker,14-12 5-7 6-3 3-6 6-3
+grand_slam,1969,1960,1969-01-20,Australian Open,Grass,L058,Rod Laver,AUS,Andres Gimeno,6-3 6-4 7-5
+grand_slam,1969,1960,1969-05-26,Roland Garros,Clay,L058,Rod Laver,AUS,Ken Rosewall,6-4 6-3 6-4
+grand_slam,1969,1960,1969-06-23,Wimbledon,Grass,L058,Rod Laver,AUS,John Newcombe,6-4 5-7 6-4 6-4
+grand_slam,1969,1960,1969-08-27,US Open,Grass,L058,Rod Laver,AUS,Tony Roche,7-9 6-1 6-2 6-2
+grand_slam,1970,1970,1970-01-19,Australian Open,Grass,A063,Arthur Ashe,USA,Dick Crealy,6-4 9-7 6-2
+grand_slam,1970,1970,1970-05-25,Roland Garros,Clay,K049,Jan Kodes,CZE,Zeljko Franulovic,6-2 6-4 6-0
+grand_slam,1970,1970,1970-06-22,Wimbledon,Grass,N044,John Newcombe,AUS,Ken Rosewall,5-7 6-3 6-2 3-6 6-1
+grand_slam,1970,1970,1970-09-02,US Open,Grass,R075,Ken Rosewall,AUS,Tony Roche,2-6 6-4 7-6 6-3
+grand_slam,1971,1970,1971-03-07,Australian Open,Grass,R075,Ken Rosewall,AUS,Arthur Ashe,6-1 7-5 6-3
+grand_slam,1971,1970,1971-05-24,Roland Garros,Clay,K049,Jan Kodes,CZE,Ilie Nastase,8-6 6-2 2-6 7-5
+grand_slam,1971,1970,1971-06-21,Wimbledon,Grass,N044,John Newcombe,AUS,Stan Smith,6-3 5-7 2-6 6-4 6-4
+grand_slam,1971,1970,1971-09-01,US Open,Grass,S060,Stan Smith,USA,Jan Kodes,3-6 6-3 6-2 7-6
+grand_slam,1972,1970,1971-12-27,Australian Open,Grass,R075,Ken Rosewall,AUS,Mal Anderson,7-6 6-3 7-5
+grand_slam,1972,1970,1972-05-22,Roland Garros,Clay,G075,Andres Gimeno,ESP,Patrick Proisy,4-6 6-3 6-1 6-1
+grand_slam,1972,1970,1972-06-26,Wimbledon,Grass,S060,Stan Smith,USA,Ilie Nastase,4-6 6-3 6-3 4-6 7-5
+grand_slam,1972,1970,1972-08-30,US Open,Grass,N008,Ilie Nastase,ROU,Arthur Ashe,3-6 6-3 6-7 6-4 6-3
+grand_slam,1973,1970,1972-12-26,Australian Open,Grass,N044,John Newcombe,AUS,Onny Parun,6-3 6-7 7-5 6-1
+grand_slam,1973,1970,1973-05-21,Roland Garros,Clay,N008,Ilie Nastase,ROU,Nikola Pilic,6-3 6-3 6-0
+grand_slam,1973,1970,1973-06-25,Wimbledon,Grass,K049,Jan Kodes,CZE,Alex Metreveli,6-1 9-8 6-3
+grand_slam,1973,1970,1973-08-29,US Open,Grass,N044,John Newcombe,AUS,Jan Kodes,6-4 1-6 4-6 6-2 6-3
+grand_slam,1974,1970,1973-12-26,Australian Open,Grass,C044,Jimmy Connors,USA,Phil Dent,7-6 6-4 4-6 6-3
+grand_slam,1974,1970,1974-06-03,Roland Garros,Clay,B058,Bjorn Borg,SWE,Manuel Orantes,2-6 6-7 6-0 6-1 6-1
+grand_slam,1974,1970,1974-06-24,Wimbledon,Grass,C044,Jimmy Connors,USA,Ken Rosewall,6-1 6-1 6-4
+grand_slam,1974,1970,1974-08-28,US Open,Grass,C044,Jimmy Connors,USA,Ken Rosewall,6-1 6-0 6-1
+grand_slam,1975,1970,1974-12-26,Australian Open,Grass,N044,John Newcombe,AUS,Jimmy Connors,7-5 3-6 6-4 7-6
+grand_slam,1975,1970,1975-06-04,Roland Garros,Clay,B058,Bjorn Borg,SWE,Guillermo Vilas,6-2 6-3 6-4
+grand_slam,1975,1970,1975-06-23,Wimbledon,Grass,A063,Arthur Ashe,USA,Jimmy Connors,6-1 6-1 5-7 6-4
+grand_slam,1975,1970,1975-08-27,US Open,Clay,O017,Manuel Orantes,ESP,Jimmy Connors,6-4 6-3 6-3
+grand_slam,1976,1970,1975-12-26,Australian Open,Grass,E005,Mark Edmondson,AUS,John Newcombe,6-7 6-3 7-6 6-1
+grand_slam,1976,1970,1976-05-31,Roland Garros,Clay,P059,Adriano Panatta,ITA,Harold Solomon,6-1 6-4 4-6 7-6
+grand_slam,1976,1970,1976-06-21,Wimbledon,Grass,B058,Bjorn Borg,SWE,Ilie Nastase,6-4 6-2 9-7
+grand_slam,1976,1970,1976-09-01,US Open,Clay,C044,Jimmy Connors,USA,Bjorn Borg,6-4 3-6 7-6 6-4
+grand_slam,1977,1970,1977-01-01,Australian Open,Grass,T006,Roscoe Tanner,USA,Guillermo Vilas,6-3 6-3 6-3
+grand_slam,1977,1970,1977-05-23,Roland Garros,Clay,V028,Guillermo Vilas,ARG,Brian Gottfried,6-0 6-3 6-0
+grand_slam,1977,1970,1977-06-20,Wimbledon,Grass,B058,Bjorn Borg,SWE,Jimmy Connors,3-6 6-2 6-1 5-7 6-4
+grand_slam,1977,1970,1977-08-31,US Open,Clay,V028,Guillermo Vilas,ARG,Jimmy Connors,2-6 6-3 7-6 6-0
+grand_slam,1977,1970,1977-12-19,Australian Open,Grass,G008,Vitas Gerulaitis,USA,John Lloyd,6-3 7-6 5-7 3-6 6-2
+grand_slam,1978,1970,1978-05-29,Roland Garros,Clay,B058,Bjorn Borg,SWE,Guillermo Vilas,6-1 6-1 6-3
+grand_slam,1978,1970,1978-06-26,Wimbledon,Grass,B058,Bjorn Borg,SWE,Jimmy Connors,6-2 6-2 6-3
+grand_slam,1978,1970,1978-08-29,US Open,Hard,C044,Jimmy Connors,USA,Bjorn Borg,6-4 6-2 6-2
+grand_slam,1978,1970,1978-12-25,Australian Open,Grass,V028,Guillermo Vilas,ARG,John Marks,6-4 6-4 3-6 6-3
+grand_slam,1979,1970,1979-05-28,Roland Garros,Clay,B058,Bjorn Borg,SWE,Victor Pecci,6-3 6-1 6-7 6-4
+grand_slam,1979,1970,1979-06-25,Wimbledon,Grass,B058,Bjorn Borg,SWE,Roscoe Tanner,6-7 6-1 3-6 6-3 6-4
+grand_slam,1979,1970,1979-08-28,US Open,Hard,M047,John McEnroe,USA,Vitas Gerulaitis,7-5 6-3 6-3
+grand_slam,1979,1970,1979-12-24,Australian Open,Grass,V028,Guillermo Vilas,ARG,John Sadri,7-6 6-3 6-2
+grand_slam,1980,1980,1980-05-26,Roland Garros,Clay,B058,Bjorn Borg,SWE,Vitas Gerulaitis,6-4 6-1 6-2
+grand_slam,1980,1980,1980-06-23,Wimbledon,Grass,B058,Bjorn Borg,SWE,John McEnroe,1-6 7-5 6-3 6-7 8-6
+grand_slam,1980,1980,1980-08-26,US Open,Hard,M047,John McEnroe,USA,Bjorn Borg,7-6 6-1 6-7 5-7 6-4
+grand_slam,1980,1980,1980-12-26,Australian Open,Grass,T011,Brian Teacher,USA,Kim Warwick,7-5 7-6 6-2
+grand_slam,1981,1980,1981-05-25,Roland Garros,Clay,B058,Bjorn Borg,SWE,Ivan Lendl,6-1 4-6 6-2 3-6 6-1
+grand_slam,1981,1980,1981-06-22,Wimbledon,Grass,M047,John McEnroe,USA,Bjorn Borg,4-6 7-6 7-6 6-4
+grand_slam,1981,1980,1981-09-01,US Open,Hard,M047,John McEnroe,USA,Bjorn Borg,4-6 6-2 6-4 6-3
+grand_slam,1981,1980,1981-12-24,Australian Open,Grass,K022,Johan Kriek,USA,Steve Denton,6-2 7-6 6-7 6-4
+grand_slam,1982,1980,1982-05-24,Roland Garros,Clay,W023,Mats Wilander,SWE,Guillermo Vilas,1-6 7-6 6-0 6-4
+grand_slam,1982,1980,1982-06-21,Wimbledon,Grass,C044,Jimmy Connors,USA,John McEnroe,3-6 6-3 6-7 7-6 6-4
+grand_slam,1982,1980,1982-08-31,US Open,Hard,C044,Jimmy Connors,USA,Ivan Lendl,6-3 6-2 4-6 6-4
+grand_slam,1982,1980,1982-12-02,Australian Open,Grass,K022,Johan Kriek,USA,Steve Denton,6-3 6-3 6-2
+grand_slam,1983,1980,1983-05-23,Roland Garros,Clay,N022,Yannick Noah,FRA,Mats Wilander,6-2 7-5 7-6
+grand_slam,1983,1980,1983-06-20,Wimbledon,Grass,M047,John McEnroe,USA,Chris Lewis,6-2 6-2 6-2
+grand_slam,1983,1980,1983-08-30,US Open,Hard,C044,Jimmy Connors,USA,Ivan Lendl,6-3 6-7 7-5 6-0
+grand_slam,1983,1980,1983-11-29,Australian Open,Grass,W023,Mats Wilander,SWE,Ivan Lendl,6-1 6-4 6-4
+grand_slam,1984,1980,1984-05-28,Roland Garros,Clay,L018,Ivan Lendl,USA,John McEnroe,3-6 2-6 6-4 7-5 7-5
+grand_slam,1984,1980,1984-06-25,Wimbledon,Grass,M047,John McEnroe,USA,Jimmy Connors,6-1 6-1 6-2
+grand_slam,1984,1980,1984-08-28,US Open,Hard,M047,John McEnroe,USA,Ivan Lendl,6-3 6-4 6-1
+grand_slam,1984,1980,1984-11-26,Australian Open,Grass,W023,Mats Wilander,SWE,Kevin Curren,6-7 6-4 7-6 6-2
+grand_slam,1985,1980,1985-05-27,Roland Garros,Clay,W023,Mats Wilander,SWE,Ivan Lendl,3-6 6-4 6-2 6-2
+grand_slam,1985,1980,1985-06-24,Wimbledon,Grass,B028,Boris Becker,GER,Kevin Curren,6-3 6-7 7-6 6-4
+grand_slam,1985,1980,1985-08-27,US Open,Hard,L018,Ivan Lendl,USA,John McEnroe,7-6 6-3 6-4
+grand_slam,1985,1980,1985-11-25,Australian Open,Grass,E004,Stefan Edberg,SWE,Mats Wilander,6-4 6-3 6-3
+grand_slam,1986,1980,1986-05-26,Roland Garros,Clay,L018,Ivan Lendl,USA,Mikael Pernfors,6-3 6-2 6-4
+grand_slam,1986,1980,1986-06-23,Wimbledon,Grass,B028,Boris Becker,GER,Ivan Lendl,6-4 6-3 7-5
+grand_slam,1986,1980,1986-08-26,US Open,Hard,L018,Ivan Lendl,USA,Miloslav Mecir Sr.,6-4 6-2 6-0
+grand_slam,1987,1980,1987-01-12,Australian Open,Grass,E004,Stefan Edberg,SWE,Pat Cash,6-3 6-4 3-6 5-7 6-3
+grand_slam,1987,1980,1987-05-25,Roland Garros,Clay,L018,Ivan Lendl,USA,Mats Wilander,7-5 6-2 3-6 7-6
+grand_slam,1987,1980,1987-06-22,Wimbledon,Grass,C023,Pat Cash,AUS,Ivan Lendl,7-6 6-2 7-5
+grand_slam,1987,1980,1987-09-01,US Open,Hard,L018,Ivan Lendl,USA,Mats Wilander,6-7 6-0 7-6 6-4
+grand_slam,1988,1980,1988-01-11,Australian Open,Hard,W023,Mats Wilander,SWE,Pat Cash,6-3 6-7 3-6 6-1 8-6
+grand_slam,1988,1980,1988-05-23,Roland Garros,Clay,W023,Mats Wilander,SWE,Henri Leconte,7-5 6-2 6-1
+grand_slam,1988,1980,1988-06-20,Wimbledon,Grass,E004,Stefan Edberg,SWE,Boris Becker,4-6 7-6 6-4 6-2
+grand_slam,1988,1980,1988-08-29,US Open,Hard,W023,Mats Wilander,SWE,Ivan Lendl,6-4 4-6 6-3 5-7 6-4
+grand_slam,1989,1980,1989-01-16,Australian Open,Hard,L018,Ivan Lendl,USA,Miloslav Mecir Sr.,6-2 6-2 6-2
+grand_slam,1989,1980,1989-05-29,Roland Garros,Clay,C274,Michael Chang,USA,Stefan Edberg,6-1 3-6 4-6 6-4 6-2
+grand_slam,1989,1980,1989-06-26,Wimbledon,Grass,B028,Boris Becker,GER,Stefan Edberg,6-0 7-6 6-4
+grand_slam,1989,1980,1989-08-28,US Open,Hard,B028,Boris Becker,GER,Ivan Lendl,7-6 1-6 6-3 7-6
+grand_slam,1990,1990,1990-01-15,Australian Open,Hard,L018,Ivan Lendl,USA,Stefan Edberg,4-6 7-6 5-2 RET
+masters,1990,1990,1990-03-05,Indian Wells Masters,Hard,E004,Stefan Edberg,SWE,Andre Agassi,6-4 5-7 7-6 7-6
+masters,1990,1990,1990-03-16,Miami Masters,Hard,A092,Andre Agassi,USA,Stefan Edberg,6-1 6-4 0-6 6-2
+masters,1990,1990,1990-04-23,Monte Carlo Masters,Clay,C031,Andrei Chesnokov,RUS,Thomas Muster,7-5 6-3 6-3
+masters,1990,1990,1990-05-07,Hamburg Masters,Clay,A007,Juan Aguilera,ESP,Boris Becker,6-1 6-0 7-6
+masters,1990,1990,1990-05-14,Rome Masters,Clay,M099,Thomas Muster,AUT,Andrei Chesnokov,6-1 6-3 6-1
+grand_slam,1990,1990,1990-05-28,Roland Garros,Clay,G023,Andres Gomez,ECU,Andre Agassi,6-3 2-6 6-4 6-4
+grand_slam,1990,1990,1990-06-25,Wimbledon,Grass,E004,Stefan Edberg,SWE,Boris Becker,6-2 6-2 3-6 3-6 6-4
+masters,1990,1990,1990-07-23,Canada Masters,Hard,C274,Michael Chang,USA,Jay Berger,4-6 6-3 7-6
+masters,1990,1990,1990-08-06,Cincinnati Masters,Hard,E004,Stefan Edberg,SWE,Brad Gilbert,6-1 6-1
+grand_slam,1990,1990,1990-08-27,US Open,Hard,S402,Pete Sampras,USA,Andre Agassi,6-4 6-3 6-2
+masters,1990,1990,1990-10-22,Stockholm Masters,Carpet,B028,Boris Becker,GER,Stefan Edberg,6-4 6-0 6-3
+masters,1990,1990,1990-10-29,Paris Masters,Carpet,E004,Stefan Edberg,SWE,Boris Becker,3-3 RET
+grand_slam,1991,1990,1991-01-14,Australian Open,Hard,B028,Boris Becker,GER,Ivan Lendl,1-6 6-4 6-4 6-4
+masters,1991,1990,1991-03-04,Indian Wells Masters,Hard,C243,Jim Courier,USA,Guy Forget,4-6 6-3 4-6 6-3 7-6(4)
+masters,1991,1990,1991-03-15,Miami Masters,Hard,C243,Jim Courier,USA,David Wheaton,4-6 6-3 6-4
+masters,1991,1990,1991-04-22,Monte Carlo Masters,Clay,B350,Sergi Bruguera,ESP,Boris Becker,5-7 6-4 7-6(6) 7-6(4)
+masters,1991,1990,1991-05-06,Hamburg Masters,Clay,N025,Karel Novacek,CZE,Magnus Gustafsson,6-3 6-3 5-7 0-6 6-1
+masters,1991,1990,1991-05-13,Rome Masters,Clay,S014,Emilio Sanchez,ESP,Alberto Mancini,6-3 6-1 3-0 RET
+grand_slam,1991,1990,1991-05-27,Roland Garros,Clay,C243,Jim Courier,USA,Andre Agassi,3-6 6-4 2-6 6-1 6-4
+grand_slam,1991,1990,1991-06-24,Wimbledon,Grass,S351,Michael Stich,GER,Boris Becker,6-4 7-6(4) 6-4
+masters,1991,1990,1991-07-22,Canada Masters,Hard,C031,Andrei Chesnokov,RUS,Petr Korda,3-6 6-4 6-3
+masters,1991,1990,1991-08-05,Cincinnati Masters,Hard,F035,Guy Forget,FRA,Pete Sampras,2-6 7-6(4) 6-4
+grand_slam,1991,1990,1991-08-26,US Open,Hard,E004,Stefan Edberg,SWE,Jim Courier,6-2 6-4 6-0
+masters,1991,1990,1991-10-21,Stockholm Masters,Carpet,B028,Boris Becker,GER,Stefan Edberg,3-6 6-4 1-6 6-2 6-2
+masters,1991,1990,1991-10-28,Paris Masters,Carpet,F035,Guy Forget,FRA,Pete Sampras,7-6(9) 4-6 5-7 6-4 6-4
+grand_slam,1992,1990,1992-01-13,Australian Open,Hard,C243,Jim Courier,USA,Stefan Edberg,6-3 3-6 6-4 6-2
+masters,1992,1990,1992-03-02,Indian Wells Masters,Hard,C274,Michael Chang,USA,Andrei Chesnokov,6-3 6-4 7-5
+masters,1992,1990,1992-03-13,Miami Masters,Hard,C274,Michael Chang,USA,Alberto Mancini,7-5 7-5
+masters,1992,1990,1992-04-20,Monte Carlo Masters,Clay,M099,Thomas Muster,AUT,Aaron Krickstein,6-3 6-1 6-3
+masters,1992,1990,1992-05-04,Hamburg Masters,Clay,E004,Stefan Edberg,SWE,Michael Stich,5-7 6-4 6-1
+masters,1992,1990,1992-05-11,Rome Masters,Clay,C243,Jim Courier,USA,Carlos Costa,7-6(3) 6-0 6-4
+grand_slam,1992,1990,1992-05-25,Roland Garros,Clay,C243,Jim Courier,USA,Petr Korda,7-5 6-2 6-1
+grand_slam,1992,1990,1992-06-22,Wimbledon,Grass,A092,Andre Agassi,USA,Goran Ivanisevic,6-7(8) 6-4 6-4 1-6 6-4
+masters,1992,1990,1992-07-20,Canada Masters,Hard,A092,Andre Agassi,USA,Ivan Lendl,3-6 6-2 6-0
+masters,1992,1990,1992-08-10,Cincinnati Masters,Hard,S402,Pete Sampras,USA,Ivan Lendl,6-3 3-6 6-3
+grand_slam,1992,1990,1992-08-31,US Open,Hard,E004,Stefan Edberg,SWE,Pete Sampras,3-6 6-4 7-6(5) 6-2
+masters,1992,1990,1992-10-26,Stockholm Masters,Carpet,I034,Goran Ivanisevic,CRO,Guy Forget,7-6(2) 4-6 7-6(5) 6-2
+masters,1992,1990,1992-11-02,Paris Masters,Carpet,B028,Boris Becker,GER,Guy Forget,7-6(3) 6-3 3-6 6-3
+grand_slam,1993,1990,1993-01-18,Australian Open,Hard,C243,Jim Courier,USA,Stefan Edberg,6-2 6-1 2-6 7-5
+masters,1993,1990,1993-03-01,Indian Wells Masters,Hard,C243,Jim Courier,USA,Wayne Ferreira,6-3 6-3 6-1
+masters,1993,1990,1993-03-12,Miami Masters,Hard,S402,Pete Sampras,USA,MaliVai Washington,6-3 6-2
+masters,1993,1990,1993-04-19,Monte Carlo Masters,Clay,B350,Sergi Bruguera,ESP,Cedric Pioline,7-6(2) 6-0
+masters,1993,1990,1993-05-03,Hamburg Masters,Clay,S351,Michael Stich,GER,Andrei Chesnokov,6-3 6-7(1) 7-6(7) 6-4
+masters,1993,1990,1993-05-10,Rome Masters,Clay,C243,Jim Courier,USA,Goran Ivanisevic,6-1 6-2 6-2
+grand_slam,1993,1990,1993-05-24,Roland Garros,Clay,B350,Sergi Bruguera,ESP,Jim Courier,6-4 2-6 6-2 3-6 6-3
+grand_slam,1993,1990,1993-06-21,Wimbledon,Grass,S402,Pete Sampras,USA,Jim Courier,7-6(3) 7-6(6) 3-6 6-3
+masters,1993,1990,1993-07-26,Canada Masters,Hard,P024,Mikael Pernfors,SWE,Todd Martin,2-6 6-2 7-5
+masters,1993,1990,1993-08-09,Cincinnati Masters,Hard,C274,Michael Chang,USA,Stefan Edberg,7-5 0-6 6-4
+grand_slam,1993,1990,1993-08-30,US Open,Hard,S402,Pete Sampras,USA,Cedric Pioline,6-4 6-4 6-3
+masters,1993,1990,1993-10-25,Stockholm Masters,Carpet,S351,Michael Stich,GER,Goran Ivanisevic,4-6 7-6(6) 7-6(3) 6-2
+masters,1993,1990,1993-11-01,Paris Masters,Carpet,I034,Goran Ivanisevic,CRO,Andrei Medvedev,6-4 6-2 7-6(2)
+grand_slam,1994,1990,1994-01-17,Australian Open,Hard,S402,Pete Sampras,USA,Todd Martin,7-6(4) 6-4 6-4
+masters,1994,1990,1994-02-28,Indian Wells Masters,Hard,S402,Pete Sampras,USA,Petr Korda,4-6 6-3 3-6 6-3 6-2
+masters,1994,1990,1994-03-07,Miami Masters,Hard,S402,Pete Sampras,USA,Andre Agassi,5-7 6-3 6-3
+masters,1994,1990,1994-04-18,Monte Carlo Masters,Clay,M475,Andrei Medvedev,UKR,Sergi Bruguera,7-5 6-1 6-3
+masters,1994,1990,1994-05-02,Hamburg Masters,Clay,M475,Andrei Medvedev,UKR,Yevgeny Kafelnikov,6-4 6-4 3-6 6-3
+masters,1994,1990,1994-05-09,Rome Masters,Clay,S402,Pete Sampras,USA,Boris Becker,6-1 6-2 6-2
+grand_slam,1994,1990,1994-05-23,Roland Garros,Clay,B350,Sergi Bruguera,ESP,Alberto Berasategui,6-3 7-5 2-6 6-1
+grand_slam,1994,1990,1994-06-20,Wimbledon,Grass,S402,Pete Sampras,USA,Goran Ivanisevic,7-6(2) 7-6(5) 6-0
+masters,1994,1990,1994-07-25,Canada Masters,Hard,A092,Andre Agassi,USA,Jason Stoltenberg,6-4 6-4
+masters,1994,1990,1994-08-08,Cincinnati Masters,Hard,C274,Michael Chang,USA,Stefan Edberg,6-2 7-5
+grand_slam,1994,1990,1994-08-29,US Open,Hard,A092,Andre Agassi,USA,Michael Stich,6-1 7-6(5) 7-5
+masters,1994,1990,1994-10-24,Stockholm Masters,Carpet,B028,Boris Becker,GER,Goran Ivanisevic,4-6 6-4 6-3 7-6(4)
+masters,1994,1990,1994-10-31,Paris Masters,Carpet,A092,Andre Agassi,USA,Marc Rosset,6-3 6-3 4-6 7-5
+grand_slam,1995,1990,1995-01-16,Australian Open,Hard,A092,Andre Agassi,USA,Pete Sampras,4-6 6-1 7-6(6) 6-4
+masters,1995,1990,1995-03-06,Indian Wells Masters,Hard,S402,Pete Sampras,USA,Andre Agassi,7-5 6-3 7-5
+masters,1995,1990,1995-03-13,Miami Masters,Hard,A092,Andre Agassi,USA,Pete Sampras,3-6 6-2 7-6(3)
+masters,1995,1990,1995-04-24,Monte Carlo Masters,Clay,M099,Thomas Muster,AUT,Boris Becker,4-6 5-7 6-1 7-6(6) 6-0
+masters,1995,1990,1995-05-08,Hamburg Masters,Clay,M475,Andrei Medvedev,UKR,Goran Ivanisevic,6-3 6-2 6-1
+masters,1995,1990,1995-05-15,Rome Masters,Clay,M099,Thomas Muster,AUT,Sergi Bruguera,3-6 7-6(5) 6-2 6-3
+grand_slam,1995,1990,1995-05-29,Roland Garros,Clay,M099,Thomas Muster,AUT,Michael Chang,7-5 6-2 6-4
+grand_slam,1995,1990,1995-06-26,Wimbledon,Grass,S402,Pete Sampras,USA,Boris Becker,6-7(5) 6-2 6-4 6-2
+masters,1995,1990,1995-07-24,Canada Masters,Hard,A092,Andre Agassi,USA,Pete Sampras,3-6 6-2 6-3
+masters,1995,1990,1995-08-07,Cincinnati Masters,Hard,A092,Andre Agassi,USA,Michael Chang,7-5 6-2
+grand_slam,1995,1990,1995-08-28,US Open,Hard,S402,Pete Sampras,USA,Andre Agassi,6-4 6-3 4-6 7-5
+masters,1995,1990,1995-10-23,Essen Masters,Carpet,M099,Thomas Muster,AUT,MaliVai Washington,7-6(6) 2-6 6-3 6-4
+masters,1995,1990,1995-10-30,Paris Masters,Carpet,S402,Pete Sampras,USA,Boris Becker,7-6(5) 6-4 6-4
+grand_slam,1996,1990,1996-01-15,Australian Open,Hard,B028,Boris Becker,GER,Michael Chang,6-2 6-4 2-6 6-2
+masters,1996,1990,1996-03-11,Indian Wells Masters,Hard,C274,Michael Chang,USA,Paul Haarhuis,7-5 6-1 6-1
+masters,1996,1990,1996-03-18,Miami Masters,Hard,A092,Andre Agassi,USA,Goran Ivanisevic,3-0 RET
+masters,1996,1990,1996-04-22,Monte Carlo Masters,Clay,M099,Thomas Muster,AUT,Albert Costa,6-3 5-7 4-6 6-3 6-2
+masters,1996,1990,1996-05-06,Hamburg Masters,Clay,C383,Roberto Carretero,ESP,Alex Corretja,2-6 6-4 6-4 6-4
+masters,1996,1990,1996-05-13,Rome Masters,Clay,M099,Thomas Muster,AUT,Richard Krajicek,6-2 6-4 3-6 6-3
+grand_slam,1996,1990,1996-05-27,Roland Garros,Clay,K267,Yevgeny Kafelnikov,RUS,Michael Stich,7-6(4) 7-5 7-6(4)
+grand_slam,1996,1990,1996-06-24,Wimbledon,Grass,K214,Richard Krajicek,NED,MaliVai Washington,6-3 6-4 6-3
+masters,1996,1990,1996-08-05,Cincinnati Masters,Hard,A092,Andre Agassi,USA,Michael Chang,7-6(4) 6-4
+masters,1996,1990,1996-08-19,Canada Masters,Hard,F196,Wayne Ferreira,RSA,Todd Woodbridge,6-2 6-4
+grand_slam,1996,1990,1996-08-26,US Open,Hard,S402,Pete Sampras,USA,Michael Chang,6-1 6-4 7-6(3)
+masters,1996,1990,1996-10-21,Stuttgart Masters,Carpet,B028,Boris Becker,GER,Pete Sampras,3-6 6-3 3-6 6-3 6-4
+masters,1996,1990,1996-10-28,Paris Masters,Carpet,E113,Thomas Enqvist,SWE,Yevgeny Kafelnikov,6-2 6-4 7-5
+grand_slam,1997,1990,1997-01-13,Australian Open,Hard,S402,Pete Sampras,USA,Carlos Moya,6-2 6-3 6-3
+masters,1997,1990,1997-03-10,Indian Wells Masters,Hard,C274,Michael Chang,USA,Bohdan Ulihrach,4-6 6-3 6-4 6-3
+masters,1997,1990,1997-03-17,Miami Masters,Hard,M099,Thomas Muster,AUT,Sergi Bruguera,7-6(6) 6-3 6-1
+masters,1997,1990,1997-04-21,Monte Carlo Masters,Clay,R286,Marcelo Rios,CHI,Alex Corretja,6-4 6-3 6-3
+masters,1997,1990,1997-05-05,Hamburg Masters,Clay,M475,Andrei Medvedev,UKR,Felix Mantilla,6-0 6-4 6-2
+masters,1997,1990,1997-05-12,Rome Masters,Clay,C344,Alex Corretja,ESP,Marcelo Rios,7-5 7-5 6-3
+grand_slam,1997,1990,1997-05-26,Roland Garros,Clay,K293,Gustavo Kuerten,BRA,Sergi Bruguera,6-3 6-4 6-2
+grand_slam,1997,1990,1997-06-23,Wimbledon,Grass,S402,Pete Sampras,USA,Cedric Pioline,6-4 6-2 6-4
+masters,1997,1990,1997-07-28,Canada Masters,Hard,W212,Chris Woodruff,USA,Gustavo Kuerten,7-5 4-6 6-3
+masters,1997,1990,1997-08-04,Cincinnati Masters,Hard,S402,Pete Sampras,USA,Thomas Muster,6-3 6-4
+grand_slam,1997,1990,1997-08-25,US Open,Hard,R255,Patrick Rafter,AUS,Greg Rusedski,6-3 6-2 4-6 7-5
+masters,1997,1990,1997-10-20,Stuttgart Masters,Carpet,K148,Petr Korda,CZE,Richard Krajicek,7-6(6) 6-2 6-4
+masters,1997,1990,1997-10-27,Paris Masters,Carpet,S402,Pete Sampras,USA,Jonas Bjorkman,6-3 4-6 6-3 6-1
+grand_slam,1998,1990,1998-01-19,Australian Open,Hard,K148,Petr Korda,CZE,Marcelo Rios,6-2 6-2 6-2
+masters,1998,1990,1998-03-09,Indian Wells Masters,Hard,R286,Marcelo Rios,CHI,Greg Rusedski,6-3 6-7(15) 7-6(4) 6-4
+masters,1998,1990,1998-03-16,Miami Masters,Hard,R286,Marcelo Rios,CHI,Andre Agassi,7-5 6-3 6-4
+masters,1998,1990,1998-04-20,Monte Carlo Masters,Clay,M605,Carlos Moya,ESP,Cedric Pioline,6-3 6-0 7-5
+masters,1998,1990,1998-05-04,Hamburg Masters,Clay,C378,Albert Costa,ESP,Alex Corretja,6-2 6-0 1-0 RET
+masters,1998,1990,1998-05-11,Rome Masters,Clay,R286,Marcelo Rios,CHI,Albert Costa,W/O
+grand_slam,1998,1990,1998-05-25,Roland Garros,Clay,M605,Carlos Moya,ESP,Alex Corretja,6-3 7-5 6-3
+grand_slam,1998,1990,1998-06-22,Wimbledon,Grass,S402,Pete Sampras,USA,Goran Ivanisevic,6-7(2) 7-6(9) 6-4 3-6 6-2
+masters,1998,1990,1998-08-03,Canada Masters,Hard,R255,Patrick Rafter,AUS,Richard Krajicek,7-6(3) 6-4
+masters,1998,1990,1998-08-10,Cincinnati Masters,Hard,R255,Patrick Rafter,AUS,Pete Sampras,1-6 7-6(2) 6-4
+grand_slam,1998,1990,1998-08-31,US Open,Hard,R255,Patrick Rafter,AUS,Mark Philippoussis,6-3 3-6 6-2 6-0
+masters,1998,1990,1998-10-26,Stuttgart Masters,Hard,K214,Richard Krajicek,NED,Yevgeny Kafelnikov,6-4 6-3 6-3
+masters,1998,1990,1998-11-02,Paris Masters,Carpet,R237,Greg Rusedski,GBR,Pete Sampras,6-4 7-6(4) 6-3
+grand_slam,1999,1990,1999-01-18,Australian Open,Hard,K267,Yevgeny Kafelnikov,RUS,Thomas Enqvist,4-6 6-0 6-3 7-6(1)
+masters,1999,1990,1999-03-08,Indian Wells Masters,Hard,P338,Mark Philippoussis,AUS,Carlos Moya,5-7 6-4 6-4 4-6 6-2
+masters,1999,1990,1999-03-15,Miami Masters,Hard,K214,Richard Krajicek,NED,Sebastien Grosjean,4-6 6-1 6-2 7-5
+masters,1999,1990,1999-04-19,Monte Carlo Masters,Clay,K293,Gustavo Kuerten,BRA,Marcelo Rios,6-4 2-1 RET
+masters,1999,1990,1999-05-03,Hamburg Masters,Clay,R286,Marcelo Rios,CHI,Mariano Zabaleta,6-7(5) 7-5 5-7 7-6(5) 6-2
+masters,1999,1990,1999-05-10,Rome Masters,Clay,K293,Gustavo Kuerten,BRA,Patrick Rafter,6-4 7-5 7-6(6)
+grand_slam,1999,1990,1999-05-24,Roland Garros,Clay,A092,Andre Agassi,USA,Andrei Medvedev,1-6 2-6 6-4 6-3 6-4
+grand_slam,1999,1990,1999-06-21,Wimbledon,Grass,S402,Pete Sampras,USA,Andre Agassi,6-3 6-4 7-5
+masters,1999,1990,1999-08-02,Canada Masters,Hard,J129,Thomas Johansson,SWE,Yevgeny Kafelnikov,1-6 6-3 6-3
+masters,1999,1990,1999-08-09,Cincinnati Masters,Hard,S402,Pete Sampras,USA,Patrick Rafter,7-6(7) 6-3
+grand_slam,1999,1990,1999-08-30,US Open,Hard,A092,Andre Agassi,USA,Todd Martin,6-4 6-7(5) 6-7(2) 6-3 6-2
+masters,1999,1990,1999-10-25,Stuttgart Masters,Hard,E113,Thomas Enqvist,SWE,Richard Krajicek,6-1 6-4 5-7 7-5
+masters,1999,1990,1999-11-01,Paris Masters,Carpet,A092,Andre Agassi,USA,Marat Safin,7-6(1) 6-2 4-6 6-4
+grand_slam,2000,2000,2000-01-17,Australian Open,Hard,A092,Andre Agassi,USA,Yevgeny Kafelnikov,3-6 6-3 6-2 6-4
+masters,2000,2000,2000-03-13,Indian Wells Masters,Hard,C344,Alex Corretja,ESP,Thomas Enqvist,6-4 6-4 6-3
+masters,2000,2000,2000-03-20,Miami Masters,Hard,S402,Pete Sampras,USA,Gustavo Kuerten,6-1 6-7(2) 7-6(5) 7-6(8)
+masters,2000,2000,2000-04-17,Monte Carlo Masters,Clay,P226,Cedric Pioline,FRA,Dominik Hrbaty,6-4 7-6(3) 7-6(6)
+masters,2000,2000,2000-05-08,Rome Masters,Clay,N250,Magnus Norman,SWE,Gustavo Kuerten,6-3 4-6 6-4 6-4
+masters,2000,2000,2000-05-15,Hamburg Masters,Clay,K293,Gustavo Kuerten,BRA,Marat Safin,6-4 5-7 6-4 5-7 7-6(3)
+grand_slam,2000,2000,2000-05-29,Roland Garros,Clay,K293,Gustavo Kuerten,BRA,Magnus Norman,6-2 6-3 2-6 7-6(6)
+grand_slam,2000,2000,2000-06-26,Wimbledon,Grass,S402,Pete Sampras,USA,Patrick Rafter,6-7(10) 7-6(5) 6-4 6-2
+masters,2000,2000,2000-07-31,Canada Masters,Hard,S741,Marat Safin,RUS,Harel Levy,6-2 6-3
+masters,2000,2000,2000-08-07,Cincinnati Masters,Hard,E113,Thomas Enqvist,SWE,Tim Henman,7-6(5) 6-4
+grand_slam,2000,2000,2000-08-28,US Open,Hard,S741,Marat Safin,RUS,Pete Sampras,6-4 6-3 6-3
+masters,2000,2000,2000-10-30,Stuttgart Masters,Hard,F196,Wayne Ferreira,RSA,Lleyton Hewitt,7-6(6) 3-6 6-7(5) 7-6(2) 6-2
+masters,2000,2000,2000-11-13,Paris Masters,Carpet,S741,Marat Safin,RUS,Mark Philippoussis,3-6 7-6(7) 6-4 3-6 7-6(8)
+grand_slam,2001,2000,2001-01-15,Australian Open,Hard,A092,Andre Agassi,USA,Arnaud Clement,6-4 6-2 6-2
+masters,2001,2000,2001-03-12,Indian Wells Masters,Hard,A092,Andre Agassi,USA,Pete Sampras,7-6(5) 7-5 6-1
+masters,2001,2000,2001-03-19,Miami Masters,Hard,A092,Andre Agassi,USA,Jan-Michael Gambill,7-6(4) 6-1 6-0
+masters,2001,2000,2001-04-16,Monte Carlo Masters,Clay,K293,Gustavo Kuerten,BRA,Hicham Arazi,6-3 6-2 6-4
+masters,2001,2000,2001-05-07,Rome Masters,Clay,F316,Juan Carlos Ferrero,ESP,Gustavo Kuerten,3-6 6-1 2-6 6-4 6-2
+masters,2001,2000,2001-05-14,Hamburg Masters,Clay,P305,Albert Portas,ESP,Juan Carlos Ferrero,4-6 6-2 0-6 7-6(5) 7-5
+grand_slam,2001,2000,2001-05-28,Roland Garros,Clay,K293,Gustavo Kuerten,BRA,Alex Corretja,6-7(3) 7-5 6-2 6-0
+grand_slam,2001,2000,2001-06-25,Wimbledon,Grass,I034,Goran Ivanisevic,CRO,Patrick Rafter,6-3 3-6 6-3 2-6 9-7
+masters,2001,2000,2001-07-30,Canada Masters,Hard,P280,Andrei Pavel,ROU,Patrick Rafter,7-6(3) 2-6 6-3
+masters,2001,2000,2001-08-06,Cincinnati Masters,Hard,K293,Gustavo Kuerten,BRA,Patrick Rafter,6-1 6-3
+grand_slam,2001,2000,2001-08-27,US Open,Hard,H432,Lleyton Hewitt,AUS,Pete Sampras,7-6(4) 6-1 6-1
+masters,2001,2000,2001-10-15,Stuttgart Masters,Hard,H355,Tommy Haas,GER,Max Mirnyi,6-2 6-2 6-2
+masters,2001,2000,2001-10-29,Paris Masters,Carpet,G379,Sebastien Grosjean,FRA,Yevgeny Kafelnikov,7-6(3) 6-1 6-7(5) 6-4
+grand_slam,2002,2000,2002-01-14,Australian Open,Hard,J129,Thomas Johansson,SWE,Marat Safin,3-6 6-4 6-4 7-6(4)
+masters,2002,2000,2002-03-11,Indian Wells Masters,Hard,H432,Lleyton Hewitt,AUS,Tim Henman,6-1 6-2
+masters,2002,2000,2002-03-18,Miami Masters,Hard,A092,Andre Agassi,USA,Roger Federer,6-3 6-3 3-6 6-4
+masters,2002,2000,2002-04-15,Monte Carlo Masters,Clay,F316,Juan Carlos Ferrero,ESP,Carlos Moya,7-5 6-3 6-4
+masters,2002,2000,2002-05-06,Rome Masters,Clay,A092,Andre Agassi,USA,Tommy Haas,6-3 6-3 6-0
+masters,2002,2000,2002-05-13,Hamburg Masters,Clay,F324,Roger Federer,SUI,Marat Safin,6-1 6-3 6-4
+grand_slam,2002,2000,2002-05-27,Roland Garros,Clay,C378,Albert Costa,ESP,Juan Carlos Ferrero,6-1 6-0 4-6 6-3
+grand_slam,2002,2000,2002-06-24,Wimbledon,Grass,H432,Lleyton Hewitt,AUS,David Nalbandian,6-1 6-3 6-2
+masters,2002,2000,2002-07-29,Canada Masters,Hard,C433,Guillermo Canas,ARG,Andy Roddick,6-4 7-5
+masters,2002,2000,2002-08-05,Cincinnati Masters,Hard,M605,Carlos Moya,ESP,Lleyton Hewitt,7-5 7-6(5)
+grand_slam,2002,2000,2002-08-26,US Open,Hard,S402,Pete Sampras,USA,Andre Agassi,6-3 6-4 5-7 6-4
+masters,2002,2000,2002-10-14,Madrid Masters,Hard,A092,Andre Agassi,USA,Jiri Novak,W/O
+masters,2002,2000,2002-10-28,Paris Masters,Carpet,S741,Marat Safin,RUS,Lleyton Hewitt,7-6(4) 6-0 6-4
+grand_slam,2003,2000,2003-01-13,Australian Open,Hard,A092,Andre Agassi,USA,Rainer Schuettler,6-2 6-2 6-1
+masters,2003,2000,2003-03-10,Indian Wells Masters,Hard,H432,Lleyton Hewitt,AUS,Gustavo Kuerten,6-1 6-1
+masters,2003,2000,2003-03-17,Miami Masters,Hard,A092,Andre Agassi,USA,Carlos Moya,6-3 6-3
+masters,2003,2000,2003-04-14,Monte Carlo Masters,Clay,F316,Juan Carlos Ferrero,ESP,Guillermo Coria,6-2 6-2
+masters,2003,2000,2003-05-05,Rome Masters,Clay,M535,Felix Mantilla,ESP,Roger Federer,7-5 6-2 7-6(8)
+masters,2003,2000,2003-05-12,Hamburg Masters,Clay,C524,Guillermo Coria,ARG,Agustin Calleri,6-3 6-4 6-4
+grand_slam,2003,2000,2003-05-26,Roland Garros,Clay,F316,Juan Carlos Ferrero,ESP,Martin Verkerk,6-1 6-3 6-2
+grand_slam,2003,2000,2003-06-23,Wimbledon,Grass,F324,Roger Federer,SUI,Mark Philippoussis,7-6(5) 6-2 7-6(3)
+masters,2003,2000,2003-08-04,Canada Masters,Hard,R485,Andy Roddick,USA,David Nalbandian,6-1 6-3
+masters,2003,2000,2003-08-11,Cincinnati Masters,Hard,R485,Andy Roddick,USA,Mardy Fish,4-6 7-6(3) 7-6(4)
+grand_slam,2003,2000,2003-08-25,US Open,Hard,R485,Andy Roddick,USA,Juan Carlos Ferrero,6-3 7-6(2) 6-3
+masters,2003,2000,2003-10-13,Madrid Masters,Hard,F316,Juan Carlos Ferrero,ESP,Nicolas Massu,6-3 6-4 6-3
+masters,2003,2000,2003-10-27,Paris Masters,Carpet,H336,Tim Henman,GBR,Andrei Pavel,6-2 7-6(6) 7-6(2)
+grand_slam,2004,2000,2004-01-19,Australian Open,Hard,F324,Roger Federer,SUI,Marat Safin,7-6(3) 6-4 6-2
+masters,2004,2000,2004-03-08,Indian Wells Masters,Hard,F324,Roger Federer,SUI,Tim Henman,6-3 6-3
+masters,2004,2000,2004-03-22,Miami Masters,Hard,R485,Andy Roddick,USA,Guillermo Coria,6-7(2) 6-3 6-1 RET
+masters,2004,2000,2004-04-19,Monte Carlo Masters,Clay,C524,Guillermo Coria,ARG,Rainer Schuettler,6-2 6-1 6-3
+masters,2004,2000,2004-05-03,Rome Masters,Clay,M605,Carlos Moya,ESP,David Nalbandian,6-3 6-3 6-1
+masters,2004,2000,2004-05-10,Hamburg Masters,Clay,F324,Roger Federer,SUI,Guillermo Coria,4-6 6-4 6-2 6-3
+grand_slam,2004,2000,2004-05-24,Roland Garros,Clay,G374,Gaston Gaudio,ARG,Guillermo Coria,0-6 3-6 6-4 6-1 8-6
+grand_slam,2004,2000,2004-06-21,Wimbledon,Grass,F324,Roger Federer,SUI,Andy Roddick,4-6 7-5 7-6(3) 6-4
+masters,2004,2000,2004-07-26,Canada Masters,Hard,F324,Roger Federer,SUI,Andy Roddick,7-5 6-3
+masters,2004,2000,2004-08-02,Cincinnati Masters,Hard,A092,Andre Agassi,USA,Lleyton Hewitt,6-3 3-6 6-2
+grand_slam,2004,2000,2004-08-30,US Open,Hard,F324,Roger Federer,SUI,Lleyton Hewitt,6-0 7-6(3) 6-0
+masters,2004,2000,2004-10-18,Madrid Masters,Hard,S741,Marat Safin,RUS,David Nalbandian,6-2 6-4 6-3
+masters,2004,2000,2004-11-01,Paris Masters,Carpet,S741,Marat Safin,RUS,Radek Stepanek,6-3 7-6(5) 6-3
+grand_slam,2005,2000,2005-01-17,Australian Open,Hard,S741,Marat Safin,RUS,Lleyton Hewitt,1-6 6-3 6-4 6-4
+masters,2005,2000,2005-03-07,Indian Wells Masters,Hard,F324,Roger Federer,SUI,Lleyton Hewitt,6-2 6-4 6-4
+masters,2005,2000,2005-03-21,Miami Masters,Hard,F324,Roger Federer,SUI,Rafael Nadal,2-6 6-7(4) 7-6(5) 6-3 6-1
+masters,2005,2000,2005-04-11,Monte Carlo Masters,Clay,N409,Rafael Nadal,ESP,Guillermo Coria,6-3 6-1 0-6 7-5
+masters,2005,2000,2005-05-02,Rome Masters,Clay,N409,Rafael Nadal,ESP,Guillermo Coria,6-4 3-6 6-3 4-6 7-6(6)
+masters,2005,2000,2005-05-09,Hamburg Masters,Clay,F324,Roger Federer,SUI,Richard Gasquet,6-3 7-5 7-6(4)
+grand_slam,2005,2000,2005-05-23,Roland Garros,Clay,N409,Rafael Nadal,ESP,Mariano Puerta,6-7(6) 6-3 6-1 7-5
+grand_slam,2005,2000,2005-06-20,Wimbledon,Grass,F324,Roger Federer,SUI,Andy Roddick,6-2 7-6(2) 6-4
+masters,2005,2000,2005-08-08,Canada Masters,Hard,N409,Rafael Nadal,ESP,Andre Agassi,6-3 4-6 6-2
+masters,2005,2000,2005-08-15,Cincinnati Masters,Hard,F324,Roger Federer,SUI,Andy Roddick,6-3 7-5
+grand_slam,2005,2000,2005-08-29,US Open,Hard,F324,Roger Federer,SUI,Andre Agassi,6-3 2-6 7-6(1) 6-1
+masters,2005,2000,2005-10-17,Madrid Masters,Hard,N409,Rafael Nadal,ESP,Ivan Ljubicic,3-6 2-6 6-3 6-4 7-6(3)
+masters,2005,2000,2005-10-31,Paris Masters,Carpet,BA47,Tomas Berdych,CZE,Ivan Ljubicic,6-3 6-4 3-6 4-6 6-4
+grand_slam,2006,2000,2006-01-16,Australian Open,Hard,F324,Roger Federer,SUI,Marcos Baghdatis,5-7 7-5 6-0 6-2
+masters,2006,2000,2006-03-06,Indian Wells Masters,Hard,F324,Roger Federer,SUI,James Blake,7-5 6-3 6-0
+masters,2006,2000,2006-03-20,Miami Masters,Hard,F324,Roger Federer,SUI,Ivan Ljubicic,7-6(5) 7-6(4) 7-6(6)
+masters,2006,2000,2006-04-17,Monte Carlo Masters,Clay,N409,Rafael Nadal,ESP,Roger Federer,6-2 6-7(2) 6-3 7-6(5)
+masters,2006,2000,2006-05-08,Rome Masters,Clay,N409,Rafael Nadal,ESP,Roger Federer,6-7(0) 7-6(5) 6-4 2-6 7-6(5)
+masters,2006,2000,2006-05-15,Hamburg Masters,Clay,R419,Tommy Robredo,ESP,Radek Stepanek,6-1 6-3 6-3
+grand_slam,2006,2000,2006-05-29,Roland Garros,Clay,N409,Rafael Nadal,ESP,Roger Federer,1-6 6-1 6-4 7-6(4)
+grand_slam,2006,2000,2006-06-26,Wimbledon,Grass,F324,Roger Federer,SUI,Rafael Nadal,6-0 7-6(5) 6-7(2) 6-3
+masters,2006,2000,2006-08-07,Canada Masters,Hard,F324,Roger Federer,SUI,Richard Gasquet,2-6 6-3 6-2
+masters,2006,2000,2006-08-14,Cincinnati Masters,Hard,R485,Andy Roddick,USA,Juan Carlos Ferrero,6-3 6-4
+grand_slam,2006,2000,2006-08-28,US Open,Hard,F324,Roger Federer,SUI,Andy Roddick,6-2 4-6 7-5 6-1
+masters,2006,2000,2006-10-16,Madrid Masters,Hard,F324,Roger Federer,SUI,Fernando Gonzalez,7-5 6-1 6-0
+masters,2006,2000,2006-10-30,Paris Masters,Carpet,D402,Nikolay Davydenko,RUS,Dominik Hrbaty,6-1 6-2 6-2
+grand_slam,2007,2000,2007-01-15,Australian Open,Hard,F324,Roger Federer,SUI,Fernando Gonzalez,7-6(2) 6-4 6-4
+masters,2007,2000,2007-03-05,Indian Wells Masters,Hard,N409,Rafael Nadal,ESP,Novak Djokovic,6-2 7-5
+masters,2007,2000,2007-03-19,Miami Masters,Hard,D643,Novak Djokovic,SRB,Guillermo Canas,6-3 6-2 6-4
+masters,2007,2000,2007-04-15,Monte Carlo Masters,Clay,N409,Rafael Nadal,ESP,Roger Federer,6-4 6-4
+masters,2007,2000,2007-05-07,Rome Masters,Clay,N409,Rafael Nadal,ESP,Fernando Gonzalez,6-2 6-2
+masters,2007,2000,2007-05-14,Hamburg Masters,Clay,F324,Roger Federer,SUI,Rafael Nadal,2-6 6-2 6-0
+grand_slam,2007,2000,2007-05-28,Roland Garros,Clay,N409,Rafael Nadal,ESP,Roger Federer,6-3 4-6 6-3 6-4
+grand_slam,2007,2000,2007-06-25,Wimbledon,Grass,F324,Roger Federer,SUI,Rafael Nadal,7-6(7) 4-6 7-6(3) 2-6 6-2
+masters,2007,2000,2007-08-05,Canada Masters,Hard,D643,Novak Djokovic,SRB,Roger Federer,7-6(2) 2-6 7-6(2)
+masters,2007,2000,2007-08-13,Cincinnati Masters,Hard,F324,Roger Federer,SUI,James Blake,6-1 6-4
+grand_slam,2007,2000,2007-08-27,US Open,Hard,F324,Roger Federer,SUI,Novak Djokovic,7-6(4) 7-6(2) 6-4
+masters,2007,2000,2007-10-15,Madrid Masters,Hard,N301,David Nalbandian,ARG,Roger Federer,1-6 6-3 6-3
+masters,2007,2000,2007-10-28,Paris Masters,Hard,N301,David Nalbandian,ARG,Rafael Nadal,6-4 6-0
+grand_slam,2008,2000,2008-01-14,Australian Open,Hard,D643,Novak Djokovic,SRB,Jo-Wilfried Tsonga,4-6 6-4 6-3 7-6(2)
+masters,2008,2000,2008-03-13,Indian Wells Masters,Hard,D643,Novak Djokovic,SRB,Mardy Fish,6-2 5-7 6-3
+masters,2008,2000,2008-03-27,Miami Masters,Hard,D402,Nikolay Davydenko,RUS,Rafael Nadal,6-4 6-2
+masters,2008,2000,2008-04-20,Monte Carlo Masters,Clay,N409,Rafael Nadal,ESP,Roger Federer,7-5 7-5
+masters,2008,2000,2008-05-05,Rome Masters,Clay,D643,Novak Djokovic,SRB,Stan Wawrinka,4-6 6-3 6-3
+masters,2008,2000,2008-05-11,Hamburg Masters,Clay,N409,Rafael Nadal,ESP,Roger Federer,7-5 6-7(3) 6-3
+grand_slam,2008,2000,2008-05-25,Roland Garros,Clay,N409,Rafael Nadal,ESP,Roger Federer,6-1 6-3 6-0
+grand_slam,2008,2000,2008-06-23,Wimbledon,Grass,N409,Rafael Nadal,ESP,Roger Federer,6-4 6-4 6-7(5) 6-7(8) 9-7
+masters,2008,2000,2008-07-21,Canada Masters,Hard,N409,Rafael Nadal,ESP,Nicolas Kiefer,6-3 6-2
+masters,2008,2000,2008-07-28,Cincinnati Masters,Hard,MC10,Andy Murray,GBR,Novak Djokovic,7-6(4) 7-6(5)
+grand_slam,2008,2000,2008-08-25,US Open,Hard,F324,Roger Federer,SUI,Andy Murray,6-2 7-5 6-2
+masters,2008,2000,2008-10-12,Madrid Masters,Hard,MC10,Andy Murray,GBR,Gilles Simon,6-4 7-6(6)
+masters,2008,2000,2008-10-26,Paris Masters,Hard,T786,Jo-Wilfried Tsonga,FRA,David Nalbandian,6-3 4-6 6-4
+grand_slam,2009,2000,2009-01-19,Australian Open,Hard,N409,Rafael Nadal,ESP,Roger Federer,7-5 3-6 7-6(3) 3-6 6-2
+masters,2009,2000,2009-03-12,Indian Wells Masters,Hard,N409,Rafael Nadal,ESP,Andy Murray,6-1 6-2
+masters,2009,2000,2009-03-25,Miami Masters,Hard,MC10,Andy Murray,GBR,Novak Djokovic,6-2 7-5
+masters,2009,2000,2009-04-12,Monte Carlo Masters,Clay,N409,Rafael Nadal,ESP,Novak Djokovic,6-3 2-6 6-1
+masters,2009,2000,2009-04-27,Rome Masters,Clay,N409,Rafael Nadal,ESP,Novak Djokovic,7-6(2) 6-2
+masters,2009,2000,2009-05-10,Madrid Masters,Clay,F324,Roger Federer,SUI,Rafael Nadal,6-4 6-4
+grand_slam,2009,2000,2009-05-25,Roland Garros,Clay,F324,Roger Federer,SUI,Robin Soderling,6-1 7-6(1) 6-4
+grand_slam,2009,2000,2009-06-22,Wimbledon,Grass,F324,Roger Federer,SUI,Andy Roddick,5-7 7-6(6) 7-6(5) 3-6 16-14
+masters,2009,2000,2009-08-10,Canada Masters,Hard,MC10,Andy Murray,GBR,Juan Martin del Potro,6-7(4) 7-6(3) 6-1
+masters,2009,2000,2009-08-16,Cincinnati Masters,Hard,F324,Roger Federer,SUI,Novak Djokovic,6-1 7-5
+grand_slam,2009,2000,2009-08-31,US Open,Hard,D683,Juan Martin del Potro,ARG,Roger Federer,3-6 7-6(5) 4-6 7-6(4) 6-2
+masters,2009,2000,2009-10-11,Shanghai Masters,Hard,D402,Nikolay Davydenko,RUS,Rafael Nadal,7-6(3) 6-3
+masters,2009,2000,2009-11-08,Paris Masters,Hard,D643,Novak Djokovic,SRB,Gael Monfils,6-2 5-7 7-6(3)
+grand_slam,2010,2010,2010-01-18,Australian Open,Hard,F324,Roger Federer,SUI,Andy Murray,6-3 6-4 7-6(11)
+masters,2010,2010,2010-03-11,Indian Wells Masters,Hard,L360,Ivan Ljubicic,CRO,Andy Roddick,7-6(3) 7-6(5)
+masters,2010,2010,2010-03-24,Miami Masters,Hard,R485,Andy Roddick,USA,Tomas Berdych,7-5 6-4
+masters,2010,2010,2010-04-11,Monte Carlo Masters,Clay,N409,Rafael Nadal,ESP,Fernando Verdasco,6-0 6-1
+masters,2010,2010,2010-04-25,Rome Masters,Clay,N409,Rafael Nadal,ESP,David Ferrer,7-5 6-2
+masters,2010,2010,2010-05-09,Madrid Masters,Clay,N409,Rafael Nadal,ESP,Roger Federer,6-4 7-6(5)
+grand_slam,2010,2010,2010-05-24,Roland Garros,Clay,N409,Rafael Nadal,ESP,Robin Soderling,6-4 6-2 6-4
+grand_slam,2010,2010,2010-06-21,Wimbledon,Grass,N409,Rafael Nadal,ESP,Tomas Berdych,6-3 7-5 6-4
+masters,2010,2010,2010-08-09,Canada Masters,Hard,MC10,Andy Murray,GBR,Roger Federer,7-5 7-5
+masters,2010,2010,2010-08-15,Cincinnati Masters,Hard,F324,Roger Federer,SUI,Mardy Fish,6-7(5) 7-6(1) 6-4
+grand_slam,2010,2010,2010-08-30,US Open,Hard,N409,Rafael Nadal,ESP,Novak Djokovic,6-4 5-7 6-4 6-2
+masters,2010,2010,2010-10-10,Shanghai Masters,Hard,MC10,Andy Murray,GBR,Roger Federer,6-3 6-2
+masters,2010,2010,2010-11-07,Paris Masters,Hard,SA49,Robin Soderling,SWE,Gael Monfils,6-1 7-6(1)
+grand_slam,2011,2010,2011-01-17,Australian Open,Hard,D643,Novak Djokovic,SRB,Andy Murray,6-4 6-2 6-3
+masters,2011,2010,2011-03-10,Indian Wells Masters,Hard,D643,Novak Djokovic,SRB,Rafael Nadal,4-6 6-3 6-2
+masters,2011,2010,2011-03-23,Miami Masters,Hard,D643,Novak Djokovic,SRB,Rafael Nadal,4-6 6-3 7-6(4)
+masters,2011,2010,2011-04-10,Monte Carlo Masters,Clay,N409,Rafael Nadal,ESP,David Ferrer,6-4 7-5
+masters,2011,2010,2011-05-01,Madrid Masters,Clay,D643,Novak Djokovic,SRB,Rafael Nadal,7-5 6-4
+masters,2011,2010,2011-05-08,Rome Masters,Clay,D643,Novak Djokovic,SRB,Rafael Nadal,6-4 6-4
+grand_slam,2011,2010,2011-05-22,Roland Garros,Clay,N409,Rafael Nadal,ESP,Roger Federer,7-5 7-6(3) 5-7 6-1
+grand_slam,2011,2010,2011-06-20,Wimbledon,Grass,D643,Novak Djokovic,SRB,Rafael Nadal,6-4 6-1 1-6 6-3
+masters,2011,2010,2011-08-08,Canada Masters,Hard,D643,Novak Djokovic,SRB,Mardy Fish,6-2 3-6 6-4
+masters,2011,2010,2011-08-14,Cincinnati Masters,Hard,MC10,Andy Murray,GBR,Novak Djokovic,6-4 3-0 RET
+grand_slam,2011,2010,2011-08-29,US Open,Hard,D643,Novak Djokovic,SRB,Rafael Nadal,6-2 6-4 6-7(3) 6-1
+masters,2011,2010,2011-10-09,Shanghai Masters,Hard,MC10,Andy Murray,GBR,David Ferrer,7-5 6-4
+masters,2011,2010,2011-11-07,Paris Masters,Hard,F324,Roger Federer,SUI,Jo-Wilfried Tsonga,6-1 7-6(3)
+grand_slam,2012,2010,2012-01-16,Australian Open,Hard,D643,Novak Djokovic,SRB,Rafael Nadal,5-7 6-4 6-2 6-7(5) 7-5
+masters,2012,2010,2012-03-08,Indian Wells Masters,Hard,F324,Roger Federer,SUI,John Isner,7-6(7) 6-3
+masters,2012,2010,2012-03-21,Miami Masters,Hard,D643,Novak Djokovic,SRB,Andy Murray,6-1 7-6(4)
+masters,2012,2010,2012-04-15,Monte Carlo Masters,Clay,N409,Rafael Nadal,ESP,Novak Djokovic,6-3 6-1
+masters,2012,2010,2012-05-06,Madrid Masters,Clay,F324,Roger Federer,SUI,Tomas Berdych,3-6 7-5 7-5
+masters,2012,2010,2012-05-13,Rome Masters,Clay,N409,Rafael Nadal,ESP,Novak Djokovic,7-5 6-3
+grand_slam,2012,2010,2012-05-27,Roland Garros,Clay,N409,Rafael Nadal,ESP,Novak Djokovic,6-4 6-3 2-6 7-5
+grand_slam,2012,2010,2012-06-25,Wimbledon,Grass,F324,Roger Federer,SUI,Andy Murray,4-6 7-5 6-3 6-4
+masters,2012,2010,2012-08-06,Canada Masters,Hard,D643,Novak Djokovic,SRB,Richard Gasquet,6-3 6-2
+masters,2012,2010,2012-08-12,Cincinnati Masters,Hard,F324,Roger Federer,SUI,Novak Djokovic,6-0 7-6(7)
+grand_slam,2012,2010,2012-08-27,US Open,Hard,MC10,Andy Murray,GBR,Novak Djokovic,7-6(10) 7-5 2-6 3-6 6-2
+masters,2012,2010,2012-10-07,Shanghai Masters,Hard,D643,Novak Djokovic,SRB,Andy Murray,5-7 7-6(11) 6-3
+masters,2012,2010,2012-10-29,Paris Masters,Hard,F401,David Ferrer,ESP,Jerzy Janowicz,6-4 6-3
+grand_slam,2013,2010,2013-01-14,Australian Open,Hard,D643,Novak Djokovic,SRB,Andy Murray,6-7(2) 7-6(3) 6-3 6-2
+masters,2013,2010,2013-03-07,Indian Wells Masters,Hard,N409,Rafael Nadal,ESP,Juan Martin del Potro,4-6 6-3 6-4
+masters,2013,2010,2013-03-20,Miami Masters,Hard,MC10,Andy Murray,GBR,David Ferrer,2-6 6-4 7-6(1)
+masters,2013,2010,2013-04-14,Monte Carlo Masters,Clay,D643,Novak Djokovic,SRB,Rafael Nadal,6-2 7-6(1)
+masters,2013,2010,2013-05-05,Madrid Masters,Clay,N409,Rafael Nadal,ESP,Stan Wawrinka,6-2 6-4
+masters,2013,2010,2013-05-12,Rome Masters,Clay,N409,Rafael Nadal,ESP,Roger Federer,6-1 6-3
+grand_slam,2013,2010,2013-05-27,Roland Garros,Clay,N409,Rafael Nadal,ESP,David Ferrer,6-3 6-2 6-3
+grand_slam,2013,2010,2013-06-24,Wimbledon,Grass,MC10,Andy Murray,GBR,Novak Djokovic,6-4 7-5 6-4
+masters,2013,2010,2013-08-05,Canada Masters,Hard,N409,Rafael Nadal,ESP,Milos Raonic,6-2 6-2
+masters,2013,2010,2013-08-11,Cincinnati Masters,Hard,N409,Rafael Nadal,ESP,John Isner,7-6(8) 7-6(3)
+grand_slam,2013,2010,2013-08-26,US Open,Hard,N409,Rafael Nadal,ESP,Novak Djokovic,6-2 3-6 6-4 6-1
+masters,2013,2010,2013-10-07,Shanghai Masters,Hard,D643,Novak Djokovic,SRB,Juan Martin del Potro,6-1 3-6 7-6(3)
+masters,2013,2010,2013-10-28,Paris Masters,Hard,D643,Novak Djokovic,SRB,David Ferrer,7-5 7-5
+grand_slam,2014,2010,2014-01-13,Australian Open,Hard,W367,Stan Wawrinka,SUI,Rafael Nadal,6-3 6-2 3-6 6-3
+masters,2014,2010,2014-03-06,Indian Wells Masters,Hard,D643,Novak Djokovic,SRB,Roger Federer,3-6 6-3 7-6(3)
+masters,2014,2010,2014-03-19,Miami Masters,Hard,D643,Novak Djokovic,SRB,Rafael Nadal,6-3 6-3
+masters,2014,2010,2014-04-13,Monte Carlo Masters,Clay,W367,Stan Wawrinka,SUI,Roger Federer,4-6 7-6(5) 6-2
+masters,2014,2010,2014-05-04,Madrid Masters,Clay,N409,Rafael Nadal,ESP,Kei Nishikori,2-6 6-4 3-0 RET
+masters,2014,2010,2014-05-11,Rome Masters,Clay,D643,Novak Djokovic,SRB,Rafael Nadal,4-6 6-3 6-3
+grand_slam,2014,2010,2014-05-26,Roland Garros,Clay,N409,Rafael Nadal,ESP,Novak Djokovic,3-6 7-5 6-2 6-4
+grand_slam,2014,2010,2014-06-23,Wimbledon,Grass,D643,Novak Djokovic,SRB,Roger Federer,6-7(7) 6-4 7-6(4) 5-7 6-4
+masters,2014,2010,2014-08-04,Canada Masters,Hard,T786,Jo-Wilfried Tsonga,FRA,Roger Federer,7-5 7-6(3)
+masters,2014,2010,2014-08-10,Cincinnati Masters,Hard,F324,Roger Federer,SUI,David Ferrer,6-3 1-6 6-2
+grand_slam,2014,2010,2014-08-25,US Open,Hard,C977,Marin Cilic,CRO,Kei Nishikori,6-3 6-3 6-3
+masters,2014,2010,2014-10-05,Shanghai Masters,Hard,F324,Roger Federer,SUI,Gilles Simon,7-6(6) 7-6(2)
+masters,2014,2010,2014-10-27,Paris Masters,Hard,D643,Novak Djokovic,SRB,Milos Raonic,6-2 6-3
+grand_slam,2015,2010,2015-01-19,Australian Open,Hard,D643,Novak Djokovic,SRB,Andy Murray,7-6(5) 6-7(4) 6-3 6-0
+masters,2015,2010,2015-03-12,Indian Wells Masters,Hard,D643,Novak Djokovic,SRB,Roger Federer,6-3 6-7(5) 6-2
+masters,2015,2010,2015-03-25,Miami Masters,Hard,D643,Novak Djokovic,SRB,Andy Murray,7-6(3) 4-6 6-0
+masters,2015,2010,2015-04-12,Monte Carlo Masters,Clay,D643,Novak Djokovic,SRB,Tomas Berdych,7-5 4-6 6-3
+masters,2015,2010,2015-05-03,Madrid Masters,Clay,MC10,Andy Murray,GBR,Rafael Nadal,6-3 6-2
+masters,2015,2010,2015-05-10,Rome Masters,Clay,D643,Novak Djokovic,SRB,Roger Federer,6-4 6-3
+grand_slam,2015,2010,2015-05-24,Roland Garros,Clay,W367,Stan Wawrinka,SUI,Novak Djokovic,4-6 6-4 6-3 6-4
+grand_slam,2015,2010,2015-06-29,Wimbledon,Grass,D643,Novak Djokovic,SRB,Roger Federer,7-6(1) 6-7(10) 6-4 6-3
+masters,2015,2010,2015-08-10,Canada Masters,Hard,MC10,Andy Murray,GBR,Novak Djokovic,6-4 4-6 6-3
+masters,2015,2010,2015-08-16,Cincinnati Masters,Hard,F324,Roger Federer,SUI,Novak Djokovic,7-6(1) 6-3
+grand_slam,2015,2010,2015-08-31,US Open,Hard,D643,Novak Djokovic,SRB,Roger Federer,6-4 5-7 6-4 6-4
+masters,2015,2010,2015-10-11,Shanghai Masters,Hard,D643,Novak Djokovic,SRB,Jo-Wilfried Tsonga,6-2 6-4
+masters,2015,2010,2015-11-02,Paris Masters,Hard,D643,Novak Djokovic,SRB,Andy Murray,6-2 6-4
+grand_slam,2016,2010,2016-01-18,Australian Open,Hard,D643,Novak Djokovic,SRB,Andy Murray,6-1 7-5 7-6(3)
+masters,2016,2010,2016-03-07,Indian Wells Masters,Hard,D643,Novak Djokovic,SRB,Milos Raonic,6-2 6-0
+masters,2016,2010,2016-03-21,Miami Masters,Hard,D643,Novak Djokovic,SRB,Kei Nishikori,6-3 6-3
+masters,2016,2010,2016-04-11,Monte Carlo Masters,Clay,N409,Rafael Nadal,ESP,Gael Monfils,7-5 5-7 6-0
+masters,2016,2010,2016-05-02,Madrid Masters,Clay,D643,Novak Djokovic,SRB,Andy Murray,6-2 3-6 6-3
+masters,2016,2010,2016-05-09,Rome Masters,Clay,MC10,Andy Murray,GBR,Novak Djokovic,6-3 6-3
+grand_slam,2016,2010,2016-05-23,Roland Garros,Clay,D643,Novak Djokovic,SRB,Andy Murray,3-6 6-1 6-2 6-4
+grand_slam,2016,2010,2016-06-27,Wimbledon,Grass,MC10,Andy Murray,GBR,Milos Raonic,6-4 7-6(3) 7-6(2)
+masters,2016,2010,2016-07-25,Canada Masters,Hard,D643,Novak Djokovic,SRB,Kei Nishikori,6-3 7-5
+masters,2016,2010,2016-08-15,Cincinnati Masters,Hard,C977,Marin Cilic,CRO,Andy Murray,6-4 7-5
+grand_slam,2016,2010,2016-08-29,US Open,Hard,W367,Stan Wawrinka,SUI,Novak Djokovic,6-7(1) 6-4 7-5 6-3
+masters,2016,2010,2016-10-10,Shanghai Masters,Hard,MC10,Andy Murray,GBR,Roberto Bautista Agut,7-6(1) 6-1
+masters,2016,2010,2016-10-31,Paris Masters,Hard,MC10,Andy Murray,GBR,John Isner,6-3 6-7(4) 6-4
+grand_slam,2017,2010,2017-01-16,Australian Open,Hard,F324,Roger Federer,SUI,Rafael Nadal,6-4 3-6 6-1 3-6 6-3
+masters,2017,2010,2017-03-06,Indian Wells Masters,Hard,F324,Roger Federer,SUI,Stan Wawrinka,6-4 7-5
+masters,2017,2010,2017-03-20,Miami Masters,Hard,F324,Roger Federer,SUI,Rafael Nadal,6-3 6-4
+masters,2017,2010,2017-04-17,Monte Carlo Masters,Clay,N409,Rafael Nadal,ESP,Albert Ramos-Vinolas,6-1 6-3
+masters,2017,2010,2017-05-08,Madrid Masters,Clay,N409,Rafael Nadal,ESP,Dominic Thiem,7-6(8) 6-4
+masters,2017,2010,2017-05-15,Rome Masters,Clay,Z355,Alexander Zverev,GER,Novak Djokovic,6-4 6-3
+grand_slam,2017,2010,2017-05-29,Roland Garros,Clay,N409,Rafael Nadal,ESP,Stan Wawrinka,6-2 6-3 6-1
+grand_slam,2017,2010,2017-07-03,Wimbledon,Grass,F324,Roger Federer,SUI,Marin Cilic,6-3 6-1 6-4
+masters,2017,2010,2017-08-07,Canada Masters,Hard,Z355,Alexander Zverev,GER,Roger Federer,6-3 6-4
+masters,2017,2010,2017-08-14,Cincinnati Masters,Hard,D875,Grigor Dimitrov,BUL,Nick Kyrgios,6-3 7-5
+grand_slam,2017,2010,2017-08-28,US Open,Hard,N409,Rafael Nadal,ESP,Kevin Anderson,6-3 6-3 6-4
+masters,2017,2010,2017-10-09,Shanghai Masters,Hard,F324,Roger Federer,SUI,Rafael Nadal,6-4 6-3
+masters,2017,2010,2017-10-30,Paris Masters,Hard,SM25,Jack Sock,USA,Filip Krajinovic,5-7 6-4 6-1
+grand_slam,2018,2010,2018-01-15,Australian Open,Hard,F324,Roger Federer,SUI,Marin Cilic,6-2 6-7(5) 6-3 3-6 6-1
+masters,2018,2010,2018-03-05,Indian Wells Masters,Hard,D683,Juan Martin del Potro,ARG,Roger Federer,6-4 6-7(8) 7-6(2)
+masters,2018,2010,2018-03-19,Miami Masters,Hard,I186,John Isner,USA,Alexander Zverev,6-7(4) 6-4 6-4
+masters,2018,2010,2018-04-16,Monte Carlo Masters,Clay,N409,Rafael Nadal,ESP,Kei Nishikori,6-3 6-2
+masters,2018,2010,2018-05-07,Madrid Masters,Clay,Z355,Alexander Zverev,GER,Dominic Thiem,6-4 6-4
+masters,2018,2010,2018-05-14,Rome Masters,Clay,N409,Rafael Nadal,ESP,Alexander Zverev,6-1 1-6 6-3
+grand_slam,2018,2010,2018-05-28,Roland Garros,Clay,N409,Rafael Nadal,ESP,Dominic Thiem,6-4 6-3 6-2
+grand_slam,2018,2010,2018-07-02,Wimbledon,Grass,D643,Novak Djokovic,SRB,Kevin Anderson,6-2 6-2 7-6(3)
+masters,2018,2010,2018-08-06,Canada Masters,Hard,N409,Rafael Nadal,ESP,Stefanos Tsitsipas,6-2 7-6(4)
+masters,2018,2010,2018-08-13,Cincinnati Masters,Hard,D643,Novak Djokovic,SRB,Roger Federer,6-4 6-4
+grand_slam,2018,2010,2018-08-27,US Open,Hard,D643,Novak Djokovic,SRB,Juan Martin del Potro,6-3 7-6(4) 6-3
+masters,2018,2010,2018-10-08,Shanghai Masters,Hard,D643,Novak Djokovic,SRB,Borna Coric,6-3 6-4
+masters,2018,2010,2018-10-29,Paris Masters,Hard,KE29,Karen Khachanov,RUS,Novak Djokovic,7-5 6-4
+grand_slam,2019,2010,2019-01-14,Australian Open,Hard,D643,Novak Djokovic,SRB,Rafael Nadal,6-3 6-2 6-3
+masters,2019,2010,2019-03-04,Indian Wells Masters,Hard,TB69,Dominic Thiem,AUT,Roger Federer,3-6 6-3 7-5
+masters,2019,2010,2019-03-18,Miami Masters,Hard,F324,Roger Federer,SUI,John Isner,6-1 6-4
+masters,2019,2010,2019-04-15,Monte Carlo Masters,Clay,F510,Fabio Fognini,ITA,Dusan Lajovic,6-3 6-4
+masters,2019,2010,2019-05-06,Madrid Masters,Clay,D643,Novak Djokovic,SRB,Stefanos Tsitsipas,6-3 6-4
+masters,2019,2010,2019-05-13,Rome Masters,Clay,N409,Rafael Nadal,ESP,Novak Djokovic,6-0 4-6 6-1
+grand_slam,2019,2010,2019-05-27,Roland Garros,Clay,N409,Rafael Nadal,ESP,Dominic Thiem,6-3 5-7 6-1 6-1
+grand_slam,2019,2010,2019-07-01,Wimbledon,Grass,D643,Novak Djokovic,SRB,Roger Federer,7-6(5) 1-6 7-6(4) 4-6 13-12(3)
+masters,2019,2010,2019-08-05,Canada Masters,Hard,N409,Rafael Nadal,ESP,Daniil Medvedev,6-3 6-0
+masters,2019,2010,2019-08-12,Cincinnati Masters,Hard,MM58,Daniil Medvedev,RUS,David Goffin,7-6(3) 6-4
+grand_slam,2019,2010,2019-08-26,US Open,Hard,N409,Rafael Nadal,ESP,Daniil Medvedev,7-5 6-3 5-7 4-6 6-4
+masters,2019,2010,2019-10-07,Shanghai Masters,Hard,MM58,Daniil Medvedev,RUS,Alexander Zverev,6-4 6-1
+masters,2019,2010,2019-10-28,Paris Masters,Hard,D643,Novak Djokovic,SRB,Denis Shapovalov,6-3 6-4
+grand_slam,2020,2020,2020-01-20,Australian Open,Hard,D643,Novak Djokovic,SRB,Dominic Thiem,6-4 4-6 2-6 6-3 6-4
+masters,2020,2020,2020-08-22,Cincinnati Masters,Hard,D643,Novak Djokovic,SRB,Milos Raonic,1-6 6-3 6-4
+grand_slam,2020,2020,2020-08-31,US Open,Hard,TB69,Dominic Thiem,AUT,Alexander Zverev,2-6 4-6 6-4 6-3 7-6(6)
+masters,2020,2020,2020-09-14,Rome Masters,Clay,D643,Novak Djokovic,SRB,Diego Schwartzman,7-5 6-3
+grand_slam,2020,2020,2020-09-28,Roland Garros,Clay,N409,Rafael Nadal,ESP,Novak Djokovic,6-0 6-2 7-5
+masters,2020,2020,2020-11-02,Paris Masters,Hard,MM58,Daniil Medvedev,RUS,Alexander Zverev,5-7 6-4 6-1
+grand_slam,2021,2020,2021-02-08,Australian Open,Hard,D643,Novak Djokovic,SRB,Daniil Medvedev,7-5 6-2 6-2
+masters,2021,2020,2021-03-22,Miami Masters,Hard,HB71,Hubert Hurkacz,POL,Jannik Sinner,7-6(4) 6-4
+masters,2021,2020,2021-04-12,Monte Carlo Masters,Clay,TE51,Stefanos Tsitsipas,GRE,Andrey Rublev,6-3 6-3
+masters,2021,2020,2021-05-01,Madrid Masters,Clay,Z355,Alexander Zverev,GER,Matteo Berrettini,6-7(8) 6-4 6-3
+masters,2021,2020,2021-05-08,Rome Masters,Clay,N409,Rafael Nadal,ESP,Novak Djokovic,7-5 1-6 6-3
+grand_slam,2021,2020,2021-05-31,Roland Garros,Clay,D643,Novak Djokovic,SRB,Stefanos Tsitsipas,6-7(6) 2-6 6-3 6-2 6-4
+grand_slam,2021,2020,2021-06-28,Wimbledon,Grass,D643,Novak Djokovic,SRB,Matteo Berrettini,6-7(4) 6-4 6-4 6-3
+masters,2021,2020,2021-08-09,Canada Masters,Hard,MM58,Daniil Medvedev,RUS,Reilly Opelka,6-4 6-3
+masters,2021,2020,2021-08-16,Cincinnati Masters,Hard,Z355,Alexander Zverev,GER,Andrey Rublev,6-2 6-3
+grand_slam,2021,2020,2021-08-30,US Open,Hard,MM58,Daniil Medvedev,RUS,Novak Djokovic,6-4 6-4 6-4
+masters,2021,2020,2021-10-04,Indian Wells Masters,Hard,N771,Cameron Norrie,GBR,Nikoloz Basilashvili,3-6 6-4 6-1
+masters,2021,2020,2021-11-01,Paris Masters,Hard,D643,Novak Djokovic,SRB,Daniil Medvedev,4-6 6-3 6-3
+grand_slam,2022,2020,2022-01-17,Australian Open,Hard,N409,Rafael Nadal,ESP,Daniil Medvedev,2-6 6-7(5) 6-4 6-4 7-5
+masters,2022,2020,2022-03-07,Indian Wells Masters,Hard,FB98,Taylor Fritz,USA,Rafael Nadal,6-3 7-6(5)
+masters,2022,2020,2022-03-21,Miami Masters,Hard,A0E2,Carlos Alcaraz,ESP,Casper Ruud,7-5 6-4
+masters,2022,2020,2022-04-11,Monte Carlo Masters,Clay,TE51,Stefanos Tsitsipas,GRE,Alejandro Davidovich Fokina,6-3 7-6(3)
+masters,2022,2020,2022-05-02,Madrid Masters,Clay,A0E2,Carlos Alcaraz,ESP,Alexander Zverev,6-3 6-1
+masters,2022,2020,2022-05-09,Rome Masters,Clay,D643,Novak Djokovic,SRB,Stefanos Tsitsipas,6-0 7-6(5)
+grand_slam,2022,2020,2022-05-23,Roland Garros,Clay,N409,Rafael Nadal,ESP,Casper Ruud,6-3 6-3 6-0
+grand_slam,2022,2020,2022-06-27,Wimbledon,Grass,D643,Novak Djokovic,SRB,Nick Kyrgios,4-6 6-3 6-4 7-6(3)
+masters,2022,2020,2022-08-08,Canada Masters,Hard,CD85,Pablo Carreno Busta,ESP,Hubert Hurkacz,3-6 6-3 6-3
+masters,2022,2020,2022-08-15,Cincinnati Masters,Hard,CG80,Borna Coric,CRO,Stefanos Tsitsipas,7-6(0) 6-2
+grand_slam,2022,2020,2022-08-29,US Open,Hard,A0E2,Carlos Alcaraz,ESP,Casper Ruud,6-4 2-6 7-6(1) 6-3
+masters,2022,2020,2022-10-31,Paris Masters,Hard,R0DG,Holger Rune,DEN,Novak Djokovic,3-6 6-3 7-5
+grand_slam,2023,2020,2023-01-16,Australian Open,Hard,D643,Novak Djokovic,SRB,Stefanos Tsitsipas,6-3 7-6(4) 7-6(5)
+masters,2023,2020,2023-03-06,Indian Wells Masters,Hard,A0E2,Carlos Alcaraz,ESP,Daniil Medvedev,6-3 6-2
+masters,2023,2020,2023-03-20,Miami Masters,Hard,MM58,Daniil Medvedev,RUS,Jannik Sinner,7-5 6-3
+masters,2023,2020,2023-04-10,Monte Carlo Masters,Clay,RE44,Andrey Rublev,RUS,Holger Rune,5-7 6-2 7-5
+masters,2023,2020,2023-04-24,Madrid Masters,Clay,A0E2,Carlos Alcaraz,ESP,Jan-Lennard Struff,6-4 3-6 6-3
+masters,2023,2020,2023-05-08,Rome Masters,Clay,MM58,Daniil Medvedev,RUS,Holger Rune,7-5 7-5
+grand_slam,2023,2020,2023-05-29,Roland Garros,Clay,D643,Novak Djokovic,SRB,Casper Ruud,7-6(1) 6-3 7-5
+grand_slam,2023,2020,2023-07-03,Wimbledon,Grass,A0E2,Carlos Alcaraz,ESP,Novak Djokovic,1-6 7-6(6) 6-1 3-6 6-4
+masters,2023,2020,2023-08-07,Canada Masters,Hard,S0AG,Jannik Sinner,ITA,Alex de Minaur,6-4 6-1
+masters,2023,2020,2023-08-14,Cincinnati Masters,Hard,D643,Novak Djokovic,SRB,Carlos Alcaraz,5-7 7-6(7) 7-6(4)
+grand_slam,2023,2020,2023-08-28,US Open,Hard,D643,Novak Djokovic,SRB,Daniil Medvedev,6-3 7-6(5) 6-3
+masters,2023,2020,2023-10-02,Shanghai Masters,Hard,HB71,Hubert Hurkacz,POL,Andrey Rublev,6-3 3-6 7-6(8)
+masters,2023,2020,2023-10-30,Paris Masters,Hard,D643,Novak Djokovic,SRB,Grigor Dimitrov,6-4 6-3
+grand_slam,2024,2020,2024-01-15,Australian Open,Hard,S0AG,Jannik Sinner,ITA,Daniil Medvedev,3-6 3-6 6-4 6-4 6-3
+masters,2024,2020,2024-03-04,Indian Wells Masters,Hard,A0E2,Carlos Alcaraz,ESP,Daniil Medvedev,7-6(5) 6-1
+masters,2024,2020,2024-03-18,Miami Masters,Hard,S0AG,Jannik Sinner,ITA,Grigor Dimitrov,6-3 6-1
+masters,2024,2020,2024-04-08,Monte Carlo Masters,Clay,TE51,Stefanos Tsitsipas,GRE,Casper Ruud,6-1 6-4
+masters,2024,2020,2024-04-22,Madrid Masters,Clay,RE44,Andrey Rublev,RUS,Felix Auger-Aliassime,4-6 7-5 7-5
+masters,2024,2020,2024-05-06,Rome Masters,Clay,Z355,Alexander Zverev,GER,Nicolas Jarry,6-4 7-5
+grand_slam,2024,2020,2024-05-26,Roland Garros,Clay,A0E2,Carlos Alcaraz,ESP,Alexander Zverev,6-3 2-6 5-7 6-1 6-2
+grand_slam,2024,2020,2024-07-01,Wimbledon,Grass,A0E2,Carlos Alcaraz,ESP,Novak Djokovic,6-2 6-2 7-6(4)
+masters,2024,2020,2024-08-06,Canada Masters,Hard,P09Z,Alexei Popyrin,AUS,Andrey Rublev,6-2 6-4
+masters,2024,2020,2024-08-12,Cincinnati Masters,Hard,S0AG,Jannik Sinner,ITA,Frances Tiafoe,7-6(4) 6-2
+grand_slam,2024,2020,2024-08-26,US Open,Hard,S0AG,Jannik Sinner,ITA,Taylor Fritz,6-3 6-4 7-5
+masters,2024,2020,2024-10-02,Shanghai Masters,Hard,S0AG,Jannik Sinner,ITA,Novak Djokovic,7-6(4) 6-3
+masters,2024,2020,2024-10-28,Paris Masters,Hard,Z355,Alexander Zverev,GER,Ugo Humbert,6-2 6-2
+grand_slam,2025,2020,2025-01-13,Australian Open,Hard,S0AG,Jannik Sinner,ITA,Alexander Zverev,6-3 7-6(4) 6-3
+masters,2025,2020,2025-03-03,Indian Wells Masters,Hard,D0CO,Jack Draper,GBR,Holger Rune,6-2 6-2
+masters,2025,2020,2025-03-17,Miami Masters,Hard,M0NI,Jakub Mensik,CZE,Novak Djokovic,7-6(4) 7-6(4)
+masters,2025,2020,2025-04-07,Monte Carlo Masters,Clay,A0E2,Carlos Alcaraz,ESP,Lorenzo Musetti,3-6 6-1 6-0
+masters,2025,2020,2025-04-21,Madrid Masters,Clay,RH16,Casper Ruud,NOR,Jack Draper,7-5 3-6 6-4
+masters,2025,2020,2025-05-05,Rome Masters,Clay,A0E2,Carlos Alcaraz,ESP,Jannik Sinner,7-6(5) 6-1
+grand_slam,2025,2020,2025-05-26,Roland Garros,Clay,A0E2,Carlos Alcaraz,ESP,Jannik Sinner,4-6 6-7(4) 6-4 7-6(3) 7-6(2)
+grand_slam,2025,2020,2025-06-30,Wimbledon,Grass,S0AG,Jannik Sinner,ITA,Carlos Alcaraz,4-6 6-4 6-4 6-4
+masters,2025,2020,2025-07-27,Canada Masters,Hard,S0S1,Ben Shelton,USA,Karen Khachanov,6-7(5) 6-4 7-6(3)
+masters,2025,2020,2025-08-07,Cincinnati Masters,Hard,A0E2,Carlos Alcaraz,ESP,Jannik Sinner,5-0 RET
+grand_slam,2025,2020,2025-08-24,US Open,Hard,A0E2,Carlos Alcaraz,ESP,Jannik Sinner,6-2 3-6 6-1 6-4
+masters,2025,2020,2025-09-24,Shanghai Masters,Hard,VA25,Valentin Vacherot,MON,Arthur Rinderknech,4-6 6-3 6-3
+masters,2025,2020,2025-10-27,Paris Masters,Hard,S0AG,Jannik Sinner,ITA,Felix Auger-Aliassime,6-4 7-6(4)
+grand_slam,2026,2020,2026-02-01,Australian Open,Hard,A0E2,Carlos Alcaraz,ESP,Novak Djokovic,2-6 6-2 6-3 7-5
+masters,2026,2020,2026-03-15,Indian Wells Masters,Hard,S0AG,Jannik Sinner,ITA,Daniil Medvedev,7-6(6) 7-6(4)
+masters,2026,2020,2026-03-29,Miami Masters,Hard,S0AG,Jannik Sinner,ITA,Jiri Lehecka,6-4 6-4
+masters,2026,2020,2026-04-12,Monte Carlo Masters,Clay,S0AG,Jannik Sinner,ITA,Carlos Alcaraz,7-6(5) 6-3
+masters,2026,2020,2026-05-03,Madrid Masters,Clay,S0AG,Jannik Sinner,ITA,Alexander Zverev,6-1 6-2
+masters,2026,2020,2026-05-17,Rome Masters,Clay,S0AG,Jannik Sinner,ITA,Casper Ruud,6-4 6-4
+grand_slam,2026,2020,2026-06-07,Roland Garros,Clay,Z355,Alexander Zverev,GER,Flavio Cobolli,6-1 4-6 6-4 6-7(5) 6-1
+grand_slam,2026,2020,2026-07-12,Wimbledon,Grass,S0AG,Jannik Sinner,ITA,Alexander Zverev,6-7 7-6 6-3 6-4
+masters,2026,2020,2026-08-13,Canada Masters,Hard,S0S1,Ben Shelton,USA,Brandon Nakashima,6-3 7-6(4)
+masters,2026,2020,2026-08-23,Cincinnati Masters,Hard,F0F1,Arthur Fils,FRA,Frances Tiafoe,6-3 1-6 6-0
+grand_slam,2026,2020,2026-09-13,US Open,Hard,Z355,Alexander Zverev,GER,Ben Shelton,6-3 7-6(2) 5-7 6-2
+masters,2026,2020,2026-10-18,Shanghai Masters,Hard,DH50,Alejandro Davidovich Fokina,ESP,Rafael Jodar,1-6 7-6(5) 6-4
+masters,2026,2020,2026-11-08,Paris Masters,Hard,A0E2,Carlos Alcaraz,ESP,Ben Shelton,7-6(5) 7-5

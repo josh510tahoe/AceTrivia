@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
- * Seed Cloud Firestore with the AceTrivia ATP Year-End Top 50 database (1973–2026).
- *
- * Collections written:
- *   - atpRankingsByYear/{year}   (54 docs: "1973" .. "2026")
- *   - atpPlayers/{playerId}      (unique Year-End Top 50 ATP players)
- *   - metadata/atpTop50          (dataset summary metadata)
+ * Seed Cloud Firestore with the AceTrivia ATP database:
+ *   - atpRankingsByYear/{year}       (54 docs: "1973" .. "2026")
+ *   - atpPlayers/{playerId}          (enriched ATP players with Grand Slam & Masters titles + rarityScore)
+ *   - atpBigTitlesByDecade/{decade}  (7 docs: "1960" .. "2020")
+ *   - metadata/atpTop50              (dataset summary metadata)
  *
  * Authentication:
  *   Set FIREBASE_SERVICE_ACCOUNT (JSON string) or GOOGLE_APPLICATION_CREDENTIALS (file path).
@@ -67,23 +66,28 @@ async function commitInBatches(db, operations) {
 async function main() {
   const byYear = loadJson("atp_top50_by_year.json");
   const playersIndex = loadJson("atp_players_index.json");
+  const bigTitles = loadJson("atp_big_titles.json");
 
   const yearEntries = Object.entries(byYear.years);
   const players = playersIndex.players;
+  const decadeEntries = Object.entries(bigTitles.byDecade);
 
-  if (yearEntries.length === 0 || players.length === 0) {
+  if (yearEntries.length === 0 || players.length === 0 || decadeEntries.length === 0) {
     throw new Error("Empty dataset—run scripts/build-atp-top50.py first.");
   }
 
   console.log(
-    `Loaded ATP Top 50 database: ${yearEntries.length} years (${byYear.metadata.yearStart}–${byYear.metadata.yearEnd}), ` +
-      `${byYear.metadata.totalEntries} ranking entries, ${players.length} unique players.`
+    `Loaded AceTrivia ATP database: ${yearEntries.length} years (${byYear.metadata.yearStart}–${byYear.metadata.yearEnd}), ` +
+      `${byYear.metadata.totalEntries} Top 50 entries, ${players.length} players, ` +
+      `${byYear.metadata.grandSlamTitlesTotal} Grand Slams, ${byYear.metadata.mastersTitlesTotal} Masters 1000s.`
   );
 
+  const totalDocs = yearEntries.length + players.length + decadeEntries.length + 1;
   if (DRY_RUN) {
     console.log(
       `[dry-run] Would write ${yearEntries.length} atpRankingsByYear docs, ` +
-        `${players.length} atpPlayers docs, and 1 metadata/atpTop50 doc (${yearEntries.length + players.length + 1} total).`
+        `${players.length} atpPlayers docs, ${decadeEntries.length} atpBigTitlesByDecade docs, ` +
+        `and 1 metadata/atpTop50 doc (${totalDocs} total).`
     );
     return;
   }
@@ -102,6 +106,13 @@ async function main() {
     operations.push({
       ref: db.collection("atpPlayers").doc(player.playerId),
       data: player
+    });
+  }
+
+  for (const [decadeKey, decadeDoc] of decadeEntries) {
+    operations.push({
+      ref: db.collection("atpBigTitlesByDecade").doc(decadeKey),
+      data: decadeDoc
     });
   }
 

@@ -8,8 +8,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Deduplicated ATP player directory for all Year-End Top 50 players.
+    // Deduplicated ATP player directory enriched with Grand Slam & Masters titles + rarityScore.
     match /atpPlayers/{playerId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Open Era Grand Slam (1968–2026) and Masters 1000 (1990–2026) titles grouped by decade.
+    match /atpBigTitlesByDecade/{decade} {
       allow read: if true;
       allow write: if false;
     }
