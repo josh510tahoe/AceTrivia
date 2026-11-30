@@ -31,20 +31,9 @@
     </header>
 
     <main class="court-column">
-      <!-- Scoreboard & Shot Clock -->
-      <section class="scoreboard" aria-label="Shot clock and match stats">
-        <div class="clock-block">
-          <span class="meta-label">Shot Clock</span>
-          <div class="clock-readout-row">
-            <span id="shot-clock" class="clock-value" aria-live="off">25.0s</span>
-            <span id="clock-state" class="clock-state">Ready to serve</span>
-          </div>
-          <div class="clock-track" role="progressbar" aria-label="Shot clock remaining" aria-valuemin="0" aria-valuemax="25" aria-valuenow="25">
-            <div id="clock-bar" class="clock-bar"></div>
-          </div>
-        </div>
-
-        <div class="stats-strip">
+      <!-- Compact Match Stats Bar -->
+      <section class="scoreboard scoreboard-compact" aria-label="Match stats and audio">
+        <div class="stats-strip stats-strip-inline">
           <div class="stat-cell">
             <span class="meta-label">Match</span>
             <span id="stat-score" class="stat-value">0</span>
@@ -58,6 +47,9 @@
             <span id="stat-best" class="stat-value">0</span>
           </div>
         </div>
+        <button id="sound-toggle-btn" type="button" class="btn-ghost sound-btn" aria-pressed="true" title="Toggle shot clock sound">
+          Sound: On
+        </button>
       </section>
 
       <!-- 7-Serve Progress Strip -->
@@ -68,7 +60,7 @@
         <div id="start-kicker" class="prompt-kicker">Daily 7-Serve ATP Match</div>
         <h1 id="start-heading" class="start-title">Step up to the baseline.</h1>
         <p id="start-sub" class="start-sub">
-          Answer 7 ATP tennis prompts one at a time across 54 years of Year-End Top 50 rankings, Open Era Grand Slams, and Masters 1000 titles. The <strong>25-second shot clock starts immediately</strong> as each question appears—rarer answers score up to 100 points.
+          Answer 7 ATP tennis prompts one at a time across 54 years of Year-End Top 50 rankings, Open Era Grand Slams, and Masters 1000 titles. You get a <strong>5-second read window</strong> before the <strong>25-second shot clock</strong> begins—keep guessing until you land a valid answer. Rarer picks score up to 100 points.
         </p>
 
         <div class="start-specs">
@@ -77,8 +69,8 @@
             <strong>7 Serves</strong>
           </div>
           <div class="spec-cell">
-            <span class="meta-label">Timer</span>
-            <strong>25s / Serve</strong>
+            <span class="meta-label">Clock</span>
+            <strong>5s Read + 25s</strong>
           </div>
           <div class="spec-cell">
             <span class="meta-label">Max Score</span>
@@ -93,6 +85,20 @@
 
       <!-- Active Play Card -->
       <section id="play-card" class="prompt-card" hidden aria-labelledby="prompt-heading">
+        <!-- Prominent In-Card Shot Clock -->
+        <div id="shot-clock-banner" class="shot-clock-banner" aria-label="Shot clock">
+          <div class="shot-clock-top">
+            <div class="shot-clock-meta">
+              <span class="meta-label">Shot Clock</span>
+              <span id="clock-state" class="clock-state-pill">Read time · 5s</span>
+            </div>
+            <span id="shot-clock" class="clock-value clock-value-hero" aria-live="off">25.0s</span>
+          </div>
+          <div class="clock-track clock-track-lg" role="progressbar" aria-label="Shot clock remaining" aria-valuemin="0" aria-valuemax="25" aria-valuenow="25">
+            <div id="clock-bar" class="clock-bar"></div>
+          </div>
+        </div>
+
         <div class="prompt-kicker">
           <span id="serve-counter">Serve 1 of 7</span>
           <span class="kicker-sep">/</span>
@@ -127,8 +133,10 @@
             </div>
             <button id="submit-btn" type="submit" class="btn-primary" disabled>Return</button>
           </div>
+          <div id="fault-feedback" class="fault-feedback" hidden aria-live="assertive"></div>
+          <div id="missed-guesses" class="missed-guesses" hidden></div>
           <div class="form-footer">
-            <span id="input-hint" class="input-hint">No duplicate players across the 7 serves.</span>
+            <span id="input-hint" class="input-hint">Keep guessing until you hit a valid answer. No duplicate players across serves.</span>
             <button id="pass-btn" type="button" class="btn-ghost" disabled>Pass (0 pts)</button>
           </div>
         </form>
@@ -358,10 +366,10 @@
       </div>
       <ul class="rules-list">
         <li><strong>7 Serves per Match:</strong> Answer 7 distinct ATP tennis trivia prompts spanning 1973&ndash;2026 rankings, Open Era Grand Slams (1968&ndash;2026), and Masters 1000 titles (1990&ndash;2026).</li>
-        <li><strong>25-Second Shot Clock:</strong> The timer starts immediately as soon as each serve is shown. Type any ATP player name using the autocomplete menu or hit Enter to submit.</li>
-        <li><strong>Rarity Scoring (15&ndash;100 pts):</strong> Every prompt has multiple valid answers. Players with a worse career-best Year-End rank, fewer Grand Slams, and fewer Masters titles score more points—up to <strong>100 pts (Ace)</strong> per serve (<strong>700 max</strong>).</li>
-        <li><strong>No Duplicate Players:</strong> Once you use a player on a serve, you can't reuse them on the remaining serves in that match.</li>
-        <li><strong>Leaderboard:</strong> Sign in with Google to claim a custom handle (separate from your email) and post your daily scores to the live Daily and All-Time leaderboards.</li>
+        <li><strong>5s Read Time + 25s Shot Clock:</strong> Each serve gives you 5 seconds to read before the 25-second shot clock starts (you can answer early too!). The final 5 seconds flash red and beep on each second.</li>
+        <li><strong>Unlimited Guesses:</strong> Wrong guesses don't end your serve—keep firing answers until you land a valid player before the shot clock expires.</li>
+        <li><strong>Rarity Scoring (15&ndash;100 pts):</strong> Players with a worse career-best Year-End rank, fewer Grand Slams, and fewer Masters titles score more points—up to <strong>100 pts (Ace)</strong> per serve (<strong>700 max</strong>).</li>
+        <li><strong>No Duplicate Players:</strong> Once you score with a player on a serve, you can't reuse them on the remaining serves in that match.</li>
       </ul>
       <div class="modal-footer">
         <button type="button" class="btn-primary" data-close-modal="rules-modal">Got it, let's play</button>

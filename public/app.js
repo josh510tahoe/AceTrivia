@@ -19,10 +19,14 @@ import {
   fetchOpenPlayLeaderboard
 } from "/leaderboard.js";
 
+const READ_GRACE_SECONDS = 5;
 const SHOT_CLOCK_SECONDS = 25;
+const WARNING_SECONDS = 10;
+const DANGER_SECONDS = 5;
 const SERVES_PER_MATCH = 7;
 const PROFILE_STORAGE_KEY = "acetrivia_profile_v2";
 const MATCH_STORAGE_PREFIX = "acetrivia_match_v2:";
+const SOUND_STORAGE_KEY = "acetrivia_sound_v1";
 
 // Utilities
 function normalize(value) {
@@ -70,6 +74,8 @@ const leaderboardBtn = document.getElementById("leaderboard-btn");
 const accountBtn = document.getElementById("account-btn");
 const rulesBtn = document.getElementById("rules-btn");
 
+const soundToggleBtn = document.getElementById("sound-toggle-btn");
+const shotClockBannerEl = document.getElementById("shot-clock-banner");
 const clockEl = document.getElementById("shot-clock");
 const clockStateEl = document.getElementById("clock-state");
 const clockBarEl = document.getElementById("clock-bar");
@@ -96,6 +102,8 @@ const suggestionsEl = document.getElementById("suggestions-list");
 const submitBtn = document.getElementById("submit-btn");
 const passBtn = document.getElementById("pass-btn");
 const inputHintEl = document.getElementById("input-hint");
+const faultFeedbackEl = document.getElementById("fault-feedback");
+const missedGuessesEl = document.getElementById("missed-guesses");
 
 const resultPanelEl = document.getElementById("result-panel");
 const resultTierEl = document.getElementById("result-tier");
@@ -168,11 +176,22 @@ let results = []; // array of length <= 7: { promptId, playerId, playerName, poi
 let usedPlayerIds = new Set();
 let activeServeIndex = 0;
 let serveResolved = false;
+let wrongGuessesThisServe = [];
 
-// Shot clock state
+// Shot clock & audio state
+let graceRemainingMs = READ_GRACE_SECONDS * 1000;
 let remainingMs = SHOT_CLOCK_SECONDS * 1000;
 let timerId = null;
 let lastTick = 0;
+let lastBeepSecond = null;
+let audioCtx = null;
+let soundEnabled = (() => {
+  try {
+    return localStorage.getItem(SOUND_STORAGE_KEY) !== "off";
+  } catch {
+    return true;
+  }
+})();
 
 // Autocomplete state
 let currentSuggestions = [];
@@ -298,7 +317,78 @@ function resolveTypedPlayer(raw) {
   return null;
 }
 
-// Shot clock
+// Audio (Web Audio API — zero external assets)
+function ensureAudioContext() {
+  if (!soundEnabled) return null;
+  const AudioCtor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtor) return null;
+  if (!audioCtx) {
+    try {
+      audioCtx = new AudioCtor();
+    } catch {
+      return null;
+    }
+  }
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function renderSoundButton() {
+  if (!soundToggleBtn) return;
+  soundToggleBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+  soundToggleBtn.setAttribute("aria-pressed", String(soundEnabled));
+  soundToggleBtn.classList.toggle("is-muted", !soundEnabled);
+}
+
+function playTone({ freq, endFreq = freq, duration = 0.12, gain = 0.16, type = "sine", delay = 0 }) {
+  if (!soundEnabled) return;
+  const ctx = ensureAudioContext();
+  if (!ctx || ctx.state !== "running") return;
+
+  try {
+    const start = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const amp = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    if (endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+    }
+    amp.gain.setValueAtTime(0.0001, start);
+    amp.gain.linearRampToValueAtTime(gain, start + 0.012);
+    amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+    osc.connect(amp);
+    amp.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.02);
+  } catch {
+    // Ignore Web Audio errors on restricted devices.
+  }
+}
+
+function playCountdownBeep(secondsLeft) {
+  const isFinalSecond = secondsLeft === 1;
+  playTone({
+    freq: isFinalSecond ? 1046 : 880,
+    duration: isFinalSecond ? 0.16 : 0.11,
+    gain: isFinalSecond ? 0.2 : 0.15,
+    type: "triangle"
+  });
+}
+
+function playBuzzer() {
+  playTone({ freq: 220, endFreq: 160, duration: 0.36, gain: 0.18, type: "sawtooth" });
+  playTone({ freq: 185, endFreq: 135, duration: 0.36, gain: 0.12, type: "triangle" });
+}
+
+function playFaultTick() {
+  playTone({ freq: 280, endFreq: 195, duration: 0.09, gain: 0.11, type: "triangle" });
+}
+
+// Shot clock (5s read grace → 25s shot clock)
 function stopClock() {
   if (timerId !== null) {
     clearInterval(timerId);
@@ -306,7 +396,36 @@ function stopClock() {
   }
 }
 
+function triggerClockPulse() {
+  if (!shotClockBannerEl) return;
+  shotClockBannerEl.classList.remove("is-pulse");
+  void shotClockBannerEl.offsetWidth;
+  shotClockBannerEl.classList.add("is-pulse");
+}
+
 function updateClockUI() {
+  if (graceRemainingMs > 0) {
+    const graceSec = Math.ceil(graceRemainingMs / 1000);
+    const graceElapsedPct = Math.min(
+      100,
+      Math.max(0, ((READ_GRACE_SECONDS * 1000 - graceRemainingMs) / (READ_GRACE_SECONDS * 1000)) * 100)
+    );
+
+    clockEl.textContent = `${SHOT_CLOCK_SECONDS.toFixed(1)}s`;
+    clockBarEl.style.width = `${graceElapsedPct}%`;
+    clockTrackEl.setAttribute("aria-valuenow", SHOT_CLOCK_SECONDS.toFixed(1));
+    if (!serveResolved) {
+      clockStateEl.textContent = `Read time · ${graceSec}s`;
+    }
+
+    shotClockBannerEl.classList.add("is-grace");
+    shotClockBannerEl.classList.remove("is-warning", "is-danger", "is-pulse");
+    clockEl.classList.remove("is-warning", "is-danger");
+    clockBarEl.classList.add("is-grace");
+    clockBarEl.classList.remove("is-warning", "is-danger");
+    return;
+  }
+
   const seconds = Math.max(0, remainingMs / 1000);
   const pct = (seconds / SHOT_CLOCK_SECONDS) * 100;
 
@@ -314,28 +433,70 @@ function updateClockUI() {
   clockBarEl.style.width = `${pct}%`;
   clockTrackEl.setAttribute("aria-valuenow", seconds.toFixed(1));
 
-  const isDanger = seconds <= 6;
-  const isWarning = !isDanger && seconds <= 12;
+  const isDanger = seconds <= DANGER_SECONDS;
+  const isWarning = !isDanger && seconds <= WARNING_SECONDS;
+
+  shotClockBannerEl.classList.remove("is-grace");
+  shotClockBannerEl.classList.toggle("is-danger", isDanger);
+  shotClockBannerEl.classList.toggle("is-warning", isWarning);
   clockEl.classList.toggle("is-danger", isDanger);
   clockEl.classList.toggle("is-warning", isWarning);
+  clockBarEl.classList.remove("is-grace");
   clockBarEl.classList.toggle("is-danger", isDanger);
   clockBarEl.classList.toggle("is-warning", isWarning);
+
+  if (!serveResolved) {
+    if (isDanger && seconds > 0) {
+      clockStateEl.textContent = `HURRY · ${Math.ceil(seconds)}s`;
+    } else if (seconds > 0) {
+      clockStateEl.textContent = "Clock running";
+    }
+  }
 }
 
 function startClock() {
   if (timerId !== null || serveResolved) return;
   lastTick = performance.now();
-  clockStateEl.textContent = "Clock running";
+  updateClockUI();
   timerId = setInterval(() => {
     const now = performance.now();
-    remainingMs = Math.max(0, remainingMs - (now - lastTick));
+    let dt = now - lastTick;
     lastTick = now;
-    updateClockUI();
-    if (remainingMs <= 0) {
-      stopClock();
-      resolveServe(null, "Time Violation");
+
+    if (graceRemainingMs > 0) {
+      if (dt < graceRemainingMs) {
+        graceRemainingMs -= dt;
+        dt = 0;
+      } else {
+        dt -= graceRemainingMs;
+        graceRemainingMs = 0;
+      }
     }
-  }, 60);
+
+    if (graceRemainingMs <= 0 && dt > 0) {
+      remainingMs = Math.max(0, remainingMs - dt);
+    }
+
+    updateClockUI();
+
+    if (graceRemainingMs <= 0) {
+      if (remainingMs <= 0) {
+        stopClock();
+        playBuzzer();
+        resolveServe(null, "Time Violation");
+      } else {
+        const seconds = remainingMs / 1000;
+        if (seconds <= DANGER_SECONDS) {
+          const ceilSec = Math.ceil(seconds);
+          if (ceilSec >= 1 && ceilSec <= DANGER_SECONDS && ceilSec !== lastBeepSecond) {
+            lastBeepSecond = ceilSec;
+            playCountdownBeep(ceilSec);
+            triggerClockPulse();
+          }
+        }
+      }
+    }
+  }, 50);
 }
 
 // UI rendering
@@ -439,15 +600,49 @@ function updateHighlightedSuggestion() {
 }
 
 function selectSuggestion(player) {
+  ensureAudioContext();
   inputEl.value = player.n;
   hideSuggestions();
   submitPlayer(player, player.n);
 }
 
+function clearFaultFeedback() {
+  faultFeedbackEl.hidden = true;
+  faultFeedbackEl.textContent = "";
+  faultFeedbackEl.classList.remove("is-shake");
+  missedGuessesEl.hidden = true;
+  missedGuessesEl.innerHTML = "";
+}
+
+function showFaultFeedback(message, missedPlayerName = null) {
+  faultFeedbackEl.textContent = message;
+  faultFeedbackEl.hidden = false;
+  faultFeedbackEl.classList.remove("is-shake");
+  void faultFeedbackEl.offsetWidth;
+  faultFeedbackEl.classList.add("is-shake");
+  playFaultTick();
+
+  if (missedPlayerName && !wrongGuessesThisServe.includes(missedPlayerName)) {
+    wrongGuessesThisServe.push(missedPlayerName);
+    missedGuessesEl.innerHTML = "";
+    for (const name of wrongGuessesThisServe) {
+      const chip = document.createElement("span");
+      chip.className = "miss-chip";
+      chip.textContent = `✕ ${name}`;
+      missedGuessesEl.appendChild(chip);
+    }
+    missedGuessesEl.hidden = false;
+  }
+}
+
 function renderStartScreen() {
   stopClock();
   serveResolved = false;
+  graceRemainingMs = READ_GRACE_SECONDS * 1000;
   remainingMs = SHOT_CLOCK_SECONDS * 1000;
+  lastBeepSecond = null;
+  wrongGuessesThisServe = [];
+  clearFaultFeedback();
   updateClockUI();
   clockStateEl.textContent = "Ready to serve";
 
@@ -489,7 +684,11 @@ function renderActiveServe() {
   const prompt = slate[activeServeIndex];
   serveResolved = false;
   stopClock();
+  graceRemainingMs = READ_GRACE_SECONDS * 1000;
   remainingMs = SHOT_CLOCK_SECONDS * 1000;
+  lastBeepSecond = null;
+  wrongGuessesThisServe = [];
+  clearFaultFeedback();
   updateClockUI();
 
   serveCounterEl.textContent = `Serve ${activeServeIndex + 1} of ${SERVES_PER_MATCH}`;
@@ -504,8 +703,8 @@ function renderActiveServe() {
   inputEl.value = "";
   inputHintEl.textContent =
     usedPlayerIds.size > 0
-      ? `${usedPlayerIds.size} player${usedPlayerIds.size === 1 ? "" : "s"} already used in this match.`
-      : "No duplicate players across the 7 serves.";
+      ? `Keep guessing until you hit a valid answer · ${usedPlayerIds.size} player${usedPlayerIds.size === 1 ? "" : "s"} already used.`
+      : "Keep guessing until you hit a valid answer. No duplicate players across serves.";
 
   hideSuggestions();
   resultPanelEl.hidden = true;
@@ -525,23 +724,31 @@ function badgeClassForTier(tierKey) {
 
 function submitPlayer(player, rawInput) {
   if (serveResolved) return;
+  ensureAudioContext();
   const prompt = slate[activeServeIndex];
 
   if (!player) {
-    resolveServe(null, "Not Found", rawInput);
+    showFaultFeedback(`"${rawInput}" isn't in the 592-player ATP database—pick a name from the dropdown and keep trying.`);
+    inputEl.select();
+    inputEl.focus();
     return;
   }
 
   if (usedPlayerIds.has(player.id)) {
-    inputHintEl.textContent = `${player.n} was already used earlier in this match—pick someone else!`;
-    inputEl.select();
+    showFaultFeedback(`${player.n} was already used earlier in this match—pick someone else!`);
+    inputEl.value = "";
+    hideSuggestions();
+    inputEl.focus();
     return;
   }
 
   if (prompt.validIds.has(player.id)) {
     resolveServe(player, null, rawInput);
   } else {
-    resolveServe(player, "Fault", rawInput);
+    showFaultFeedback(`Fault: ${player.n} doesn't match this serve—keep trying!`, player.n);
+    inputEl.value = "";
+    hideSuggestions();
+    inputEl.focus();
   }
 }
 
@@ -549,13 +756,18 @@ function resolveServe(player, missReason, rawInput = "") {
   serveResolved = true;
   stopClock();
   hideSuggestions();
+  faultFeedbackEl.hidden = true;
+  shotClockBannerEl.classList.remove("is-pulse");
 
   inputEl.disabled = true;
   submitBtn.disabled = true;
   passBtn.disabled = true;
 
   const prompt = slate[activeServeIndex];
-  const elapsed = Number((SHOT_CLOCK_SECONDS - remainingMs / 1000).toFixed(1));
+  const answeredInReadWindow = graceRemainingMs > 0;
+  const elapsed = answeredInReadWindow
+    ? 0
+    : Number((SHOT_CLOCK_SECONDS - remainingMs / 1000).toFixed(1));
   resultPanelEl.hidden = false;
   resultPanelEl.classList.remove("is-ace", "is-miss");
 
@@ -564,7 +776,12 @@ function resolveServe(player, missReason, rawInput = "") {
   if (player && !missReason) {
     const scored = scorePromptAnswer(prompt, player);
     usedPlayerIds.add(player.id);
-    clockStateEl.textContent = `Returned in ${elapsed.toFixed(1)}s`;
+    shotClockBannerEl.classList.remove("is-grace", "is-warning", "is-danger");
+    clockEl.classList.remove("is-warning", "is-danger");
+    clockBarEl.classList.remove("is-grace", "is-warning", "is-danger");
+    clockStateEl.textContent = answeredInReadWindow
+      ? "Returned during read time!"
+      : `Returned in ${elapsed.toFixed(1)}s`;
 
     resultTierEl.className = badgeClassForTier(scored.tierKey);
     resultTierEl.textContent = scored.tier;
@@ -810,8 +1027,9 @@ function renderSummary() {
   clockEl.textContent = "Done";
   clockStateEl.textContent = `${hits.length}/${SERVES_PER_MATCH} returned`;
   clockBarEl.style.width = "100%";
+  shotClockBannerEl.classList.remove("is-grace", "is-warning", "is-danger", "is-pulse");
   clockEl.classList.remove("is-warning", "is-danger");
-  clockBarEl.classList.remove("is-warning", "is-danger");
+  clockBarEl.classList.remove("is-grace", "is-warning", "is-danger");
 
   breakdownListEl.innerHTML = "";
   slate.forEach((prompt, idx) => {
@@ -1097,7 +1315,7 @@ function closeModal(modalEl) {
   if (modalEl.hidden) return;
   modalEl.hidden = true;
   const anyOpen = ALL_MODALS.some((m) => !m.hidden);
-  if (!anyOpen && !playCardEl.hidden && !serveResolved && remainingMs > 0) {
+  if (!anyOpen && !playCardEl.hidden && !serveResolved && (graceRemainingMs > 0 || remainingMs > 0)) {
     startClock();
     inputEl.focus();
   }
@@ -1142,6 +1360,7 @@ function renderArchiveModal() {
 // Event listeners
 startGameBtn.addEventListener("click", () => {
   if (slate.length === 0) return;
+  ensureAudioContext();
   renderActiveServe();
 });
 
@@ -1184,6 +1403,7 @@ document.addEventListener("click", (event) => {
 formEl.addEventListener("submit", (event) => {
   event.preventDefault();
   if (serveResolved) return;
+  ensureAudioContext();
 
   const raw = inputEl.value.trim();
   if (!raw) {
@@ -1210,6 +1430,7 @@ passBtn.addEventListener("click", () => {
 
 nextServeBtn.addEventListener("click", () => {
   if (!serveResolved) return;
+  ensureAudioContext();
   if (activeServeIndex >= SERVES_PER_MATCH - 1) {
     renderSummary();
   } else {
@@ -1358,6 +1579,19 @@ accountBtn.addEventListener("click", () => {
   }
 });
 rulesBtn.addEventListener("click", () => openModal(rulesModalEl));
+soundToggleBtn.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  try {
+    localStorage.setItem(SOUND_STORAGE_KEY, soundEnabled ? "on" : "off");
+  } catch {
+    // Ignore storage errors.
+  }
+  renderSoundButton();
+  if (soundEnabled) {
+    ensureAudioContext();
+    playCountdownBeep(5);
+  }
+});
 
 document.querySelectorAll("[data-close-modal]").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -1417,6 +1651,7 @@ function initAuthListener() {
 }
 
 async function boot() {
+  renderSoundButton();
   initAuthListener();
 
   try {
