@@ -1537,10 +1537,267 @@ body {
   margin: 0;
 }
 
+/* Sticky Top Visual-Viewport Shot Clock Dock (fallback when main clock scrolls out of view) */
+.mobile-clock-dock {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 70;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-strong);
+  box-shadow: 0 4px 14px rgba(17, 29, 22, 0.12);
+  will-change: transform;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.mobile-clock-dock[hidden] {
+  display: none;
+}
+
+.mobile-clock-dock.is-grace {
+  background: rgba(235, 245, 239, 0.97);
+  border-bottom-color: rgba(20, 69, 48, 0.28);
+}
+
+.mobile-clock-dock.is-warning {
+  background: rgba(254, 246, 230, 0.97);
+  border-bottom-color: rgba(168, 108, 14, 0.45);
+}
+
+.mobile-clock-dock.is-danger {
+  background: #d92d20;
+  border-bottom-color: #b42318;
+  box-shadow: 0 4px 18px rgba(217, 45, 32, 0.42);
+}
+
+.mobile-clock-dock.is-pulse {
+  animation: dockBeat 240ms ease-out;
+}
+
+@keyframes dockBeat {
+  0% { filter: brightness(1.16); }
+  100% { filter: brightness(1); }
+}
+
+.mobile-clock-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 7px 14px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mobile-clock-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.mobile-clock-serve {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--paper-subtle);
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.mobile-clock-state {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-clock-time {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--court-green);
+  flex-shrink: 0;
+}
+
+.mobile-clock-dock.is-warning .mobile-clock-state,
+.mobile-clock-dock.is-warning .mobile-clock-time {
+  color: #8a5605;
+}
+
+.mobile-clock-dock.is-danger .mobile-clock-serve {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.mobile-clock-dock.is-danger .mobile-clock-state,
+.mobile-clock-dock.is-danger .mobile-clock-time {
+  color: #ffffff;
+}
+
+.mobile-clock-track {
+  height: 6px;
+  width: 100%;
+  background: rgba(23, 35, 28, 0.12);
+  overflow: hidden;
+}
+
+.mobile-clock-dock.is-danger .mobile-clock-track {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.mobile-clock-bar {
+  height: 100%;
+  width: 100%;
+  background: var(--court-green);
+  transition: width 50ms linear, background-color 180ms ease;
+}
+
+.mobile-clock-bar.is-grace {
+  background: var(--optic);
+}
+
+.mobile-clock-bar.is-warning {
+  background: var(--amber);
+}
+
+.mobile-clock-bar.is-danger {
+  background: #ffffff;
+}
+
+/* Inline Mobile Progress Bar (sits directly above the player input box on mobile) */
+.input-clock-strip {
+  display: none;
+  margin-bottom: 9px;
+  padding: 8px 11px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border: 1.5px solid var(--border-strong);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.input-clock-strip.is-grace {
+  background: var(--court-green-soft);
+  border-color: rgba(20, 69, 48, 0.3);
+}
+
+.input-clock-strip.is-warning {
+  background: var(--amber-soft);
+  border-color: rgba(168, 108, 14, 0.45);
+}
+
+.input-clock-strip.is-danger {
+  background: #fdecec;
+  border-color: #d92d20;
+  box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.18);
+}
+
+.input-clock-strip.is-pulse {
+  animation: clockBeat 260ms ease-out;
+}
+
+.input-clock-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.input-clock-state {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--paper-subtle);
+  color: var(--ink-muted);
+}
+
+.input-clock-strip.is-grace .input-clock-state {
+  background: var(--court-green);
+  color: #ffffff;
+}
+
+.input-clock-strip.is-warning .input-clock-state {
+  background: var(--amber);
+  color: #ffffff;
+}
+
+.input-clock-strip.is-danger .input-clock-state {
+  background: #d92d20;
+  color: #ffffff;
+}
+
+.input-clock-time {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--court-green);
+}
+
+.input-clock-strip.is-warning .input-clock-time {
+  color: var(--amber);
+}
+
+.input-clock-strip.is-danger .input-clock-time {
+  color: #d92d20;
+}
+
+.input-clock-track {
+  height: 9px;
+  width: 100%;
+  background: rgba(23, 35, 28, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.input-clock-bar {
+  height: 100%;
+  width: 100%;
+  background: var(--court-green);
+  border-radius: 999px;
+  transition: width 50ms linear, background-color 180ms ease;
+}
+
+.input-clock-bar.is-grace {
+  background: var(--optic);
+}
+
+.input-clock-bar.is-warning {
+  background: var(--amber);
+}
+
+.input-clock-bar.is-danger {
+  background: #d92d20;
+}
+
 /* Responsive */
+@media (max-width: 680px) {
+  .shot-clock-banner {
+    display: none;
+  }
+
+  .input-clock-strip {
+    display: block;
+  }
+}
+
 @media (max-width: 640px) {
   .page-shell {
-    padding: 14px 13px 28px;
+    padding: 12px 12px 28px;
   }
 
   .masthead {
@@ -1559,7 +1816,7 @@ body {
   }
 
   .scoreboard {
-    padding: 10px 13px;
+    padding: 9px 12px;
     gap: 10px;
   }
 
@@ -1578,7 +1835,17 @@ body {
   .start-card,
   .prompt-card,
   .summary-card {
-    padding: 18px 15px;
+    padding: 16px 14px;
+  }
+
+  .prompt-title {
+    font-size: 1.3rem;
+    line-height: 1.24;
+  }
+
+  .prompt-sub {
+    margin-bottom: 14px;
+    font-size: 0.86rem;
   }
 
   .start-specs {
@@ -1586,13 +1853,17 @@ body {
   }
 
   .input-row {
-    flex-direction: column;
+    flex-direction: row;
+    gap: 8px;
   }
 
-  .btn-primary {
-    width: 100%;
+  .input-row .btn-primary {
+    width: auto;
+    flex-shrink: 0;
+    padding: 0 15px;
   }
 
+  .btn-start,
   .result-actions .btn-next {
     width: 100%;
   }

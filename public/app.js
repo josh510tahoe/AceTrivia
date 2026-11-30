@@ -75,6 +75,15 @@ const accountBtn = document.getElementById("account-btn");
 const rulesBtn = document.getElementById("rules-btn");
 
 const soundToggleBtn = document.getElementById("sound-toggle-btn");
+const mobileClockDockEl = document.getElementById("mobile-clock-dock");
+const mobileClockServeEl = document.getElementById("mobile-clock-serve");
+const mobileClockStateEl = document.getElementById("mobile-clock-state");
+const mobileClockTimeEl = document.getElementById("mobile-clock-time");
+const mobileClockBarEl = document.getElementById("mobile-clock-bar");
+const inputClockStripEl = document.getElementById("input-clock-strip");
+const inputClockStateEl = document.getElementById("input-clock-state");
+const inputClockTimeEl = document.getElementById("input-clock-time");
+const inputClockBarEl = document.getElementById("input-clock-bar");
 const shotClockBannerEl = document.getElementById("shot-clock-banner");
 const clockEl = document.getElementById("shot-clock");
 const clockStateEl = document.getElementById("clock-state");
@@ -424,11 +433,72 @@ function stopClock() {
   }
 }
 
+function syncClockStateText(text) {
+  clockStateEl.textContent = text;
+  if (inputClockStateEl) inputClockStateEl.textContent = text;
+  if (mobileClockStateEl) mobileClockStateEl.textContent = text;
+}
+
+function clearClockAlertClasses() {
+  shotClockBannerEl.classList.remove("is-grace", "is-warning", "is-danger", "is-pulse");
+  clockEl.classList.remove("is-warning", "is-danger");
+  clockBarEl.classList.remove("is-grace", "is-warning", "is-danger");
+  if (inputClockStripEl) {
+    inputClockStripEl.classList.remove("is-grace", "is-warning", "is-danger", "is-pulse");
+    inputClockBarEl.classList.remove("is-grace", "is-warning", "is-danger");
+  }
+  if (mobileClockDockEl) {
+    mobileClockDockEl.classList.remove("is-grace", "is-warning", "is-danger", "is-pulse");
+    mobileClockBarEl.classList.remove("is-grace", "is-warning", "is-danger");
+  }
+}
+
+function syncMobileClockDock() {
+  if (!mobileClockDockEl) return;
+  if (playCardEl.hidden || serveResolved) {
+    mobileClockDockEl.hidden = true;
+    return;
+  }
+
+  const inlineEl = window.innerWidth <= 680 ? inputClockStripEl : shotClockBannerEl;
+  if (!inlineEl) {
+    mobileClockDockEl.hidden = true;
+    return;
+  }
+
+  const rect = inlineEl.getBoundingClientRect();
+  const vv = window.visualViewport;
+  const vvTop = vv ? vv.offsetTop : 0;
+  const vvBottom = vvTop + (vv ? vv.height : window.innerHeight);
+  const isOutOfView = rect.height === 0 || rect.top < vvTop + 2 || rect.bottom > vvBottom;
+
+  if (isOutOfView) {
+    mobileClockDockEl.hidden = false;
+    if (vv) {
+      mobileClockDockEl.style.transform = `translate3d(${vv.offsetLeft}px, ${vv.offsetTop}px, 0)`;
+      mobileClockDockEl.style.width = `${vv.width}px`;
+    } else {
+      mobileClockDockEl.style.transform = "";
+      mobileClockDockEl.style.width = "";
+    }
+  } else {
+    mobileClockDockEl.hidden = true;
+  }
+}
+
+function pulseElement(el) {
+  if (!el) return;
+  el.classList.remove("is-pulse");
+  void el.offsetWidth;
+  el.classList.add("is-pulse");
+}
+
 function triggerClockPulse() {
-  if (!shotClockBannerEl) return;
-  shotClockBannerEl.classList.remove("is-pulse");
-  void shotClockBannerEl.offsetWidth;
-  shotClockBannerEl.classList.add("is-pulse");
+  pulseElement(shotClockBannerEl);
+  pulseElement(inputClockStripEl);
+  if (mobileClockDockEl && !mobileClockDockEl.hidden) {
+    pulseElement(mobileClockDockEl);
+  }
 }
 
 function updateClockUI() {
@@ -438,12 +508,20 @@ function updateClockUI() {
       100,
       Math.max(0, ((READ_GRACE_SECONDS * 1000 - graceRemainingMs) / (READ_GRACE_SECONDS * 1000)) * 100)
     );
+    const timeText = `${SHOT_CLOCK_SECONDS.toFixed(1)}s`;
+    const widthPct = `${graceElapsedPct}%`;
 
-    clockEl.textContent = `${SHOT_CLOCK_SECONDS.toFixed(1)}s`;
-    clockBarEl.style.width = `${graceElapsedPct}%`;
+    clockEl.textContent = timeText;
+    clockBarEl.style.width = widthPct;
     clockTrackEl.setAttribute("aria-valuenow", SHOT_CLOCK_SECONDS.toFixed(1));
+
+    if (inputClockTimeEl) inputClockTimeEl.textContent = timeText;
+    if (inputClockBarEl) inputClockBarEl.style.width = widthPct;
+    if (mobileClockTimeEl) mobileClockTimeEl.textContent = timeText;
+    if (mobileClockBarEl) mobileClockBarEl.style.width = widthPct;
+
     if (!serveResolved) {
-      clockStateEl.textContent = `Read time · ${graceSec}s`;
+      syncClockStateText(`Read time · ${graceSec}s`);
     }
 
     shotClockBannerEl.classList.add("is-grace");
@@ -451,15 +529,36 @@ function updateClockUI() {
     clockEl.classList.remove("is-warning", "is-danger");
     clockBarEl.classList.add("is-grace");
     clockBarEl.classList.remove("is-warning", "is-danger");
+
+    if (inputClockStripEl) {
+      inputClockStripEl.classList.add("is-grace");
+      inputClockStripEl.classList.remove("is-warning", "is-danger", "is-pulse");
+      inputClockBarEl.classList.add("is-grace");
+      inputClockBarEl.classList.remove("is-warning", "is-danger");
+    }
+    if (mobileClockDockEl) {
+      mobileClockDockEl.classList.add("is-grace");
+      mobileClockDockEl.classList.remove("is-warning", "is-danger", "is-pulse");
+      mobileClockBarEl.classList.add("is-grace");
+      mobileClockBarEl.classList.remove("is-warning", "is-danger");
+    }
+    syncMobileClockDock();
     return;
   }
 
   const seconds = Math.max(0, remainingMs / 1000);
   const pct = (seconds / SHOT_CLOCK_SECONDS) * 100;
+  const timeText = `${seconds.toFixed(1)}s`;
+  const widthPct = `${pct}%`;
 
-  clockEl.textContent = `${seconds.toFixed(1)}s`;
-  clockBarEl.style.width = `${pct}%`;
+  clockEl.textContent = timeText;
+  clockBarEl.style.width = widthPct;
   clockTrackEl.setAttribute("aria-valuenow", seconds.toFixed(1));
+
+  if (inputClockTimeEl) inputClockTimeEl.textContent = timeText;
+  if (inputClockBarEl) inputClockBarEl.style.width = widthPct;
+  if (mobileClockTimeEl) mobileClockTimeEl.textContent = timeText;
+  if (mobileClockBarEl) mobileClockBarEl.style.width = widthPct;
 
   const isDanger = seconds <= DANGER_SECONDS;
   const isWarning = !isDanger && seconds <= WARNING_SECONDS;
@@ -473,13 +572,31 @@ function updateClockUI() {
   clockBarEl.classList.toggle("is-danger", isDanger);
   clockBarEl.classList.toggle("is-warning", isWarning);
 
+  if (inputClockStripEl) {
+    inputClockStripEl.classList.remove("is-grace");
+    inputClockStripEl.classList.toggle("is-danger", isDanger);
+    inputClockStripEl.classList.toggle("is-warning", isWarning);
+    inputClockBarEl.classList.remove("is-grace");
+    inputClockBarEl.classList.toggle("is-danger", isDanger);
+    inputClockBarEl.classList.toggle("is-warning", isWarning);
+  }
+  if (mobileClockDockEl) {
+    mobileClockDockEl.classList.remove("is-grace");
+    mobileClockDockEl.classList.toggle("is-danger", isDanger);
+    mobileClockDockEl.classList.toggle("is-warning", isWarning);
+    mobileClockBarEl.classList.remove("is-grace");
+    mobileClockBarEl.classList.toggle("is-danger", isDanger);
+    mobileClockBarEl.classList.toggle("is-warning", isWarning);
+  }
+
   if (!serveResolved) {
     if (isDanger && seconds > 0) {
-      clockStateEl.textContent = `HURRY · ${Math.ceil(seconds)}s`;
+      syncClockStateText(`HURRY · ${Math.ceil(seconds)}s`);
     } else if (seconds > 0) {
-      clockStateEl.textContent = "Clock running";
+      syncClockStateText("Clock running");
     }
   }
+  syncMobileClockDock();
 }
 
 function startClock() {
@@ -686,12 +803,12 @@ function renderStartScreen() {
   lastBeepSecond = null;
   wrongGuessesThisServe = [];
   clearFaultFeedback();
-  updateClockUI();
-  clockStateEl.textContent = "Ready to serve";
 
   startCardEl.hidden = false;
   playCardEl.hidden = true;
   summaryCardEl.hidden = true;
+  updateClockUI();
+  syncClockStateText("Ready to serve");
 
   if (currentMode === "openplay") {
     startKickerEl.textContent = "Open Play · Cumulative Leaderboard";
@@ -733,13 +850,17 @@ function renderActiveServe() {
   lastBeepSecond = null;
   wrongGuessesThisServe = [];
   clearFaultFeedback();
-  updateClockUI();
 
   serveCounterEl.textContent = `Serve ${activeServeIndex + 1} of ${SERVES_PER_MATCH}`;
+  if (mobileClockServeEl) {
+    mobileClockServeEl.textContent = `S${activeServeIndex + 1}/${SERVES_PER_MATCH}`;
+  }
   promptCategoryEl.textContent = prompt.categoryLabel;
   promptPoolCountEl.textContent = `${prompt.validCount} valid answers`;
   promptHeadingEl.textContent = prompt.text;
   promptHintEl.textContent = prompt.hint;
+
+  updateClockUI();
 
   inputEl.disabled = false;
   submitBtn.disabled = false;
@@ -753,6 +874,7 @@ function renderActiveServe() {
   renderScoreboard();
   startClock();
   inputEl.focus();
+  requestAnimationFrame(syncMobileClockDock);
 }
 
 function badgeClassForTier(tierKey) {
@@ -791,6 +913,8 @@ function resolveServe(player, missReason, rawInput = "") {
   hideSuggestions();
   faultFeedbackEl.hidden = true;
   shotClockBannerEl.classList.remove("is-pulse");
+  if (inputClockStripEl) inputClockStripEl.classList.remove("is-pulse");
+  syncMobileClockDock();
 
   inputEl.disabled = true;
   submitBtn.disabled = true;
@@ -808,12 +932,12 @@ function resolveServe(player, missReason, rawInput = "") {
 
   if (player && !missReason) {
     const scored = scorePromptAnswer(prompt, player);
-    shotClockBannerEl.classList.remove("is-grace", "is-warning", "is-danger");
-    clockEl.classList.remove("is-warning", "is-danger");
-    clockBarEl.classList.remove("is-grace", "is-warning", "is-danger");
-    clockStateEl.textContent = answeredInReadWindow
-      ? "Returned during read time!"
-      : `Returned in ${elapsed.toFixed(1)}s`;
+    clearClockAlertClasses();
+    syncClockStateText(
+      answeredInReadWindow
+        ? "Returned during read time!"
+        : `Returned in ${elapsed.toFixed(1)}s`
+    );
 
     resultTierEl.className = badgeClassForTier(scored.tierKey);
     resultTierEl.textContent = scored.tier;
@@ -841,7 +965,7 @@ function resolveServe(player, missReason, rawInput = "") {
     renderRarerChips(rarest);
   } else {
     const reason = missReason || "Fault";
-    clockStateEl.textContent = reason;
+    syncClockStateText(reason);
     resultPanelEl.classList.add("is-miss");
     resultTierEl.className = badgeClassForTier("miss");
     resultTierEl.textContent = reason;
@@ -1085,11 +1209,10 @@ function renderSummary() {
   summaryAvgEl.textContent = String(avgHit);
 
   clockEl.textContent = "Done";
-  clockStateEl.textContent = `${hits.length}/${SERVES_PER_MATCH} returned`;
+  syncClockStateText(`${hits.length}/${SERVES_PER_MATCH} returned`);
   clockBarEl.style.width = "100%";
-  shotClockBannerEl.classList.remove("is-grace", "is-warning", "is-danger", "is-pulse");
-  clockEl.classList.remove("is-warning", "is-danger");
-  clockBarEl.classList.remove("is-grace", "is-warning", "is-danger");
+  clearClockAlertClasses();
+  syncMobileClockDock();
 
   breakdownListEl.innerHTML = "";
   slate.forEach((prompt, idx) => {
@@ -1364,7 +1487,7 @@ const ALL_MODALS = [archiveModalEl, rulesModalEl, leaderboardModalEl, authModalE
 function openModal(modalEl) {
   if (timerId !== null) {
     stopClock();
-    clockStateEl.textContent = "Paused";
+    syncClockStateText("Paused");
   }
   modalEl.hidden = false;
 }
@@ -1416,10 +1539,22 @@ function renderArchiveModal() {
 }
 
 // Event listeners
+window.addEventListener("scroll", syncMobileClockDock, { passive: true });
+window.addEventListener("resize", syncMobileClockDock, { passive: true });
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", syncMobileClockDock);
+  window.visualViewport.addEventListener("scroll", syncMobileClockDock);
+}
+
 startGameBtn.addEventListener("click", () => {
   if (slate.length === 0) return;
   ensureAudioContext();
   renderActiveServe();
+});
+
+inputEl.addEventListener("focus", () => {
+  requestAnimationFrame(syncMobileClockDock);
+  setTimeout(syncMobileClockDock, 260);
 });
 
 inputEl.addEventListener("input", () => {

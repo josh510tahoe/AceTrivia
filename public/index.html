@@ -11,6 +11,20 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <!-- Sticky Top Shot Clock Progress Bar (tracks visualViewport when mobile keyboard is open) -->
+  <div id="mobile-clock-dock" class="mobile-clock-dock" hidden aria-label="Shot clock progress">
+    <div class="mobile-clock-inner">
+      <div class="mobile-clock-left">
+        <span id="mobile-clock-serve" class="mobile-clock-serve">S1/7</span>
+        <span id="mobile-clock-state" class="mobile-clock-state">Read time · 5s</span>
+      </div>
+      <span id="mobile-clock-time" class="mobile-clock-time">25.0s</span>
+    </div>
+    <div class="mobile-clock-track" aria-hidden="true">
+      <div id="mobile-clock-bar" class="mobile-clock-bar"></div>
+    </div>
+  </div>
+
   <div class="page-shell">
     <header class="masthead">
       <div class="masthead-left">
@@ -113,6 +127,17 @@
         </p>
 
         <form id="guess-form" class="guess-form" autocomplete="off">
+          <!-- Compact Mobile Shot Clock Progress Bar (sits directly above input so keyboard never hides it) -->
+          <div id="input-clock-strip" class="input-clock-strip" aria-label="Shot clock">
+            <div class="input-clock-meta">
+              <span id="input-clock-state" class="input-clock-state">Read time · 5s</span>
+              <span id="input-clock-time" class="input-clock-time">25.0s</span>
+            </div>
+            <div class="input-clock-track" aria-hidden="true">
+              <div id="input-clock-bar" class="input-clock-bar"></div>
+            </div>
+          </div>
+
           <label for="player-input" class="sr-only">Search and enter an ATP player's name</label>
           <div class="input-row">
             <div class="autocomplete-wrap">
