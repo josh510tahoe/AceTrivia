@@ -173,7 +173,6 @@ let currentSeedKey = "";
 let currentDateKey = getTodayKey();
 let slate = [];
 let results = []; // array of length <= 7: { promptId, playerId, playerName, points, tier, tierKey, elapsed, reason }
-let usedPlayerIds = new Set();
 let activeServeIndex = 0;
 let serveResolved = false;
 let wrongGuessesThisServe = [];
@@ -183,6 +182,7 @@ let graceRemainingMs = READ_GRACE_SECONDS * 1000;
 let remainingMs = SHOT_CLOCK_SECONDS * 1000;
 let timerId = null;
 let lastTick = 0;
+let lastGraceBeepSecond = null;
 let lastBeepSecond = null;
 let audioCtx = null;
 let soundEnabled = (() => {
@@ -345,28 +345,55 @@ function renderSoundButton() {
 function playTone({ freq, endFreq = freq, duration = 0.12, gain = 0.16, type = "sine", delay = 0 }) {
   if (!soundEnabled) return;
   const ctx = ensureAudioContext();
-  if (!ctx || ctx.state !== "running") return;
+  if (!ctx) return;
 
-  try {
-    const start = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const amp = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, start);
-    if (endFreq !== freq) {
-      osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+  const schedule = () => {
+    try {
+      const start = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const amp = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (endFreq !== freq) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+      }
+      amp.gain.setValueAtTime(0.0001, start);
+      amp.gain.linearRampToValueAtTime(gain, start + 0.012);
+      amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(amp);
+      amp.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    } catch {
+      // Ignore Web Audio errors on restricted devices.
     }
-    amp.gain.setValueAtTime(0.0001, start);
-    amp.gain.linearRampToValueAtTime(gain, start + 0.012);
-    amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  };
 
-    osc.connect(amp);
-    amp.connect(ctx.destination);
-    osc.start(start);
-    osc.stop(start + duration + 0.02);
-  } catch {
-    // Ignore Web Audio errors on restricted devices.
+  if (ctx.state === "running") {
+    schedule();
+  } else if (ctx.state === "suspended") {
+    ctx.resume().then(schedule).catch(() => {});
   }
+}
+
+function playReadCountdownTick(secondsLeft) {
+  playTone({
+    freq: secondsLeft === 1 ? 587 : 523,
+    duration: 0.085,
+    gain: 0.12,
+    type: "sine"
+  });
+}
+
+function playClockStartChime() {
+  playTone({
+    freq: 659,
+    endFreq: 784,
+    duration: 0.14,
+    gain: 0.15,
+    type: "sine"
+  });
 }
 
 function playCountdownBeep(secondsLeft) {
@@ -458,11 +485,21 @@ function startClock() {
   if (timerId !== null || serveResolved) return;
   lastTick = performance.now();
   updateClockUI();
+
+  if (graceRemainingMs > 0) {
+    const initialGraceSec = Math.ceil(graceRemainingMs / 1000);
+    if (initialGraceSec >= 1 && initialGraceSec <= READ_GRACE_SECONDS && initialGraceSec !== lastGraceBeepSecond) {
+      lastGraceBeepSecond = initialGraceSec;
+      playReadCountdownTick(initialGraceSec);
+    }
+  }
+
   timerId = setInterval(() => {
     const now = performance.now();
     let dt = now - lastTick;
     lastTick = now;
 
+    const wasInGrace = graceRemainingMs > 0;
     if (graceRemainingMs > 0) {
       if (dt < graceRemainingMs) {
         graceRemainingMs -= dt;
@@ -479,20 +516,32 @@ function startClock() {
 
     updateClockUI();
 
-    if (graceRemainingMs <= 0) {
-      if (remainingMs <= 0) {
-        stopClock();
-        playBuzzer();
-        resolveServe(null, "Time Violation");
-      } else {
-        const seconds = remainingMs / 1000;
-        if (seconds <= DANGER_SECONDS) {
-          const ceilSec = Math.ceil(seconds);
-          if (ceilSec >= 1 && ceilSec <= DANGER_SECONDS && ceilSec !== lastBeepSecond) {
-            lastBeepSecond = ceilSec;
-            playCountdownBeep(ceilSec);
-            triggerClockPulse();
-          }
+    if (graceRemainingMs > 0) {
+      const graceSec = Math.ceil(graceRemainingMs / 1000);
+      if (graceSec >= 1 && graceSec <= READ_GRACE_SECONDS && graceSec !== lastGraceBeepSecond) {
+        lastGraceBeepSecond = graceSec;
+        playReadCountdownTick(graceSec);
+      }
+      return;
+    }
+
+    if (wasInGrace) {
+      lastGraceBeepSecond = 0;
+      playClockStartChime();
+    }
+
+    if (remainingMs <= 0) {
+      stopClock();
+      playBuzzer();
+      resolveServe(null, "Time Violation");
+    } else {
+      const seconds = remainingMs / 1000;
+      if (seconds <= DANGER_SECONDS) {
+        const ceilSec = Math.ceil(seconds);
+        if (ceilSec >= 1 && ceilSec <= DANGER_SECONDS && ceilSec !== lastBeepSecond) {
+          lastBeepSecond = ceilSec;
+          playCountdownBeep(ceilSec);
+          triggerClockPulse();
         }
       }
     }
@@ -556,8 +605,7 @@ function renderSuggestions(list) {
   suggestionsEl.innerHTML = "";
   list.forEach((player, idx) => {
     const li = document.createElement("li");
-    const isUsed = usedPlayerIds.has(player.id);
-    li.className = `suggestion-item${isUsed ? " is-used" : ""}`;
+    li.className = "suggestion-item";
     li.setAttribute("role", "option");
     li.dataset.index = String(idx);
 
@@ -570,18 +618,11 @@ function renderSuggestions(list) {
     cSpan.textContent = player.c;
     metaSpan.appendChild(cSpan);
 
-    if (isUsed) {
-      const usedPill = document.createElement("span");
-      usedPill.className = "used-pill";
-      usedPill.textContent = "Used";
-      metaSpan.appendChild(usedPill);
-    }
-
     li.append(nameSpan, metaSpan);
 
     li.addEventListener("mousedown", (e) => {
       e.preventDefault();
-      if (isUsed || serveResolved) return;
+      if (serveResolved) return;
       selectSuggestion(player);
     });
 
@@ -640,6 +681,7 @@ function renderStartScreen() {
   serveResolved = false;
   graceRemainingMs = READ_GRACE_SECONDS * 1000;
   remainingMs = SHOT_CLOCK_SECONDS * 1000;
+  lastGraceBeepSecond = null;
   lastBeepSecond = null;
   wrongGuessesThisServe = [];
   clearFaultFeedback();
@@ -686,6 +728,7 @@ function renderActiveServe() {
   stopClock();
   graceRemainingMs = READ_GRACE_SECONDS * 1000;
   remainingMs = SHOT_CLOCK_SECONDS * 1000;
+  lastGraceBeepSecond = null;
   lastBeepSecond = null;
   wrongGuessesThisServe = [];
   clearFaultFeedback();
@@ -701,10 +744,7 @@ function renderActiveServe() {
   submitBtn.disabled = false;
   passBtn.disabled = false;
   inputEl.value = "";
-  inputHintEl.textContent =
-    usedPlayerIds.size > 0
-      ? `Keep guessing until you hit a valid answer · ${usedPlayerIds.size} player${usedPlayerIds.size === 1 ? "" : "s"} already used.`
-      : "Keep guessing until you hit a valid answer. No duplicate players across serves.";
+  inputHintEl.textContent = "Keep guessing until you hit a valid answer. You can reuse players across serves.";
 
   hideSuggestions();
   resultPanelEl.hidden = true;
@@ -730,14 +770,6 @@ function submitPlayer(player, rawInput) {
   if (!player) {
     showFaultFeedback(`"${rawInput}" isn't in the 592-player ATP database—pick a name from the dropdown and keep trying.`);
     inputEl.select();
-    inputEl.focus();
-    return;
-  }
-
-  if (usedPlayerIds.has(player.id)) {
-    showFaultFeedback(`${player.n} was already used earlier in this match—pick someone else!`);
-    inputEl.value = "";
-    hideSuggestions();
     inputEl.focus();
     return;
   }
@@ -775,7 +807,6 @@ function resolveServe(player, missReason, rawInput = "") {
 
   if (player && !missReason) {
     const scored = scorePromptAnswer(prompt, player);
-    usedPlayerIds.add(player.id);
     shotClockBannerEl.classList.remove("is-grace", "is-warning", "is-danger");
     clockEl.classList.remove("is-warning", "is-danger");
     clockBarEl.classList.remove("is-grace", "is-warning", "is-danger");
@@ -1270,7 +1301,6 @@ function startDailyMatch(dateKey) {
 
   const saved = loadMatchState(currentSeedKey);
   results = saved && Array.isArray(saved.results) ? saved.results.slice(0, SERVES_PER_MATCH) : [];
-  usedPlayerIds = new Set(results.filter((r) => r && r.points > 0 && r.playerId).map((r) => r.playerId));
   activeServeIndex = results.length;
 
   modeSubtitleEl.textContent =
@@ -1292,7 +1322,6 @@ function startOpenPlayMatch() {
   currentSeedKey = `openplay:${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   slate = generateSlate(catalog, currentSeedKey);
   results = [];
-  usedPlayerIds = new Set();
   activeServeIndex = 0;
 
   modeSubtitleEl.textContent = "Open Play · Cumulative Leaderboard";
@@ -1387,10 +1416,7 @@ inputEl.addEventListener("keydown", (event) => {
     hideSuggestions();
   } else if (event.key === "Enter" && highlightedIndex >= 0 && currentSuggestions[highlightedIndex]) {
     event.preventDefault();
-    const chosen = currentSuggestions[highlightedIndex];
-    if (!usedPlayerIds.has(chosen.id)) {
-      selectSuggestion(chosen);
-    }
+    selectSuggestion(currentSuggestions[highlightedIndex]);
   }
 });
 
@@ -1412,11 +1438,8 @@ formEl.addEventListener("submit", (event) => {
   }
 
   if (highlightedIndex >= 0 && currentSuggestions[highlightedIndex]) {
-    const chosen = currentSuggestions[highlightedIndex];
-    if (!usedPlayerIds.has(chosen.id)) {
-      selectSuggestion(chosen);
-      return;
-    }
+    selectSuggestion(currentSuggestions[highlightedIndex]);
+    return;
   }
 
   const matched = resolveTypedPlayer(raw);
