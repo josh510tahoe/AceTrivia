@@ -202,6 +202,7 @@ let firebaseUser = null;
 let userProfile = null; // { uid, username, usernameLower, bestDaily, streak, openTotalPoints, ... }
 let activeLbTab = "daily"; // "daily" | "alltime" | "openplay"
 const openPlayPostedSeeds = new Set();
+let lastLeaderboardPostState = null; // { seedKey, message, isError }
 
 // Persistence
 function loadProfile() {
@@ -939,11 +940,20 @@ function recordMatchCompletion() {
   tryPostCurrentMatchToLeaderboard();
 }
 
-function updateLeaderboardPostBar(customMsg = null) {
+function updateLeaderboardPostBar(customMsg = null, isError = false) {
   if (results.length < SERVES_PER_MATCH) {
     leaderboardPostBarEl.hidden = true;
     return;
   }
+
+  if (customMsg !== null) {
+    lastLeaderboardPostState = { seedKey: currentSeedKey, message: customMsg, isError };
+  }
+
+  const activeState =
+    lastLeaderboardPostState && lastLeaderboardPostState.seedKey === currentSeedKey
+      ? lastLeaderboardPostState
+      : null;
 
   const targetTab = currentMode === "openplay" ? "openplay" : "daily";
   const boardName = currentMode === "openplay" ? "Open Play leaderboard" : "Daily leaderboard";
@@ -951,16 +961,22 @@ function updateLeaderboardPostBar(customMsg = null) {
   leaderboardPostBarEl.hidden = false;
   if (!firebaseUser) {
     leaderboardPostMsgEl.textContent =
-      customMsg || `Pick a handle (anonymously or with Google) to post this score to the ${boardName}.`;
+      (activeState && activeState.message) ||
+      `Pick a handle (anonymously or with Google) to post this score to the ${boardName}.`;
     leaderboardPostBtn.textContent = "Join & Post";
     leaderboardPostBtn.onclick = handleSignInClick;
   } else if (!userProfile || !userProfile.username) {
-    leaderboardPostMsgEl.textContent = customMsg || `Choose a leaderboard handle to post to the ${boardName}.`;
+    leaderboardPostMsgEl.textContent =
+      (activeState && activeState.message) || `Choose a leaderboard handle to post to the ${boardName}.`;
     leaderboardPostBtn.textContent = "Set Handle";
     leaderboardPostBtn.onclick = () => openAccountModal(true);
+  } else if (activeState && activeState.isError) {
+    leaderboardPostMsgEl.textContent = activeState.message;
+    leaderboardPostBtn.textContent = "Retry Post";
+    leaderboardPostBtn.onclick = () => tryPostCurrentMatchToLeaderboard();
   } else {
     leaderboardPostMsgEl.textContent =
-      customMsg ||
+      (activeState && activeState.message) ||
       (currentMode === "openplay"
         ? `Signed in as @${userProfile.username} · Open Play points synced.`
         : `Signed in as @${userProfile.username} · Daily score synced to leaderboard.`);
@@ -993,16 +1009,23 @@ async function tryPostCurrentMatchToLeaderboard() {
         userProfile.openBestScore = res.openBestScore;
         userProfile.openGamesPlayed = res.openGamesPlayed;
         updateLeaderboardPostBar(
-          `Added +${score} pts to @${userProfile.username}'s Open Play total (${res.openTotalPoints.toLocaleString()} pts)!`
+          `Added +${score} pts to @${userProfile.username}'s Open Play total (${res.openTotalPoints.toLocaleString()} pts)!`,
+          false
         );
+      } else {
+        openPlayPostedSeeds.delete(currentSeedKey);
+        updateLeaderboardPostBar("Set your @handle first to post Open Play scores.", true);
       }
     } catch (err) {
       openPlayPostedSeeds.delete(currentSeedKey);
       console.warn("Open Play submit skipped:", err);
       if (err && err.code === "permission-denied") {
-        updateLeaderboardPostBar("Publish updated firestore.rules in Firebase Console to enable Open Play leaderboard.");
+        updateLeaderboardPostBar(
+          "Publish updated firestore.rules in Firebase Console to enable Open Play leaderboard.",
+          true
+        );
       } else {
-        updateLeaderboardPostBar("Could not post Open Play score right now.");
+        updateLeaderboardPostBar("Could not post Open Play score right now.", true);
       }
     }
     return;
@@ -1020,16 +1043,22 @@ async function tryPostCurrentMatchToLeaderboard() {
     });
 
     if (res.submitted) {
-      updateLeaderboardPostBar(`Posted ${getMatchTotal()} pts to ${formatDisplayDate(currentDateKey)} Leaderboard as @${userProfile.username}!`);
+      updateLeaderboardPostBar(
+        `Posted ${getMatchTotal()} pts to ${formatDisplayDate(currentDateKey)} Leaderboard as @${userProfile.username}!`,
+        false
+      );
     } else if (res.reason === "already_submitted") {
-      updateLeaderboardPostBar(`Score on ${formatDisplayDate(currentDateKey)} Leaderboard as @${userProfile.username} (${res.entry.score} pts).`);
+      updateLeaderboardPostBar(
+        `Score on ${formatDisplayDate(currentDateKey)} Leaderboard as @${userProfile.username} (${res.entry.score} pts).`,
+        false
+      );
     }
   } catch (err) {
     console.warn("Leaderboard submit skipped:", err);
     if (err && err.code === "permission-denied") {
-      updateLeaderboardPostBar("Publish firestore.rules in Firebase Console to enable live leaderboard posting.");
+      updateLeaderboardPostBar("Publish firestore.rules in Firebase Console to enable live leaderboard posting.", true);
     } else {
-      updateLeaderboardPostBar("Could not post score right now—try refreshing later.");
+      updateLeaderboardPostBar("Could not post score right now—try refreshing later.", true);
     }
   }
 }
