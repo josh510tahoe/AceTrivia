@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Firebase CLI & emulator artifacts
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+ui-debug.log
+
+# Environment / local overrides
+.env
+.env.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db

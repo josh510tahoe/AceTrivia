@@ -1,0 +1,15 @@
+{
+  "name": "acetrivia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AceTrivia — Daily tennis trivia web app powered by Firebase Hosting & Firestore",
+  "scripts": {
+    "serve": "npx firebase-tools emulators:start --only hosting",
+    "emulators": "npx firebase-tools emulators:start",
+    "deploy": "npx firebase-tools deploy --only hosting",
+    "deploy:all": "npx firebase-tools deploy"
+  },
+  "devDependencies": {
+    "firebase-tools": "^13.24.0"
+  }
+}

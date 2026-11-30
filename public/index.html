@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AceTrivia — Daily Tennis Trivia</title>
+  <meta name="description" content="AceTrivia is a daily rarity-scored tennis trivia game with a 25-second shot clock, built on Firebase Hosting and Cloud Firestore." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="masthead">
+      <div class="masthead-left">
+        <div class="brand-lockup">
+          <span class="court-mark" aria-hidden="true"></span>
+          <span class="brand-name">ACE TRIVIA</span>
+        </div>
+        <span class="edition-label">Hello World &middot; Firebase Proof of Concept</span>
+      </div>
+      <div class="masthead-right">
+        <span id="firebase-status" class="status-tag" title="Firebase connection status">Local Mode</span>
+      </div>
+    </header>
+
+    <main class="court-column">
+      <section class="scoreboard" aria-label="Player stats and shot clock">
+        <div class="clock-block">
+          <span class="meta-label">Shot Clock</span>
+          <div class="clock-readout-row">
+            <span id="shot-clock" class="clock-value" aria-live="off">25.0s</span>
+            <span id="clock-state" class="clock-state">Ready on first key</span>
+          </div>
+          <div class="clock-track" role="progressbar" aria-label="Shot clock remaining" aria-valuemin="0" aria-valuemax="25" aria-valuenow="25">
+            <div id="clock-bar" class="clock-bar"></div>
+          </div>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-cell">
+            <span class="meta-label">Best</span>
+            <span id="stat-best" class="stat-value">0</span>
+          </div>
+          <div class="stat-cell">
+            <span class="meta-label">Streak</span>
+            <span id="stat-streak" class="stat-value">0</span>
+          </div>
+          <div class="stat-cell">
+            <span class="meta-label">Aces</span>
+            <span id="stat-aces" class="stat-value">0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="prompt-card" aria-labelledby="prompt-heading">
+        <div class="prompt-kicker">
+          <span>Serve #001</span>
+          <span class="kicker-sep">/</span>
+          <span>Open Era (1968&ndash;Present)</span>
+        </div>
+        <h1 id="prompt-heading" class="prompt-title">
+          Name an Open Era Singles Grand Slam Champion.
+        </h1>
+        <p class="prompt-sub">
+          ATP or WTA. Beat the 25-second shot clock—the deeper the cut, the higher your rarity score.
+        </p>
+
+        <form id="guess-form" class="guess-form" autocomplete="off">
+          <label for="player-input" class="sr-only">Enter a Grand Slam champion's name</label>
+          <div class="input-row">
+            <input
+              id="player-input"
+              name="player"
+              type="text"
+              placeholder="e.g., Federer, Serena Williams, Raducanu, Gaston Gaudio..."
+              spellcheck="false"
+              autocapitalize="words"
+              aria-describedby="input-hint"
+            />
+            <button id="submit-btn" type="submit" class="btn-primary">Return</button>
+          </div>
+          <div class="form-footer">
+            <span id="input-hint" class="input-hint">Full name or unambiguous last name accepted.</span>
+            <button id="reset-btn" type="button" class="btn-ghost">New Serve</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" hidden aria-live="polite">
+          <div class="result-header">
+            <div class="result-identity">
+              <span id="result-tier" class="tier-badge">Ace</span>
+              <h2 id="result-name" class="result-name">Gaston Gaudio</h2>
+            </div>
+            <div class="result-score-box">
+              <span id="result-points" class="result-points">100</span>
+              <span class="result-points-max">/ 100</span>
+            </div>
+          </div>
+          <p id="result-detail" class="result-detail"></p>
+          <div id="rarer-picks" class="rarer-picks" hidden>
+            <span class="meta-label">Rarer answers in this pool</span>
+            <div id="rarer-picks-list" class="rarer-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tiers-legend" aria-label="Rarity scoring tiers">
+        <div class="tier-item">
+          <span class="tier-pts">25</span>
+          <div>
+            <strong class="tier-title">Household Name</strong>
+            <span class="tier-desc">All-time icons &amp; modern headliners</span>
+          </div>
+        </div>
+        <div class="tier-item">
+          <span class="tier-pts">50</span>
+          <div>
+            <strong class="tier-title">Fan Favorite</strong>
+            <span class="tier-desc">Beloved multi-Slam &amp; tour stars</span>
+          </div>
+        </div>
+        <div class="tier-item">
+          <span class="tier-pts">75</span>
+          <div>
+            <strong class="tier-title">Deep Cut</strong>
+            <span class="tier-desc">Cult champions &amp; historic runs</span>
+          </div>
+        </div>
+        <div class="tier-item tier-item-ace">
+          <span class="tier-pts">100</span>
+          <div>
+            <strong class="tier-title">Ace</strong>
+            <span class="tier-desc">True tennis-historian pulls</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="history-section" class="history-section" hidden aria-label="Recent serves">
+        <div class="history-header">
+          <span class="meta-label">Recent Serves</span>
+          <button id="clear-history-btn" type="button" class="btn-link">Clear stats</button>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        <strong>AceTrivia</strong> &middot; Hello World on Firebase Hosting.
+        Add your Firebase web config in <code>public/firebase-config.js</code> to connect Cloud Firestore.
+      </p>
+    </footer>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

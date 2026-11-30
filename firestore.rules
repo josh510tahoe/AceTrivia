@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Daily tennis trivia slates are publicly readable, admin-only writable.
+    match /puzzles/{puzzleId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Aggregate daily rarity/score distributions are publicly readable.
+    match /dailyStats/{dateId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Community prompt submissions (write-only inbox with basic shape validation).
+    match /submissions/{submissionId} {
+      allow create: if request.resource.data.keys().hasOnly(['prompt', 'sampleAnswers', 'submittedAt'])
+        && request.resource.data.prompt is string
+        && request.resource.data.prompt.size() >= 10
+        && request.resource.data.prompt.size() <= 240;
+      allow read, update, delete: if false;
+    }
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
