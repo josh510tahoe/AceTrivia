@@ -2,6 +2,11 @@ name: Seed Cloud Firestore (ATP Top 50 Database)
 
 on:
   workflow_dispatch:
+    inputs:
+      deploy_rules:
+        description: "Also deploy firestore.rules (requires Firebase Rules Admin role on service account)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,16 +26,17 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Deploy Firestore security rules
+      - name: Seed ATP Top 50 collections into Cloud Firestore
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_PROJECT_ID: acetrivia
+        run: node scripts/seed-firestore.mjs
+
+      - name: Deploy Firestore security rules (optional)
+        if: ${{ inputs.deploy_rules == true }}
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           echo "$FIREBASE_SERVICE_ACCOUNT" > /tmp/sa.json
           GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json npx firebase-tools deploy --only firestore:rules --project acetrivia --non-interactive
           rm -f /tmp/sa.json
-
-      - name: Seed ATP Top 50 collections into Cloud Firestore
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          FIREBASE_PROJECT_ID: acetrivia
-        run: node scripts/seed-firestore.mjs
