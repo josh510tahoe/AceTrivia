@@ -1321,6 +1321,78 @@ body {
   height: 42px;
 }
 
+.auth-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.auth-option-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 15px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.auth-option-card:hover:not(:disabled) {
+  border-color: var(--court-green);
+  background: var(--court-green-soft);
+}
+
+.auth-option-card:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-option-card strong {
+  display: block;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.auth-option-card span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.auth-arrow {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--court-green);
+  flex-shrink: 0;
+}
+
+.link-google-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.link-google-box[hidden] {
+  display: none;
+}
+
+.link-google-note {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
 /* Footer */
 .site-footer {
   margin-top: 28px;

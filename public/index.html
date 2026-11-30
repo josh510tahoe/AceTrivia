@@ -268,6 +268,36 @@
     </div>
   </div>
 
+  <!-- Auth Choice Modal (Anonymous Guest or Google) -->
+  <div id="auth-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="auth-title" class="modal-title">Join the Leaderboard</h2>
+        <button type="button" class="modal-close" data-close-modal="auth-modal" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Pick a custom public <strong>@handle</strong> to post your daily scores. Personal info and emails are never shown on the leaderboard.
+      </p>
+      <div class="auth-options">
+        <button id="auth-anon-btn" type="button" class="auth-option-card">
+          <div>
+            <strong>Continue Anonymously</strong>
+            <span>No Google account or email required. Saved on this browser.</span>
+          </div>
+          <span class="auth-arrow">&rarr;</span>
+        </button>
+        <button id="auth-google-btn" type="button" class="auth-option-card">
+          <div>
+            <strong>Sign in with Google</strong>
+            <span>Sync your @handle, streak, and best scores across devices.</span>
+          </div>
+          <span class="auth-arrow">&rarr;</span>
+        </button>
+      </div>
+      <p id="auth-error" class="form-error" hidden></p>
+    </div>
+  </div>
+
   <!-- Account & Username Modal -->
   <div id="account-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="account-title">
     <div class="modal-sheet">
@@ -276,7 +306,7 @@
         <button type="button" class="modal-close" data-close-modal="account-modal" aria-label="Close">&times;</button>
       </div>
       <p id="account-desc" class="modal-desc">
-        Choose a unique public username for the leaderboard. Your Google email is never stored publicly or displayed.
+        Choose a unique public username for the leaderboard. Your personal info is never stored publicly or displayed.
       </p>
       <form id="username-form" class="username-form" autocomplete="off">
         <label for="username-input" class="meta-label">Leaderboard Username</label>
@@ -299,6 +329,10 @@
           <button id="sign-out-btn" type="button" class="btn-ghost">Sign Out</button>
         </div>
       </form>
+      <div id="link-google-box" class="link-google-box" hidden>
+        <span class="link-google-note">Playing anonymously on this browser. Link Google anytime to keep your @handle across devices:</span>
+        <button id="link-google-btn" type="button" class="btn-ghost">Link Google Account</button>
+      </div>
     </div>
   </div>
 

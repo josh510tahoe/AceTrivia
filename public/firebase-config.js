@@ -9,6 +9,8 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   signInWithRedirect,
+  signInAnonymously,
+  linkWithPopup,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
@@ -46,6 +48,8 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 export {
   signInWithPopup,
   signInWithRedirect,
+  signInAnonymously,
+  linkWithPopup,
   signOut,
   onAuthStateChanged,
   doc,

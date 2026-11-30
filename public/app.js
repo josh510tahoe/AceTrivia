@@ -7,6 +7,8 @@ import {
 import {
   subscribeAuth,
   signInWithGoogle,
+  signInAsGuest,
+  linkGuestToGoogle,
   signOutUser,
   fetchUserProfile,
   claimOrUpdateUsername,
@@ -128,6 +130,11 @@ const lbTheadRowEl = document.getElementById("lb-thead-row");
 const lbTbodyEl = document.getElementById("lb-tbody");
 const lbFooterCtaEl = document.getElementById("lb-footer-cta");
 
+const authModalEl = document.getElementById("auth-modal");
+const authAnonBtn = document.getElementById("auth-anon-btn");
+const authGoogleBtn = document.getElementById("auth-google-btn");
+const authErrorEl = document.getElementById("auth-error");
+
 const accountModalEl = document.getElementById("account-modal");
 const accountTitleEl = document.getElementById("account-title");
 const usernameFormEl = document.getElementById("username-form");
@@ -136,6 +143,8 @@ const usernameErrorEl = document.getElementById("username-error");
 const usernameSuccessEl = document.getElementById("username-success");
 const saveUsernameBtn = document.getElementById("save-username-btn");
 const signOutBtn = document.getElementById("sign-out-btn");
+const linkGoogleBoxEl = document.getElementById("link-google-box");
+const linkGoogleBtn = document.getElementById("link-google-btn");
 
 const archiveModalEl = document.getElementById("archive-modal");
 const archiveListEl = document.getElementById("archive-list");
@@ -683,8 +692,8 @@ function updateLeaderboardPostBar(customMsg = null) {
 
   leaderboardPostBarEl.hidden = false;
   if (!firebaseUser) {
-    leaderboardPostMsgEl.textContent = customMsg || "Sign in with Google to post this score to the leaderboard.";
-    leaderboardPostBtn.textContent = "Sign In & Post";
+    leaderboardPostMsgEl.textContent = customMsg || "Pick a handle (anonymously or with Google) to post this score.";
+    leaderboardPostBtn.textContent = "Join & Post";
     leaderboardPostBtn.onclick = handleSignInClick;
   } else if (!userProfile || !userProfile.username) {
     leaderboardPostMsgEl.textContent = customMsg || "Choose a leaderboard handle to post your score.";
@@ -823,11 +832,13 @@ function renderAccountButton() {
   if (!firebaseUser) {
     accountBtn.textContent = "Sign In";
     accountBtn.classList.remove("is-signed-in");
-    accountBtn.title = "Sign in with Google";
+    accountBtn.title = "Join leaderboard (Anonymous or Google)";
   } else if (userProfile && userProfile.username) {
     accountBtn.textContent = `@${userProfile.username}`;
     accountBtn.classList.add("is-signed-in");
-    accountBtn.title = "Manage your AceTrivia handle";
+    accountBtn.title = firebaseUser.isAnonymous
+      ? "Manage your anonymous AceTrivia handle"
+      : "Manage your AceTrivia handle";
   } else {
     accountBtn.textContent = "Set Handle";
     accountBtn.classList.add("is-signed-in");
@@ -835,22 +846,10 @@ function renderAccountButton() {
   }
 }
 
-async function handleSignInClick() {
-  try {
-    accountBtn.disabled = true;
-    await signInWithGoogle();
-  } catch (err) {
-    console.warn("Google sign-in error:", err);
-    if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
-      alert(
-        err.code === "auth/operation-not-allowed"
-          ? "Google Sign-In is not enabled yet in Firebase Console (Security → Authentication → Sign-in method → Google)."
-          : `Could not sign in: ${err.message || err.code}`
-      );
-    }
-  } finally {
-    accountBtn.disabled = false;
-  }
+function handleSignInClick() {
+  authErrorEl.hidden = true;
+  leaderboardModalEl.hidden = true;
+  openModal(authModalEl);
 }
 
 function openAccountModal(isFirstTime = false) {
@@ -858,6 +857,7 @@ function openAccountModal(isFirstTime = false) {
   usernameSuccessEl.hidden = true;
   accountTitleEl.textContent = isFirstTime ? "Choose Your AceTrivia Handle" : "Your AceTrivia Handle";
   usernameInputEl.value = userProfile?.username || "";
+  linkGoogleBoxEl.hidden = !(firebaseUser && firebaseUser.isAnonymous);
   openModal(accountModalEl);
   requestAnimationFrame(() => usernameInputEl.focus());
 }
@@ -888,8 +888,8 @@ async function renderLeaderboardTab(tab) {
     if (rows.length === 0) {
       lbStatusEl.textContent =
         tab === "daily"
-          ? `No scores posted yet for ${formatDisplayDate(currentDateKey)}. Finish today's 7 serves and sign in to claim #1!`
-          : "No all-time scores posted yet. Finish a daily match and sign in to get on the board!";
+          ? `No scores posted yet for ${formatDisplayDate(currentDateKey)}. Finish today's 7 serves and claim #1!`
+          : "No all-time scores posted yet. Finish a daily match and join the board!";
       return;
     }
 
@@ -943,19 +943,21 @@ function renderLeaderboardFooter() {
   btn.className = "btn-ghost";
 
   if (!firebaseUser) {
-    msg.textContent = "Sign in with Google to set a custom handle and appear on the leaderboard.";
-    btn.textContent = "Sign In with Google";
+    msg.textContent = "Join anonymously or with Google to pick a @handle and post scores.";
+    btn.textContent = "Join Leaderboard";
     btn.addEventListener("click", handleSignInClick);
   } else if (!userProfile || !userProfile.username) {
-    msg.textContent = "Signed in—set your public username to post scores.";
+    msg.textContent = "Connected—set your public username to post scores.";
     btn.textContent = "Set Handle";
     btn.addEventListener("click", () => {
       leaderboardModalEl.hidden = true;
       openAccountModal(true);
     });
   } else {
-    msg.textContent = `Signed in as @${userProfile.username}`;
-    btn.textContent = "Change Handle";
+    msg.textContent = firebaseUser.isAnonymous
+      ? `Playing anonymously as @${userProfile.username}`
+      : `Signed in as @${userProfile.username}`;
+    btn.textContent = "Manage Handle";
     btn.addEventListener("click", () => {
       leaderboardModalEl.hidden = true;
       openAccountModal(false);
@@ -1012,7 +1014,7 @@ function startPracticeMatch() {
 }
 
 // Modals (pause active serve clock while any modal is open)
-const ALL_MODALS = [archiveModalEl, rulesModalEl, leaderboardModalEl, accountModalEl];
+const ALL_MODALS = [archiveModalEl, rulesModalEl, leaderboardModalEl, authModalEl, accountModalEl];
 
 function openModal(modalEl) {
   if (timerId !== null) {
@@ -1199,6 +1201,72 @@ signOutBtn.addEventListener("click", async () => {
   closeModal(accountModalEl);
 });
 
+authAnonBtn.addEventListener("click", async () => {
+  authErrorEl.hidden = true;
+  authAnonBtn.disabled = true;
+  authGoogleBtn.disabled = true;
+  try {
+    await signInAsGuest();
+    authModalEl.hidden = true;
+  } catch (err) {
+    console.warn("Anonymous sign-in error:", err);
+    authErrorEl.textContent =
+      err && (err.code === "auth/operation-not-allowed" || err.code === "auth/admin-restricted-operation")
+        ? "Anonymous sign-in isn't enabled yet in Firebase Console (Security → Authentication → Sign-in method → Anonymous → Enable)."
+        : `Could not start anonymous session: ${err.message || err.code}`;
+    authErrorEl.hidden = false;
+  } finally {
+    authAnonBtn.disabled = false;
+    authGoogleBtn.disabled = false;
+  }
+});
+
+authGoogleBtn.addEventListener("click", async () => {
+  authErrorEl.hidden = true;
+  authAnonBtn.disabled = true;
+  authGoogleBtn.disabled = true;
+  try {
+    await signInWithGoogle();
+    authModalEl.hidden = true;
+  } catch (err) {
+    console.warn("Google sign-in error:", err);
+    if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+      authErrorEl.textContent =
+        err.code === "auth/operation-not-allowed"
+          ? "Google Sign-In isn't enabled yet in Firebase Console (Security → Authentication → Sign-in method → Google → Enable)."
+          : `Could not sign in with Google: ${err.message || err.code}`;
+      authErrorEl.hidden = false;
+    }
+  } finally {
+    authAnonBtn.disabled = false;
+    authGoogleBtn.disabled = false;
+  }
+});
+
+linkGoogleBtn.addEventListener("click", async () => {
+  usernameErrorEl.hidden = true;
+  usernameSuccessEl.hidden = true;
+  linkGoogleBtn.disabled = true;
+  try {
+    await linkGuestToGoogle();
+    linkGoogleBoxEl.hidden = true;
+    renderAccountButton();
+    usernameSuccessEl.textContent = "Google account linked! Your @handle and stats now sync across devices.";
+    usernameSuccessEl.hidden = false;
+  } catch (err) {
+    console.warn("Link Google error:", err);
+    if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+      usernameErrorEl.textContent =
+        err.code === "auth/credential-already-in-use"
+          ? "That Google account already has an AceTrivia profile. Sign out first and sign in with Google directly."
+          : `Could not link Google account: ${err.message || err.code}`;
+      usernameErrorEl.hidden = false;
+    }
+  } finally {
+    linkGoogleBtn.disabled = false;
+  }
+});
+
 dailyBtn.addEventListener("click", () => startDailyMatch(getTodayKey()));
 archiveBtn.addEventListener("click", renderArchiveModal);
 openArchiveBtn.addEventListener("click", renderArchiveModal);
@@ -1243,6 +1311,7 @@ function initAuthListener() {
     userProfile = null;
 
     if (user) {
+      authModalEl.hidden = true;
       try {
         userProfile = await fetchUserProfile(user.uid);
         if (userProfile) {
@@ -1257,7 +1326,7 @@ function initAuthListener() {
           renderScoreboard();
           await tryPostCurrentMatchToLeaderboard();
         } else {
-          // Brand-new Google sign-in: prompt to choose a public username separate from email.
+          // Brand-new sign-in (anonymous or Google): prompt to choose a public @handle.
           openAccountModal(true);
         }
       } catch (err) {

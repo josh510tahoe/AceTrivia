@@ -12,6 +12,8 @@ import {
   googleProvider,
   signInWithPopup,
   signInWithRedirect,
+  signInAnonymously,
+  linkWithPopup,
   signOut,
   onAuthStateChanged,
   doc,
@@ -58,6 +60,17 @@ export async function signInWithGoogle() {
     }
     throw err;
   }
+}
+
+export async function signInAsGuest() {
+  const result = await signInAnonymously(auth);
+  return result.user;
+}
+
+export async function linkGuestToGoogle() {
+  if (!auth.currentUser || !auth.currentUser.isAnonymous) return null;
+  const result = await linkWithPopup(auth.currentUser, googleProvider);
+  return result.user;
 }
 
 export async function signOutUser() {
