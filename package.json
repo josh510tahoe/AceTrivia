@@ -7,7 +7,12 @@
     "serve": "npx firebase-tools emulators:start --only hosting",
     "emulators": "npx firebase-tools emulators:start",
     "deploy": "npx firebase-tools deploy --only hosting",
-    "deploy:all": "npx firebase-tools deploy"
+    "deploy:all": "npx firebase-tools deploy",
+    "seed:firestore": "node scripts/seed-firestore.mjs",
+    "seed:dry-run": "node scripts/seed-firestore.mjs --dry-run"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
   },
   "devDependencies": {
     "firebase-tools": "^13.24.0"

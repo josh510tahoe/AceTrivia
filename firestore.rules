@@ -2,6 +2,24 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Official Year-End ATP Top 50 rankings (one doc per year, 1973–2026).
+    match /atpRankingsByYear/{year} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Deduplicated ATP player directory for all Year-End Top 50 players.
+    match /atpPlayers/{playerId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Dataset & app metadata documents.
+    match /metadata/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Daily tennis trivia slates are publicly readable, admin-only writable.
     match /puzzles/{puzzleId} {
       allow read: if true;
