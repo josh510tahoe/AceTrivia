@@ -339,7 +339,9 @@ function resolveTypedPlayer(raw) {
   return null;
 }
 
-// Audio (Web Audio API — zero external assets)
+// Audio (Web Audio API — synthesized tennis ball & shot-clock sounds)
+let cachedNoiseBuffer = null;
+
 function ensureAudioContext() {
   if (!soundEnabled) return null;
   const AudioCtor = window.AudioContext || window.webkitAudioContext;
@@ -357,6 +359,40 @@ function ensureAudioContext() {
   return audioCtx;
 }
 
+function getNoiseBuffer(ctx) {
+  if (cachedNoiseBuffer && cachedNoiseBuffer.sampleRate === ctx.sampleRate) {
+    return cachedNoiseBuffer;
+  }
+  const length = Math.floor(ctx.sampleRate * 0.4);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  cachedNoiseBuffer = buffer;
+  return buffer;
+}
+
+function runAudio(fn) {
+  if (!soundEnabled) return;
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+
+  const invoke = () => {
+    try {
+      fn(ctx, ctx.currentTime);
+    } catch {
+      // Ignore Web Audio errors on restricted devices.
+    }
+  };
+
+  if (ctx.state === "running") {
+    invoke();
+  } else if (ctx.state === "suspended") {
+    ctx.resume().then(invoke).catch(() => {});
+  }
+}
+
 function renderSoundButton() {
   if (!soundToggleBtn) return;
   soundToggleBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
@@ -364,67 +400,160 @@ function renderSoundButton() {
   soundToggleBtn.classList.toggle("is-muted", !soundEnabled);
 }
 
-function playTone({ freq, endFreq = freq, duration = 0.12, gain = 0.16, type = "sine", delay = 0 }) {
-  if (!soundEnabled) return;
-  const ctx = ensureAudioContext();
-  if (!ctx) return;
-
-  const schedule = () => {
-    try {
-      const start = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const amp = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, start);
-      if (endFreq !== freq) {
-        osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
-      }
-      amp.gain.setValueAtTime(0.0001, start);
-      amp.gain.linearRampToValueAtTime(gain, start + 0.012);
-      amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-
-      osc.connect(amp);
-      amp.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + duration + 0.02);
-    } catch {
-      // Ignore Web Audio errors on restricted devices.
-    }
-  };
-
-  if (ctx.state === "running") {
-    schedule();
-  } else if (ctx.state === "suspended") {
-    ctx.resume().then(schedule).catch(() => {});
+function scheduleTone(ctx, start, { freq, endFreq = freq, duration = 0.12, gain = 0.16, type = "sine", attack = 0.008 }) {
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
+  if (endFreq !== freq) {
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), start + duration);
   }
+  amp.gain.setValueAtTime(0.0001, start);
+  amp.gain.linearRampToValueAtTime(gain, start + attack);
+  amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+  osc.connect(amp);
+  amp.connect(ctx.destination);
+  osc.start(start);
+  osc.stop(start + duration + 0.02);
 }
 
+function scheduleNoiseBurst(ctx, start, { duration = 0.04, gain = 0.2, filterType = "bandpass", freq = 1400, q = 1.6, attack = 0.003 }) {
+  const src = ctx.createBufferSource();
+  src.buffer = getNoiseBuffer(ctx);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = filterType;
+  filter.frequency.setValueAtTime(freq, start);
+  filter.Q.setValueAtTime(q, start);
+
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.0001, start);
+  amp.gain.linearRampToValueAtTime(gain, start + attack);
+  amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+  src.connect(filter);
+  filter.connect(amp);
+  amp.connect(ctx.destination);
+  src.start(start);
+  src.stop(start + duration + 0.015);
+}
+
+function scheduleTennisBounce(ctx, start, intensity = 1) {
+  // Hollow rubber air-cavity thump on hard court
+  scheduleTone(ctx, start, {
+    freq: 210,
+    endFreq: 96,
+    duration: 0.058,
+    gain: 0.25 * intensity,
+    type: "sine",
+    attack: 0.004
+  });
+  // Secondary cavity pop
+  scheduleTone(ctx, start, {
+    freq: 430,
+    endFreq: 235,
+    duration: 0.032,
+    gain: 0.08 * intensity,
+    type: "triangle",
+    attack: 0.003
+  });
+  // Felt-on-acrylic court slap
+  scheduleNoiseBurst(ctx, start, {
+    duration: 0.028,
+    gain: 0.17 * intensity,
+    filterType: "bandpass",
+    freq: 1120,
+    q: 2.3,
+    attack: 0.002
+  });
+}
+
+function scheduleTennisRacketHit(ctx, start, { power = 1, pitchScale = 1 } = {}) {
+  // Stringbed resonant "pock" thump
+  scheduleTone(ctx, start, {
+    freq: 345 * pitchScale,
+    endFreq: 126 * pitchScale,
+    duration: 0.074,
+    gain: 0.3 * power,
+    type: "triangle",
+    attack: 0.003
+  });
+  // Taut polyester string harmonic ping
+  scheduleTone(ctx, start, {
+    freq: 1420 * pitchScale,
+    endFreq: 1160 * pitchScale,
+    duration: 0.056,
+    gain: 0.07 * power,
+    type: "sine",
+    attack: 0.002
+  });
+  // Crisp ball-on-strings crack
+  scheduleNoiseBurst(ctx, start, {
+    duration: 0.046,
+    gain: 0.28 * power,
+    filterType: "bandpass",
+    freq: 1550 * pitchScale,
+    q: 1.45,
+    attack: 0.002
+  });
+  // High-frequency felt snap
+  scheduleNoiseBurst(ctx, start, {
+    duration: 0.018,
+    gain: 0.1 * power,
+    filterType: "highpass",
+    freq: 2400,
+    q: 0.8,
+    attack: 0.0015
+  });
+}
+
+function playTone(opts) {
+  runAudio((ctx, now) => scheduleTone(ctx, now + (opts.delay || 0), opts));
+}
+
+// Pre-serve ball bounce during the 5-second read window (5, 4, 3, 2, 1)
 function playReadCountdownTick(secondsLeft) {
-  playTone({
-    freq: secondsLeft === 1 ? 587 : 523,
-    duration: 0.085,
-    gain: 0.12,
-    type: "sine"
+  runAudio((ctx, now) => {
+    const intensity = secondsLeft === 1 ? 1.08 : 0.88;
+    scheduleTennisBounce(ctx, now, intensity);
   });
 }
 
+// Crisp racket serve strike as the 25-second shot clock begins
 function playClockStartChime() {
-  playTone({
-    freq: 659,
-    endFreq: 784,
-    duration: 0.14,
-    gain: 0.15,
-    type: "sine"
+  runAudio((ctx, now) => {
+    scheduleTennisRacketHit(ctx, now, { power: 1.02, pitchScale: 1.04 });
   });
 }
 
+// Forehand return + court bounce on a valid answer (or booming Ace strike for 90+ pts)
+function playTennisReturn(isAce = false) {
+  runAudio((ctx, now) => {
+    if (isAce) {
+      scheduleTennisRacketHit(ctx, now, { power: 1.22, pitchScale: 0.96 });
+      scheduleTennisBounce(ctx, now + 0.135, 0.95);
+      scheduleTone(ctx, now + 0.14, { freq: 587, duration: 0.22, gain: 0.075, type: "sine", attack: 0.01 });
+      scheduleTone(ctx, now + 0.19, { freq: 880, duration: 0.26, gain: 0.085, type: "sine", attack: 0.01 });
+    } else {
+      scheduleTennisRacketHit(ctx, now, { power: 0.98, pitchScale: 1.02 });
+      scheduleTennisBounce(ctx, now + 0.175, 0.8);
+    }
+  });
+}
+
+// Urgent last-5-second countdown beep + subtle ball bounce pulse
 function playCountdownBeep(secondsLeft) {
   const isFinalSecond = secondsLeft === 1;
-  playTone({
-    freq: isFinalSecond ? 1046 : 880,
-    duration: isFinalSecond ? 0.16 : 0.11,
-    gain: isFinalSecond ? 0.2 : 0.15,
-    type: "triangle"
+  runAudio((ctx, now) => {
+    scheduleTennisBounce(ctx, now, 0.55);
+    scheduleTone(ctx, now, {
+      freq: isFinalSecond ? 1046 : 880,
+      duration: isFinalSecond ? 0.16 : 0.11,
+      gain: isFinalSecond ? 0.2 : 0.15,
+      type: "triangle",
+      attack: 0.008
+    });
   });
 }
 
@@ -433,8 +562,34 @@ function playBuzzer() {
   playTone({ freq: 185, endFreq: 135, duration: 0.36, gain: 0.12, type: "triangle" });
 }
 
+// Muffled net-cord thud on wrong guess or pass
 function playFaultTick() {
-  playTone({ freq: 280, endFreq: 195, duration: 0.09, gain: 0.11, type: "triangle" });
+  runAudio((ctx, now) => {
+    scheduleTone(ctx, now, {
+      freq: 168,
+      endFreq: 86,
+      duration: 0.075,
+      gain: 0.18,
+      type: "triangle",
+      attack: 0.004
+    });
+    scheduleNoiseBurst(ctx, now, {
+      duration: 0.055,
+      gain: 0.16,
+      filterType: "bandpass",
+      freq: 480,
+      q: 2.1,
+      attack: 0.003
+    });
+    scheduleTone(ctx, now + 0.012, {
+      freq: 920,
+      endFreq: 760,
+      duration: 0.032,
+      gain: 0.035,
+      type: "sine",
+      attack: 0.002
+    });
+  });
 }
 
 // Shot clock (5s read grace → 25s shot clock)
@@ -947,6 +1102,7 @@ function resolveServe(player, missReason, rawInput = "") {
 
   if (player && !missReason) {
     const scored = scorePromptAnswer(prompt, player);
+    playTennisReturn(scored.tierKey === "ace");
     clearClockAlertClasses();
     syncClockStateText(
       answeredInReadWindow
@@ -980,6 +1136,9 @@ function resolveServe(player, missReason, rawInput = "") {
     renderRarerChips(rarest);
   } else {
     const reason = missReason || "Fault";
+    if (reason === "Passed") {
+      playFaultTick();
+    }
     syncClockStateText(reason);
     resultPanelEl.classList.add("is-miss");
     resultTierEl.className = badgeClassForTier("miss");
@@ -1858,7 +2017,7 @@ soundToggleBtn.addEventListener("click", () => {
   renderSoundButton();
   if (soundEnabled) {
     ensureAudioContext();
-    playCountdownBeep(5);
+    playTennisReturn(false);
   }
 });
 
