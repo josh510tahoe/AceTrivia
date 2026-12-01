@@ -1582,7 +1582,7 @@ async function renderLeaderboardSurface({
     if (tab === "daily") {
       theadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Score</th><th class="num">Hits</th><th class="num">Aces</th>`;
     } else if (tab === "alltime") {
-      theadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Best</th><th class="num">Streak</th><th class="num">Matches</th>`;
+      theadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Total Pts</th><th class="num">Best</th><th class="num">Matches</th>`;
     } else {
       theadRowEl.innerHTML = `<th>#</th><th>Player</th><th class="num">Total Pts</th><th class="num">Best</th><th class="num">Matches</th>`;
     }
@@ -1607,8 +1607,8 @@ async function renderLeaderboardSurface({
         tr.innerHTML =
           `<td><span class="${rankClass}">${rank}</span></td>` +
           `<td class="lb-handle">@${escapeHtml(row.username || "player")}</td>` +
-          `<td class="num"><strong>${row.bestDaily}</strong></td>` +
-          `<td class="num">${row.streak ?? 0}</td>` +
+          `<td class="num"><strong>${Number(row.totalPoints || 0).toLocaleString()}</strong></td>` +
+          `<td class="num">${row.bestDaily ?? 0}</td>` +
           `<td class="num">${row.gamesPlayed ?? 0}</td>`;
       } else {
         tr.innerHTML =

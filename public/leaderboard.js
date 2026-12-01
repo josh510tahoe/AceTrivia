@@ -279,9 +279,9 @@ export async function fetchDailyLeaderboard(dateKey, maxRows = 25) {
 }
 
 export async function fetchAllTimeLeaderboard(maxRows = 25) {
-  const q = query(collection(db, "users"), orderBy("bestDaily", "desc"), limit(maxRows));
+  const q = query(collection(db, "users"), orderBy("totalPoints", "desc"), limit(maxRows));
   const snap = await getDocs(q);
-  return snap.docs.map((d) => d.data()).filter((u) => (Number(u.bestDaily) || 0) > 0);
+  return snap.docs.map((d) => d.data()).filter((u) => (Number(u.totalPoints) || 0) > 0);
 }
 
 export async function fetchOpenPlayLeaderboard(maxRows = 25) {
