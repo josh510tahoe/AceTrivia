@@ -508,3 +508,36 @@ export function getRarestAnswers(prompt, excludeId = null, count = 3) {
     ...scorePromptAnswer(prompt, p)
   }));
 }
+
+/**
+ * Return up to `count` most common (most prominent) valid answers for a prompt.
+ */
+export function getMostCommonAnswers(prompt, count = 1) {
+  const sorted = [...prompt.validPlayers].sort(
+    (a, b) =>
+      a.rar - b.rar ||
+      b.gs - a.gs ||
+      b.ms - a.ms ||
+      (a.r ?? 99) - (b.r ?? 99) ||
+      a.n.localeCompare(b.n)
+  );
+
+  return sorted.slice(0, count).map((p) => ({
+    player: p,
+    ...scorePromptAnswer(prompt, p)
+  }));
+}
+
+/**
+ * Return the full answer key for a prompt sorted from rarest (100 pts) to most common (15 pts).
+ */
+export function getAnswerKey(prompt) {
+  return [...prompt.validPlayers]
+    .map((p) => ({ player: p, ...scorePromptAnswer(prompt, p) }))
+    .sort(
+      (a, b) =>
+        b.points - a.points ||
+        b.player.rar - a.player.rar ||
+        a.player.n.localeCompare(b.player.n)
+    );
+}

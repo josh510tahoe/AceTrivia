@@ -2,7 +2,9 @@ import {
   buildPromptCatalog,
   generateSlate,
   scorePromptAnswer,
-  getRarestAnswers
+  getRarestAnswers,
+  getMostCommonAnswers,
+  getAnswerKey
 } from "/prompts.js";
 import {
   subscribeAuth,
@@ -121,9 +123,16 @@ const resultTierEl = document.getElementById("result-tier");
 const resultNameEl = document.getElementById("result-name");
 const resultPointsEl = document.getElementById("result-points");
 const resultDetailEl = document.getElementById("result-detail");
-const rarerPicksEl = document.getElementById("rarer-picks");
-const rarerLabelEl = document.getElementById("rarer-label");
-const rarerPicksListEl = document.getElementById("rarer-picks-list");
+const answerKeyEl = document.getElementById("answer-key");
+const answerKeyToggleBtn = document.getElementById("answer-key-toggle");
+const akCommonNameEl = document.getElementById("ak-common-name");
+const akCommonPtsEl = document.getElementById("ak-common-pts");
+const akCommonMetaEl = document.getElementById("ak-common-meta");
+const akRarestNameEl = document.getElementById("ak-rarest-name");
+const akRarestPtsEl = document.getElementById("ak-rarest-pts");
+const akRarestMetaEl = document.getElementById("ak-rarest-meta");
+const answerKeyAllEl = document.getElementById("answer-key-all");
+const answerKeyAllListEl = document.getElementById("answer-key-all-list");
 const nextServeBtn = document.getElementById("next-serve-btn");
 
 const summaryCardEl = document.getElementById("summary-card");
@@ -1165,9 +1174,7 @@ function resolveServe(player, missReason, rawInput = "") {
       reason: null
     };
 
-    const rarest = getRarestAnswers(prompt, player.id, 3);
-    rarerLabelEl.textContent = scored.points >= 95 ? "Other rarest Aces for this serve" : "Rarer high-scoring Aces for this serve";
-    renderRarerChips(rarest);
+    renderAnswerKey(prompt, player.id);
   } else {
     const reason = missReason || "Fault";
     if (reason === "Passed") {
@@ -1183,13 +1190,15 @@ function resolveServe(player, missReason, rawInput = "") {
       resultDetailEl.textContent = "You ran out of time on the 25-second shot clock.";
     } else if (reason === "Passed") {
       resultNameEl.textContent = "Serve passed";
-      resultDetailEl.textContent = "No points on this serve—check the top Aces below.";
+      resultDetailEl.textContent = "No points on this serve—check the Answer Key below.";
     } else if (player && reason === "Fault") {
       resultNameEl.textContent = `${player.n} doesn't qualify`;
       resultDetailEl.textContent = `${player.b}. Didn't meet this serve's criteria.`;
     } else {
-      resultNameEl.textContent = `"${rawInput}" not in ATP database`;
-      resultDetailEl.textContent = "Tip: use the autocomplete dropdown to pick from all 592 ATP players (1973–2026).";
+      const tour = prompt.tour || "ATP";
+      const count = getTourIndex(tour).players.length;
+      resultNameEl.textContent = `"${rawInput}" not in ${tour} database`;
+      resultDetailEl.textContent = `Tip: use the autocomplete dropdown to pick from all ${count} ${tour} players.`;
     }
 
     resultPointsEl.textContent = "0";
@@ -1204,8 +1213,7 @@ function resolveServe(player, missReason, rawInput = "") {
       reason
     };
 
-    rarerLabelEl.textContent = "Top 100-pt Aces for this serve";
-    renderRarerChips(getRarestAnswers(prompt, null, 3));
+    renderAnswerKey(prompt, null);
   }
 
   results[activeServeIndex] = entry;
@@ -1223,19 +1231,63 @@ function resolveServe(player, missReason, rawInput = "") {
   requestAnimationFrame(() => nextServeBtn.focus());
 }
 
-function renderRarerChips(list) {
-  if (!list.length) {
-    rarerPicksEl.hidden = true;
+function renderAnswerKey(prompt, userPlayerId = null) {
+  if (!answerKeyEl || !prompt || !prompt.validPlayers || prompt.validPlayers.length === 0) {
+    if (answerKeyEl) answerKeyEl.hidden = true;
     return;
   }
-  rarerPicksEl.hidden = false;
-  rarerPicksListEl.innerHTML = "";
-  for (const item of list) {
-    const chip = document.createElement("span");
-    chip.className = "rarer-chip";
-    chip.textContent = `${item.player.n} (${item.points})`;
-    rarerPicksListEl.appendChild(chip);
+
+  const mostCommon = getMostCommonAnswers(prompt, 1)[0];
+  const rarest = getRarestAnswers(prompt, null, 1)[0];
+
+  if (mostCommon) {
+    akCommonNameEl.textContent = mostCommon.player.n;
+    akCommonPtsEl.textContent = `${mostCommon.points} pts`;
+    akCommonMetaEl.textContent = mostCommon.player.b;
   }
+
+  if (rarest) {
+    akRarestNameEl.textContent = rarest.player.n;
+    akRarestPtsEl.textContent = `${rarest.points} pts`;
+    akRarestMetaEl.textContent = rarest.player.b;
+  }
+
+  answerKeyAllEl.hidden = true;
+  answerKeyAllListEl.innerHTML = "";
+  let populated = false;
+
+  const totalCount = prompt.validCount || prompt.validPlayers.length;
+  answerKeyToggleBtn.textContent = `Show all ${totalCount} answers ▾`;
+  answerKeyToggleBtn.setAttribute("aria-expanded", "false");
+  answerKeyToggleBtn.onclick = () => {
+    const opening = answerKeyAllEl.hidden;
+    if (opening && !populated) {
+      const fullKey = getAnswerKey(prompt);
+      const frag = document.createDocumentFragment();
+      for (const item of fullKey) {
+        const chip = document.createElement("span");
+        const isUserPick = userPlayerId && item.player.id === userPlayerId;
+        chip.className = `ak-chip${isUserPick ? " is-user-pick" : item.points >= 90 ? " is-ace" : ""}`;
+        chip.title = item.player.b;
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = item.player.n;
+        const ptsSpan = document.createElement("span");
+        ptsSpan.className = "ak-chip-pts";
+        ptsSpan.textContent = `${item.points}`;
+        chip.append(nameSpan, ptsSpan);
+        frag.appendChild(chip);
+      }
+      answerKeyAllListEl.appendChild(frag);
+      populated = true;
+    }
+    answerKeyAllEl.hidden = !opening;
+    answerKeyToggleBtn.setAttribute("aria-expanded", String(opening));
+    answerKeyToggleBtn.textContent = opening
+      ? "Hide all answers ▴"
+      : `Show all ${totalCount} answers ▾`;
+  };
+
+  answerKeyEl.hidden = false;
 }
 
 function recordMatchCompletion() {

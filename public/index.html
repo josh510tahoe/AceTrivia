@@ -207,9 +207,34 @@
           </div>
           <p id="result-detail" class="result-detail"></p>
 
-          <div id="rarer-picks" class="rarer-picks" hidden>
-            <span id="rarer-label" class="meta-label">Rarest Aces for this serve</span>
-            <div id="rarer-picks-list" class="rarer-list"></div>
+          <div id="answer-key" class="answer-key" hidden>
+            <div class="answer-key-header">
+              <span class="meta-label">Answer Key</span>
+              <button id="answer-key-toggle" type="button" class="answer-key-toggle" aria-expanded="false">
+                Show all answers
+              </button>
+            </div>
+            <div class="answer-key-grid">
+              <div class="answer-key-tile">
+                <div class="answer-key-tile-top">
+                  <span class="answer-key-tag">Most Common</span>
+                  <span id="ak-common-pts" class="answer-key-pts">15 pts</span>
+                </div>
+                <strong id="ak-common-name" class="answer-key-name"></strong>
+                <span id="ak-common-meta" class="answer-key-meta"></span>
+              </div>
+              <div class="answer-key-tile is-rarest">
+                <div class="answer-key-tile-top">
+                  <span class="answer-key-tag">Rarest (Ace)</span>
+                  <span id="ak-rarest-pts" class="answer-key-pts">100 pts</span>
+                </div>
+                <strong id="ak-rarest-name" class="answer-key-name"></strong>
+                <span id="ak-rarest-meta" class="answer-key-meta"></span>
+              </div>
+            </div>
+            <div id="answer-key-all" class="answer-key-all" hidden>
+              <div id="answer-key-all-list" class="answer-key-all-list"></div>
+            </div>
           </div>
 
           <div class="result-actions">
