@@ -26,6 +26,7 @@ const DANGER_SECONDS = 5;
 const SERVES_PER_MATCH = 7;
 const PROFILE_STORAGE_KEY = "acetrivia_profile_v2";
 const MATCH_STORAGE_PREFIX = "acetrivia_match_v2:";
+const SLATE_VERSION = 2;
 const SOUND_STORAGE_KEY = "acetrivia_sound_v1";
 
 // Utilities
@@ -99,6 +100,7 @@ const startKickerEl = document.getElementById("start-kicker");
 const startHeadingEl = document.getElementById("start-heading");
 const startGameBtn = document.getElementById("start-game-btn");
 const playCardEl = document.getElementById("play-card");
+const promptTourBadgeEl = document.getElementById("prompt-tour-badge");
 const serveCounterEl = document.getElementById("serve-counter");
 const promptCategoryEl = document.getElementById("prompt-category");
 const promptPoolCountEl = document.getElementById("prompt-pool-count");
@@ -181,11 +183,11 @@ const archiveModalEl = document.getElementById("archive-modal");
 const archiveListEl = document.getElementById("archive-list");
 const rulesModalEl = document.getElementById("rules-modal");
 
-// App state
-let players = [];
-let playerById = new Map();
-let playerByNorm = new Map();
-let lastNameIndex = new Map(); // unambiguous last names
+// App state (separate ATP & WTA player indexes for tour-aware autocomplete)
+const tourIndexes = {
+  ATP: { players: [], byId: new Map(), byNorm: new Map(), lastName: new Map() },
+  WTA: { players: [], byId: new Map(), byNorm: new Map(), lastName: new Map() }
+};
 let catalog = [];
 
 let currentMode = "daily"; // "daily" | "archive" | "openplay"
@@ -255,7 +257,10 @@ function saveProfile() {
 function loadMatchState(seedKey) {
   try {
     const raw = localStorage.getItem(MATCH_STORAGE_PREFIX + seedKey);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.slateVersion !== SLATE_VERSION) return null;
+    return parsed;
   } catch {
     return null;
   }
@@ -267,6 +272,7 @@ function saveMatchState() {
     localStorage.setItem(
       MATCH_STORAGE_PREFIX + currentSeedKey,
       JSON.stringify({
+        slateVersion: SLATE_VERSION,
         dateKey: currentDateKey,
         results
       })
@@ -276,16 +282,28 @@ function saveMatchState() {
   }
 }
 
-// Player index & search
-function indexPlayers(list) {
-  players = list;
-  playerById = new Map();
-  playerByNorm = new Map();
+// Player index & tour-aware search (supports aliases like "Li Na", "Zheng Qinwen", "Ash Barty")
+function getActiveTour() {
+  return slate[activeServeIndex]?.tour || "ATP";
+}
+
+function getTourIndex(tour = getActiveTour()) {
+  return tourIndexes[tour] || tourIndexes.ATP;
+}
+
+function indexTourPlayers(tour, list) {
+  const byId = new Map();
+  const byNorm = new Map();
   const lastCounts = new Map();
 
-  for (const p of players) {
-    playerById.set(p.id, p);
-    playerByNorm.set(p.k, p);
+  for (const p of list) {
+    byId.set(p.id, p);
+    byNorm.set(p.k, p);
+    if (Array.isArray(p.al)) {
+      for (const alias of p.al) {
+        byNorm.set(alias, p);
+      }
+    }
     const tokens = p.k.split(" ");
     const last = tokens[tokens.length - 1];
     if (last && last.length >= 3) {
@@ -293,30 +311,34 @@ function indexPlayers(list) {
     }
   }
 
-  lastNameIndex = new Map();
-  for (const p of players) {
+  const lastName = new Map();
+  for (const p of list) {
     const tokens = p.k.split(" ");
     const last = tokens[tokens.length - 1];
     if (lastCounts.get(last) === 1) {
-      lastNameIndex.set(last, p);
+      lastName.set(last, p);
     }
   }
+
+  tourIndexes[tour] = { players: list, byId, byNorm, lastName };
 }
 
-function searchPlayers(query) {
+function searchPlayers(query, tour = getActiveTour()) {
   const q = normalize(query);
   if (q.length < 2) return [];
 
+  const { players } = getTourIndex(tour);
   const exactOrStarts = [];
   const tokenStarts = [];
   const contains = [];
 
   for (const p of players) {
-    if (p.k === q || p.k.startsWith(q)) {
+    const keys = Array.isArray(p.al) ? [p.k, ...p.al] : [p.k];
+    if (keys.some((k) => k === q || k.startsWith(q))) {
       exactOrStarts.push(p);
-    } else if (p.k.split(" ").some((tok) => tok.startsWith(q))) {
+    } else if (keys.some((k) => k.split(" ").some((tok) => tok.startsWith(q)))) {
       tokenStarts.push(p);
-    } else if (p.k.includes(q)) {
+    } else if (keys.some((k) => k.includes(q))) {
       contains.push(p);
     }
   }
@@ -329,12 +351,13 @@ function searchPlayers(query) {
   return [...exactOrStarts, ...tokenStarts, ...contains].slice(0, 7);
 }
 
-function resolveTypedPlayer(raw) {
+function resolveTypedPlayer(raw, tour = getActiveTour()) {
   const q = normalize(raw);
   if (!q) return null;
-  if (playerByNorm.has(q)) return playerByNorm.get(q);
-  if (lastNameIndex.has(q)) return lastNameIndex.get(q);
-  const matches = searchPlayers(raw);
+  const idx = getTourIndex(tour);
+  if (idx.byNorm.has(q)) return idx.byNorm.get(q);
+  if (idx.lastName.has(q)) return idx.lastName.get(q);
+  const matches = searchPlayers(raw, tour);
   if (matches.length === 1) return matches[0];
   return null;
 }
@@ -1021,9 +1044,14 @@ function renderActiveServe() {
   wrongGuessesThisServe = [];
   clearFaultFeedback();
 
+  const tour = prompt.tour || "ATP";
+  if (promptTourBadgeEl) {
+    promptTourBadgeEl.textContent = tour;
+    promptTourBadgeEl.className = `tour-badge ${tour === "WTA" ? "is-wta" : "is-atp"}`;
+  }
   serveCounterEl.textContent = `Serve ${activeServeIndex + 1} of ${SERVES_PER_MATCH}`;
   if (mobileClockServeEl) {
-    mobileClockServeEl.textContent = `S${activeServeIndex + 1}/${SERVES_PER_MATCH}`;
+    mobileClockServeEl.textContent = `S${activeServeIndex + 1}/${SERVES_PER_MATCH} · ${tour}`;
   }
   promptCategoryEl.textContent = prompt.categoryLabel;
   promptPoolCountEl.textContent = `${prompt.validCount} valid answers`;
@@ -1036,6 +1064,8 @@ function renderActiveServe() {
   submitBtn.disabled = false;
   passBtn.disabled = false;
   inputEl.value = "";
+  inputEl.placeholder =
+    tour === "WTA" ? "Type a WTA player (1968–2026)..." : "Type an ATP player (1973–2026)...";
   inputHintEl.textContent = "Keep guessing until you hit a valid answer. You can reuse players across serves.";
 
   hideSuggestions();
@@ -1059,9 +1089,13 @@ function submitPlayer(player, rawInput) {
   if (serveResolved) return;
   ensureAudioContext();
   const prompt = slate[activeServeIndex];
+  const tour = prompt.tour || "ATP";
 
   if (!player) {
-    showFaultFeedback(`"${rawInput}" isn't in the 592-player ATP database—pick a name from the dropdown and keep trying.`);
+    const count = getTourIndex(tour).players.length;
+    showFaultFeedback(
+      `"${rawInput}" isn't in the ${count}-player ${tour} database—pick a name from the dropdown and keep trying.`
+    );
     inputEl.select();
     inputEl.focus();
     return;
@@ -1409,7 +1443,9 @@ function renderSummary() {
     const left = document.createElement("div");
     const qDiv = document.createElement("div");
     qDiv.className = "breakdown-prompt";
-    qDiv.textContent = `${idx + 1}. ${prompt.text}`;
+    const tour = prompt.tour || "ATP";
+    const tourClass = tour === "WTA" ? "is-wta" : "is-atp";
+    qDiv.innerHTML = `<span class="tour-badge tour-badge-sm ${tourClass}">${tour}</span>${idx + 1}. ${escapeHtml(prompt.text)}`;
 
     const pickDiv = document.createElement("div");
     pickDiv.className = "breakdown-pick";
@@ -2086,21 +2122,29 @@ async function boot() {
   initAuthListener();
 
   try {
-    const response = await fetch("/data/atp_game_data.json");
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const dataset = await response.json();
+    const [atpRes, wtaRes] = await Promise.all([
+      fetch("/data/atp_game_data.json"),
+      fetch("/data/wta_game_data.json")
+    ]);
+    if (!atpRes.ok) throw new Error(`ATP HTTP ${atpRes.status}`);
+    if (!wtaRes.ok) throw new Error(`WTA HTTP ${wtaRes.status}`);
 
-    indexPlayers(dataset.players);
-    catalog = buildPromptCatalog(players);
+    const [atpDataset, wtaDataset] = await Promise.all([atpRes.json(), wtaRes.json()]);
+
+    indexTourPlayers("ATP", atpDataset.players);
+    indexTourPlayers("WTA", wtaDataset.players);
+    catalog = buildPromptCatalog(atpDataset.players, wtaDataset.players);
 
     datasetFooterEl.innerHTML =
-      `<strong>AceTrivia</strong> &middot; ${dataset.meta.totalPlayers} ATP players (${dataset.meta.yearStart}&ndash;${dataset.meta.yearEnd}) ` +
-      `&middot; ${dataset.meta.grandSlams} Open Era Grand Slams &middot; ${dataset.meta.masters} Masters 1000 titles.`;
+      `<strong>AceTrivia</strong> &middot; ${atpDataset.meta.totalPlayers} ATP (${atpDataset.meta.yearStart}&ndash;${atpDataset.meta.yearEnd}) ` +
+      `&amp; ${wtaDataset.meta.totalPlayers} WTA (${wtaDataset.meta.yearStart}&ndash;${wtaDataset.meta.yearEnd}) players ` +
+      `&middot; ${atpDataset.meta.grandSlams + wtaDataset.meta.grandSlams} Open Era Grand Slams ` +
+      `&middot; ${atpDataset.meta.masters} Masters 1000 &amp; ${wtaDataset.meta.masters} WTA 1000 / Tier I titles.`;
 
     startDailyMatch(getTodayKey());
   } catch (err) {
     console.error("AceTrivia boot failed:", err);
-    startHeadingEl.textContent = "Could not load ATP database.";
+    startHeadingEl.textContent = "Could not load tennis databases.";
     startGameBtn.textContent = "Reload Page";
     startGameBtn.disabled = false;
     startGameBtn.onclick = () => location.reload();

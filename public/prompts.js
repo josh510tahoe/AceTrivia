@@ -1,9 +1,9 @@
 /**
- * AceTrivia 7-Prompt Daily Slate Generator & Rarity Scoring Engine.
+ * AceTrivia 7-Prompt Mixed ATP & WTA Daily Slate Generator & Rarity Scoring Engine.
  *
  * Uses deterministic date-seeded selection (Mulberry32) so every player gets
- * the exact same balanced 7-serve slate for a given YYYY-MM-DD date, plus a
- * random practice mode.
+ * the exact same balanced 7-serve ATP + WTA slate for a given YYYY-MM-DD date,
+ * plus unlimited Open Play matches.
  */
 
 const COUNTRY_NAMES = {
@@ -26,7 +26,18 @@ const COUNTRY_NAMES = {
   SRB: "Serbian",
   AUT: "Austrian",
   CAN: "Canadian",
-  RSA: "South African"
+  RSA: "South African",
+  JPN: "Japanese",
+  CHN: "Chinese",
+  POL: "Polish",
+  BLR: "Belarusian",
+  UKR: "Ukrainian",
+  ROU: "Romanian",
+  SVK: "Slovak",
+  BEL: "Belgian",
+  KAZ: "Kazakhstani",
+  GRE: "Greek",
+  LAT: "Latvian"
 };
 
 const GRAND_SLAMS = [
@@ -36,7 +47,7 @@ const GRAND_SLAMS = [
   { code: "USO", label: "US Open" }
 ];
 
-const MASTERS_EVENTS = [
+const ATP_MASTERS_EVENTS = [
   { code: "IW", label: "Indian Wells" },
   { code: "MIA", label: "Miami" },
   { code: "MC", label: "Monte-Carlo" },
@@ -46,6 +57,19 @@ const MASTERS_EVENTS = [
   { code: "CIN", label: "Cincinnati" },
   { code: "SHA", label: "Shanghai" },
   { code: "PAR", label: "Paris" }
+];
+
+const WTA_1000_EVENTS = [
+  { code: "IW", label: "Indian Wells" },
+  { code: "MIA", label: "Miami" },
+  { code: "MAD", label: "Madrid" },
+  { code: "ROM", label: "Rome" },
+  { code: "CAN", label: "Canada (Montreal/Toronto)" },
+  { code: "CIN", label: "Cincinnati" },
+  { code: "BEI", label: "Beijing" },
+  { code: "WUH", label: "Wuhan" },
+  { code: "DOH", label: "Doha" },
+  { code: "DUB", label: "Dubai" }
 ];
 
 function hashString(str) {
@@ -81,16 +105,28 @@ function shuffle(list, rng) {
   return arr;
 }
 
-/**
- * Build the 7 category pools of verified trivia prompts against the loaded ATP players.
- * Every prompt carries: id, category, categoryLabel, text, hint, match(player) => boolean.
- */
-export function buildPromptCatalog(players) {
+function article(word) {
+  return /^[AEIOU]/i.test(word) ? "an" : "a";
+}
+
+function buildTourPools(tour, players) {
+  const isWta = tour === "WTA";
+  const prefix = isWta ? "wta" : "atp";
+  const tourLabel = isWta ? "WTA" : "ATP";
+  const tourArt = isWta ? "a" : "an";
+  const singlesWord = isWta ? "women's singles" : "men's singles";
+  const big1000Name = isWta ? "WTA 1000 / Tier I" : "Masters 1000";
+  const big1000Short = isWta ? "WTA 1000" : "Masters 1000";
+  const yearStart = isWta ? 1984 : 1973;
+  const rankSpan = `${yearStart}–2026`;
+  const events1000 = isWta ? WTA_1000_EVENTS : ATP_MASTERS_EVENTS;
+
   const register = (pool, prompt, minAnswers = 6) => {
     const valid = players.filter(prompt.match);
     if (valid.length >= minAnswers) {
       pool.push({
         ...prompt,
+        tour: tourLabel,
         validCount: valid.length,
         validIds: new Set(valid.map((p) => p.id)),
         validPlayers: valid
@@ -98,25 +134,25 @@ export function buildPromptCatalog(players) {
     }
   };
 
-  // Category 1: Decade Big Title (Grand Slam or Masters 1000)
+  // Category 1: Decade Big Title (Grand Slam or Masters 1000 / WTA 1000)
   const decadeTitle = [];
   for (const decade of [1970, 1980, 1990, 2000, 2010, 2020]) {
     register(decadeTitle, {
-      id: `gs-decade-${decade}`,
+      id: `${prefix}-gs-decade-${decade}`,
       category: "decade_title",
       categoryLabel: "Decade Major",
-      text: `Name an ATP player in the ${decade}s who won at least one Grand Slam.`,
-      hint: `Won a men's singles Grand Slam between ${decade} and ${decade + 9}.`,
+      text: `Name ${tourArt} ${tourLabel} player in the ${decade}s who won at least one Grand Slam.`,
+      hint: `Won a ${singlesWord} Grand Slam between ${decade} and ${decade + 9}.`,
       match: (p) => p.gsd.includes(decade)
     });
   }
   for (const decade of [1990, 2000, 2010, 2020]) {
     register(decadeTitle, {
-      id: `masters-decade-${decade}`,
+      id: `${prefix}-m1000-decade-${decade}`,
       category: "decade_title",
-      categoryLabel: "Decade Masters",
-      text: `Name an ATP player in the ${decade}s who won at least one Masters 1000 title.`,
-      hint: `Won an ATP Masters 1000 singles title between ${decade} and ${decade + 9}.`,
+      categoryLabel: isWta ? "Decade WTA 1000" : "Decade Masters",
+      text: `Name ${tourArt} ${tourLabel} player in the ${decade}s who won at least one ${big1000Name} title.`,
+      hint: `Won a ${tourLabel} ${big1000Name} singles title between ${decade} and ${decade + 9}.`,
       match: (p) => p.msd.includes(decade)
     });
   }
@@ -125,38 +161,41 @@ export function buildPromptCatalog(players) {
   const tournament = [];
   for (const gs of GRAND_SLAMS) {
     register(tournament, {
-      id: `gs-event-${gs.code}`,
+      id: `${prefix}-gs-event-${gs.code}`,
       category: "tournament",
       categoryLabel: "Grand Slam",
-      text: `Name an Open Era men's singles champion of ${gs.label}.`,
-      hint: `Won ${gs.label} in the Open Era (1968–2026).`,
+      text: `Name an Open Era ${singlesWord} champion of ${gs.label}.`,
+      hint: `Won ${gs.label} (${singlesWord}) in the Open Era (1968–2026).`,
       match: (p) => p.gse.includes(gs.code)
     });
   }
-  for (const m of MASTERS_EVENTS) {
+  for (const ev of events1000) {
     register(tournament, {
-      id: `masters-event-${m.code}`,
+      id: `${prefix}-m1000-event-${ev.code}`,
       category: "tournament",
-      categoryLabel: "Masters 1000",
-      text: `Name an ATP singles champion of the ${m.label} Masters.`,
-      hint: `Won the ${m.label} Masters 1000 title (1990–2026).`,
-      match: (p) => p.mse.includes(m.code)
+      categoryLabel: big1000Short,
+      text: isWta
+        ? `Name a WTA singles champion of ${ev.label} (WTA 1000 / Tier I).`
+        : `Name an ATP singles champion of the ${ev.label} Masters.`,
+      hint: isWta
+        ? `Won ${ev.label} at WTA 1000, Premier Mandatory/5, or Tier I level (1990–2026).`
+        : `Won the ${ev.label} Masters 1000 title (1990–2026).`,
+      match: (p) => p.mse.includes(ev.code)
     });
   }
 
   // Category 3: Country Spotlight
   const country = [];
-  const article = (word) => (/^[AEIOU]/i.test(word) ? "an" : "a");
   for (const [ioc, demonym] of Object.entries(COUNTRY_NAMES)) {
     const art = article(demonym);
     register(
       country,
       {
-        id: `country-top10-${ioc}`,
+        id: `${prefix}-country-top10-${ioc}`,
         category: "country",
         categoryLabel: "Country Spotlight",
-        text: `Name ${art} ${demonym} ATP player who finished Year-End Top 10.`,
-        hint: `Represented ${ioc} and finished at least one year ranked #1–#10 (1973–2026).`,
+        text: `Name ${art} ${demonym} ${tourLabel} player who finished Year-End Top 10.`,
+        hint: `Represented ${ioc} and finished at least one year ranked #1–#10 (${rankSpan}).`,
         match: (p) => p.c === ioc && p.t10 > 0
       },
       7
@@ -164,23 +203,24 @@ export function buildPromptCatalog(players) {
     register(
       country,
       {
-        id: `country-bigtitle-${ioc}`,
+        id: `${prefix}-country-bigtitle-${ioc}`,
         category: "country",
         categoryLabel: "Country Spotlight",
-        text: `Name ${art} ${demonym} ATP player who won a Grand Slam or Masters 1000 title.`,
-        hint: `Represented ${ioc} and won an Open Era Slam or Masters 1000 singles title.`,
+        text: `Name ${art} ${demonym} ${tourLabel} player who won a Grand Slam or ${big1000Short} title.`,
+        hint: `Represented ${ioc} and won an Open Era Slam or ${big1000Name} singles title.`,
         match: (p) => p.c === ioc && (p.gs > 0 || p.ms > 0)
       },
       6
     );
-    for (const decade of [1970, 1980, 1990, 2000, 2010, 2020]) {
+    const decades = isWta ? [1980, 1990, 2000, 2010, 2020] : [1970, 1980, 1990, 2000, 2010, 2020];
+    for (const decade of decades) {
       register(
         country,
         {
-          id: `country-top50-${ioc}-${decade}`,
+          id: `${prefix}-country-top50-${ioc}-${decade}`,
           category: "country",
           categoryLabel: "Country Spotlight",
-          text: `Name ${art} ${demonym} ATP player who finished Year-End Top 50 in the ${decade}s.`,
+          text: `Name ${art} ${demonym} ${tourLabel} player who finished Year-End Top 50 in the ${decade}s.`,
           hint: `Represented ${ioc} with a Year-End Top 50 finish between ${decade} and ${decade + 9}.`,
           match: (p) => p.c === ioc && p.d50.includes(decade)
         },
@@ -192,49 +232,51 @@ export function buildPromptCatalog(players) {
   // Category 4: "Without / Almost" Constraints
   const withoutPool = [];
   register(withoutPool, {
-    id: "without-masters-no-gs",
+    id: `${prefix}-without-m1000-no-gs`,
     category: "without",
     categoryLabel: "Close Call",
-    text: "Name an ATP player who won a Masters 1000 title, without ever winning a Grand Slam.",
-    hint: "At least 1 Masters 1000 title (1990–2026) and 0 Open Era Grand Slam titles.",
+    text: `Name ${tourArt} ${tourLabel} player who won a ${big1000Name} title, without ever winning a Grand Slam.`,
+    hint: `At least 1 ${big1000Name} title (1990–2026) and 0 Open Era Grand Slam titles.`,
     match: (p) => p.ms > 0 && p.gs === 0
   });
   register(withoutPool, {
-    id: "without-top10-no-gs",
+    id: `${prefix}-without-top10-no-gs`,
     category: "without",
     categoryLabel: "Close Call",
-    text: "Name an ATP player who finished Year-End Top 10, without ever winning a Grand Slam.",
-    hint: "Finished at least one year ranked #1–#10 with 0 Grand Slam titles.",
+    text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 10, without ever winning a Grand Slam.`,
+    hint: `Finished at least one year ranked #1–#10 (${rankSpan}) with 0 Grand Slam titles.`,
     match: (p) => p.t10 > 0 && p.gs === 0
   });
   register(withoutPool, {
-    id: "without-gs-finalist-no-gs",
+    id: `${prefix}-without-gs-finalist-no-gs`,
     category: "without",
     categoryLabel: "Close Call",
-    text: "Name an ATP player who reached a Grand Slam final, without ever winning one.",
-    hint: "Open Era men's singles Grand Slam runner-up with 0 career Slam titles.",
+    text: `Name ${tourArt} ${tourLabel} player who reached a Grand Slam final, without ever winning one.`,
+    hint: `Open Era ${singlesWord} Grand Slam runner-up with 0 career Slam titles.`,
     match: (p) => p.gsru > 0 && p.gs === 0
   });
   for (const decade of [1990, 2000, 2010, 2020]) {
     register(withoutPool, {
-      id: `without-top50-no-big-${decade}`,
+      id: `${prefix}-without-top50-no-big-${decade}`,
       category: "without",
       categoryLabel: "Close Call",
-      text: `Name an ATP player who finished Year-End Top 50 in the ${decade}s, without ever winning a Grand Slam or Masters title.`,
-      hint: `Year-End Top 50 in the ${decade}s with 0 Slams and 0 Masters 1000 titles.`,
+      text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 50 in the ${decade}s, without ever winning a Grand Slam or ${big1000Short} title.`,
+      hint: `Year-End Top 50 in the ${decade}s with 0 Slams and 0 ${big1000Name} titles.`,
       match: (p) => p.d50.includes(decade) && p.gs === 0 && p.ms === 0
     });
   }
 
-  // Category 5: Specific Year Top 50 Snapshot (1973–2026)
+  // Category 5: Specific Year Top 50 Snapshot
   const yearTop50 = [];
-  for (let year = 1973; year <= 2026; year++) {
+  for (let year = yearStart; year <= 2026; year++) {
+    // Skip 1985 for WTA year snapshot since only 24 of 50 ranks exist in archive
+    if (isWta && year === 1985) continue;
     register(yearTop50, {
-      id: `year-top50-${year}`,
+      id: `${prefix}-year-top50-${year}`,
       category: "year_top50",
       categoryLabel: "Year Snapshot",
-      text: `Name an ATP player who finished Year-End Top 50 in ${year}.`,
-      hint: `Ranked #1–#50 in the official ${year} Year-End ATP Rankings.`,
+      text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 50 in ${year}.`,
+      hint: `Ranked #1–#50 in the official ${year} Year-End ${tourLabel} Rankings.`,
       match: (p) => p.t50.includes(year)
     });
   }
@@ -242,44 +284,65 @@ export function buildPromptCatalog(players) {
   // Category 6: Playstyle, Height & Surface
   const traitsSurface = [];
   register(traitsSurface, {
-    id: "trait-lefty-top50",
+    id: `${prefix}-trait-lefty-top50`,
     category: "traits_surface",
     categoryLabel: "Playstyle & Surface",
-    text: "Name a left-handed ATP player who finished Year-End Top 50.",
-    hint: "Left-handed player with at least one Year-End Top 50 finish (1973–2026).",
+    text: `Name a left-handed ${tourLabel} player who finished Year-End Top 50.`,
+    hint: `Left-handed ${tourLabel} player with at least one Year-End Top 50 finish (${rankSpan}).`,
     match: (p) => p.h === "L" && p.t50.length > 0
   });
   register(traitsSurface, {
-    id: "trait-lefty-top10",
+    id: `${prefix}-trait-lefty-top10`,
     category: "traits_surface",
     categoryLabel: "Playstyle & Surface",
-    text: "Name a left-handed ATP player who finished Year-End Top 10.",
-    hint: "Left-handed player with at least one Year-End Top 10 finish (1973–2026).",
+    text: `Name a left-handed ${tourLabel} player who finished Year-End Top 10.`,
+    hint: `Left-handed ${tourLabel} player with at least one Year-End Top 10 finish (${rankSpan}).`,
     match: (p) => p.h === "L" && p.t10 > 0
   });
-  register(traitsSurface, {
-    id: "trait-tall-195",
-    category: "traits_surface",
-    categoryLabel: "Playstyle & Surface",
-    text: "Name an ATP Year-End Top 50 player listed at 6'5\" (195 cm) or taller.",
-    hint: "Official ATP height of 195 cm or above.",
-    match: (p) => p.ht !== null && p.ht >= 195 && p.t50.length > 0
-  });
-  register(traitsSurface, {
-    id: "trait-short-175",
-    category: "traits_surface",
-    categoryLabel: "Playstyle & Surface",
-    text: "Name an ATP Year-End Top 50 player listed at 5'9\" (175 cm) or shorter.",
-    hint: "Official ATP height of 175 cm or below.",
-    match: (p) => p.ht !== null && p.ht <= 175 && p.t50.length > 0
-  });
-  for (const surface of ["Clay", "Hard", "Grass"]) {
+
+  if (isWta) {
     register(traitsSurface, {
-      id: `surface-big-${surface.toLowerCase()}`,
+      id: "wta-trait-tall-183",
       category: "traits_surface",
       categoryLabel: "Playstyle & Surface",
-      text: `Name an ATP player who won a Grand Slam or Masters 1000 title on ${surface}.`,
-      hint: `Won an Open Era Slam or Masters 1000 singles title on ${surface.toLowerCase()} courts.`,
+      text: 'Name a WTA Year-End Top 50 player listed at 6\'0" (183 cm) or taller.',
+      hint: "Official WTA height of 183 cm or above.",
+      match: (p) => p.ht !== null && p.ht >= 183 && p.t50.length > 0
+    });
+    register(traitsSurface, {
+      id: "wta-trait-short-165",
+      category: "traits_surface",
+      categoryLabel: "Playstyle & Surface",
+      text: 'Name a WTA Year-End Top 50 player listed at 5\'5" (165 cm) or shorter.',
+      hint: "Official WTA height of 165 cm or below.",
+      match: (p) => p.ht !== null && p.ht <= 165 && p.t50.length > 0
+    });
+  } else {
+    register(traitsSurface, {
+      id: "atp-trait-tall-195",
+      category: "traits_surface",
+      categoryLabel: "Playstyle & Surface",
+      text: 'Name an ATP Year-End Top 50 player listed at 6\'5" (195 cm) or taller.',
+      hint: "Official ATP height of 195 cm or above.",
+      match: (p) => p.ht !== null && p.ht >= 195 && p.t50.length > 0
+    });
+    register(traitsSurface, {
+      id: "atp-trait-short-175",
+      category: "traits_surface",
+      categoryLabel: "Playstyle & Surface",
+      text: 'Name an ATP Year-End Top 50 player listed at 5\'9" (175 cm) or shorter.',
+      hint: "Official ATP height of 175 cm or below.",
+      match: (p) => p.ht !== null && p.ht <= 175 && p.t50.length > 0
+    });
+  }
+
+  for (const surface of ["Clay", "Hard", "Grass"]) {
+    register(traitsSurface, {
+      id: `${prefix}-surface-big-${surface.toLowerCase()}`,
+      category: "traits_surface",
+      categoryLabel: "Playstyle & Surface",
+      text: `Name ${tourArt} ${tourLabel} player who won a Grand Slam or ${big1000Short} title on ${surface}.`,
+      hint: `Won an Open Era Slam or ${big1000Name} singles title on ${surface.toLowerCase()} courts.`,
       match: (p) => p.sf.includes(surface)
     });
   }
@@ -287,62 +350,71 @@ export function buildPromptCatalog(players) {
   // Category 7: Longevity, Era Bridges & Milestones
   const longevity = [];
   register(longevity, {
-    id: "milestone-3-decades",
+    id: `${prefix}-milestone-3-decades`,
     category: "longevity",
     categoryLabel: "Longevity",
-    text: "Name an ATP player who finished Year-End Top 50 in at least 3 different decades.",
-    hint: "Year-End Top 50 finishes spanning 3 or more calendar decades (1973–2026).",
+    text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 50 in at least 3 different decades.`,
+    hint: `Year-End Top 50 finishes spanning 3 or more calendar decades (${rankSpan}).`,
     match: (p) => p.d50.length >= 3
   });
-  for (const [d1, d2] of [
-    [1970, 1980],
-    [1980, 1990],
-    [1990, 2000],
-    [2000, 2010],
-    [2010, 2020]
-  ]) {
+  const bridges = isWta
+    ? [
+        [1980, 1990],
+        [1990, 2000],
+        [2000, 2010],
+        [2010, 2020]
+      ]
+    : [
+        [1970, 1980],
+        [1980, 1990],
+        [1990, 2000],
+        [2000, 2010],
+        [2010, 2020]
+      ];
+  for (const [d1, d2] of bridges) {
     register(longevity, {
-      id: `bridge-${d1}-${d2}`,
+      id: `${prefix}-bridge-${d1}-${d2}`,
       category: "longevity",
       categoryLabel: "Era Bridge",
-      text: `Name an ATP player who finished Year-End Top 50 in both the ${d1}s and ${d2}s.`,
+      text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 50 in both the ${d1}s and ${d2}s.`,
       hint: `Finished Year-End Top 50 at least once in the ${d1}s and once in the ${d2}s.`,
       match: (p) => p.d50.includes(d1) && p.d50.includes(d2)
     });
   }
   register(longevity, {
-    id: "milestone-10-top50",
+    id: `${prefix}-milestone-10-top50`,
     category: "longevity",
     categoryLabel: "Longevity",
-    text: "Name an ATP player with 10 or more Year-End Top 50 finishes.",
-    hint: "Finished ranked #1–#50 at year-end in at least 10 different seasons.",
+    text: `Name ${tourArt} ${tourLabel} player with 10 or more Year-End Top 50 finishes.`,
+    hint: `Finished ranked #1–#50 at year-end in at least 10 different seasons (${rankSpan}).`,
     match: (p) => p.t50.length >= 10
   });
   register(longevity, {
-    id: "milestone-ye-no1",
+    id: `${prefix}-milestone-ye-no1`,
     category: "longevity",
     categoryLabel: "Milestone",
-    text: "Name an ATP player who finished a season as Year-End World No. 1.",
-    hint: "Finished ranked #1 in the official Year-End ATP Rankings (1973–2026).",
+    text: `Name ${tourArt} ${tourLabel} player who finished a season as Year-End World No. 1.`,
+    hint: `Finished ranked #1 in the official Year-End ${tourLabel} Rankings (${rankSpan}).`,
     match: (p) => p.n1 > 0
   });
-  for (const bDecade of [1970, 1980, 1990]) {
+  const birthDecades = isWta ? [1970, 1980, 1990, 2000] : [1970, 1980, 1990];
+  for (const bDecade of birthDecades) {
     register(longevity, {
-      id: `born-${bDecade}-big`,
+      id: `${prefix}-born-${bDecade}-big`,
       category: "longevity",
       categoryLabel: "Generation",
-      text: `Name an ATP player born in the ${bDecade}s who won a Grand Slam or Masters 1000 title.`,
-      hint: `Born between ${bDecade} and ${bDecade + 9}, with at least 1 Slam or Masters title.`,
+      text: `Name ${tourArt} ${tourLabel} player born in the ${bDecade}s who won a Grand Slam or ${big1000Short} title.`,
+      hint: `Born between ${bDecade} and ${bDecade + 9}, with at least 1 Slam or ${big1000Short} title.`,
       match: (p) => p.bd === bDecade && (p.gs > 0 || p.ms > 0)
     });
   }
   for (const decade of [1980, 1990, 2000, 2010, 2020]) {
     register(longevity, {
-      id: `gs-finalist-${decade}`,
+      id: `${prefix}-gs-finalist-${decade}`,
       category: "longevity",
       categoryLabel: "Grand Slam Final",
-      text: `Name an ATP player who reached a Grand Slam final (win or loss) in the ${decade}s.`,
-      hint: `Appeared in a men's singles Grand Slam final between ${decade} and ${decade + 9}.`,
+      text: `Name ${tourArt} ${tourLabel} player who reached a Grand Slam final (win or loss) in the ${decade}s.`,
+      hint: `Appeared in a ${singlesWord} Grand Slam final between ${decade} and ${decade + 9}.`,
       match: (p) => p.gsf.includes(decade)
     });
   }
@@ -351,17 +423,47 @@ export function buildPromptCatalog(players) {
 }
 
 /**
- * Generate a 7-prompt slate for a given seed string (e.g., "daily:2026-11-29" or "practice:...").
+ * Build the 7 balanced category pools containing both ATP and WTA prompts.
+ * Returns an array of 7 objects: { atp: Prompt[], wta: Prompt[] }.
+ */
+export function buildPromptCatalog(atpPlayers, wtaPlayers = []) {
+  const atpPools = buildTourPools("ATP", atpPlayers);
+  const wtaPools = wtaPlayers.length > 0 ? buildTourPools("WTA", wtaPlayers) : atpPools.map(() => []);
+  return atpPools.map((atp, idx) => ({ atp, wta: wtaPools[idx] }));
+}
+
+/**
+ * Generate a balanced 7-prompt ATP + WTA slate for a given seed string
+ * (e.g., "daily:2026-12-01" or "openplay:...").
+ * Picks 1 prompt per category with a 4 ATP + 3 WTA or 3 ATP + 4 WTA split.
  */
 export function generateSlate(catalog, seedKey) {
-  const rng = mulberry32(hashString(`acetrivia-v1:${seedKey}`));
-  const picked = catalog.map((pool) => pickOne(pool, rng));
+  const rng = mulberry32(hashString(`acetrivia-v2:${seedKey}`));
+  const hasWta = catalog.every((cat) => cat.wta.length > 0);
+
+  if (!hasWta) {
+    const picked = catalog.map((cat) => pickOne(cat.atp, rng));
+    return shuffle(picked, rng);
+  }
+
+  const atpCount = rng() < 0.5 ? 4 : 3;
+  const tourSlots = shuffle(
+    [...Array(atpCount).fill("atp"), ...Array(catalog.length - atpCount).fill("wta")],
+    rng
+  );
+
+  const picked = catalog.map((cat, idx) => {
+    const tourKey = tourSlots[idx];
+    const pool = cat[tourKey].length > 0 ? cat[tourKey] : cat.atp;
+    return pickOne(pool, rng);
+  });
+
   return shuffle(picked, rng);
 }
 
 /**
  * Compute per-question rarity points (15–100) for a valid player answer.
- * Worse best ranking + fewer Grand Slams/Masters/Top 50 seasons => higher points.
+ * Worse best ranking + fewer Grand Slams/1000s/Top 50 seasons => higher points.
  */
 export function scorePromptAnswer(prompt, player) {
   const pool = prompt.validPlayers;

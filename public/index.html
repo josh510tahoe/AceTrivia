@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AceTrivia — Daily 7-Serve ATP Tennis Trivia</title>
-  <meta name="description" content="Daily 7-prompt ATP tennis trivia with a 25-second shot clock and rarity scoring across 54 years of rankings, 234 Grand Slams, and 325 Masters 1000 titles." />
+  <title>AceTrivia — Daily 7-Serve ATP &amp; WTA Tennis Trivia</title>
+  <meta name="description" content="Daily 7-prompt ATP and WTA tennis trivia with a 25-second shot clock and rarity scoring across decades of Year-End Top 50 rankings, Open Era Grand Slams, Masters 1000, and WTA 1000 titles." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -32,7 +32,7 @@
           <span class="court-mark" aria-hidden="true"></span>
           <span class="brand-name">ACE TRIVIA</span>
         </div>
-        <span id="mode-subtitle" class="edition-label">Daily 7-Serve ATP Match</span>
+        <span id="mode-subtitle" class="edition-label">Daily 7-Serve ATP &amp; WTA Match</span>
       </div>
       <nav class="masthead-actions" aria-label="Game controls">
         <button id="daily-btn" type="button" class="nav-btn is-active">Daily</button>
@@ -71,16 +71,16 @@
 
       <!-- Home / Start Card -->
       <section id="start-card" class="start-card" aria-labelledby="start-heading">
-        <div id="start-kicker" class="prompt-kicker">Daily 7-Serve ATP Match</div>
+        <div id="start-kicker" class="prompt-kicker">Daily 7-Serve ATP &amp; WTA Match</div>
         <h1 id="start-heading" class="start-title">Step up to the baseline.</h1>
         <p id="start-sub" class="start-sub">
-          Answer 7 ATP tennis prompts one at a time across 54 years of Year-End Top 50 rankings, Open Era Grand Slams, and Masters 1000 titles. You get a <strong>5-second read window</strong> before the <strong>25-second shot clock</strong> begins—keep guessing until you land a valid answer. Rarer picks score up to 100 points.
+          Answer 7 mixed <strong>ATP &amp; WTA</strong> tennis prompts one at a time across Year-End Top 50 rankings, Open Era Grand Slams, Masters 1000, and WTA 1000 titles. You get a <strong>5-second read window</strong> before the <strong>25-second shot clock</strong> begins—keep guessing until you land a valid answer. Rarer picks score up to 100 points.
         </p>
 
         <div class="start-specs">
           <div class="spec-cell">
-            <span class="meta-label">Format</span>
-            <strong>7 Serves</strong>
+            <span class="meta-label">Tours</span>
+            <strong>ATP + WTA</strong>
           </div>
           <div class="spec-cell">
             <span class="meta-label">Clock</span>
@@ -93,7 +93,7 @@
         </div>
 
         <div class="start-cta-row">
-          <button id="start-game-btn" type="button" class="btn-primary btn-start" disabled>Loading ATP Database...</button>
+          <button id="start-game-btn" type="button" class="btn-primary btn-start" disabled>Loading ATP &amp; WTA Databases...</button>
         </div>
       </section>
 
@@ -140,6 +140,7 @@
         </div>
 
         <div class="prompt-kicker">
+          <span id="prompt-tour-badge" class="tour-badge is-atp">ATP</span>
           <span id="serve-counter">Serve 1 of 7</span>
           <span class="kicker-sep">/</span>
           <span id="prompt-category">Loading...</span>
@@ -147,9 +148,9 @@
           <span id="prompt-pool-count" class="pool-count">-- valid</span>
         </div>
 
-        <h1 id="prompt-heading" class="prompt-title">Loading today's ATP match...</h1>
+        <h1 id="prompt-heading" class="prompt-title">Loading today's match...</h1>
         <p id="prompt-hint" class="prompt-sub">
-          Worse career-best ranking &amp; fewer Grand Slams/Masters earn more rarity points (up to 100).
+          Worse career-best ranking &amp; fewer Grand Slams/1000s earn more rarity points (up to 100).
         </p>
 
         <form id="guess-form" class="guess-form" autocomplete="off">
@@ -164,14 +165,14 @@
             </div>
           </div>
 
-          <label for="player-input" class="sr-only">Search and enter an ATP player's name</label>
+          <label for="player-input" class="sr-only">Search and enter a tennis player's name</label>
           <div class="input-row">
             <div class="autocomplete-wrap">
               <input
                 id="player-input"
                 name="player"
                 type="text"
-                placeholder="Type an ATP player (1973–2026)..."
+                placeholder="Type a player name..."
                 spellcheck="false"
                 autocapitalize="words"
                 role="combobox"
@@ -298,7 +299,7 @@
 
     <footer class="site-footer">
       <p id="dataset-footer">
-        <strong>AceTrivia</strong> &middot; ATP Year-End Top 50 (1973&ndash;2026), Open Era Grand Slams &amp; Masters 1000 titles.
+        <strong>AceTrivia</strong> &middot; ATP &amp; WTA Year-End Top 50 rankings, Open Era Grand Slams, Masters 1000 &amp; WTA 1000 titles.
       </p>
     </footer>
   </div>
@@ -403,7 +404,7 @@
         <h2 id="archive-title" class="modal-title">Past Daily Matches</h2>
         <button type="button" class="modal-close" data-close-modal="archive-modal" aria-label="Close">&times;</button>
       </div>
-      <p class="modal-desc">Play any recent daily 7-serve ATP slate or revisit your completed scorecards.</p>
+      <p class="modal-desc">Play any recent daily 7-serve ATP &amp; WTA slate or revisit your completed scorecards.</p>
       <ul id="archive-list" class="archive-list"></ul>
     </div>
   </div>
@@ -416,11 +417,11 @@
         <button type="button" class="modal-close" data-close-modal="rules-modal" aria-label="Close">&times;</button>
       </div>
       <ul class="rules-list">
-        <li><strong>7 Serves per Match:</strong> Answer 7 distinct ATP tennis trivia prompts spanning 1973&ndash;2026 rankings, Open Era Grand Slams (1968&ndash;2026), and Masters 1000 titles (1990&ndash;2026).</li>
-        <li><strong>5s Read Time + 25s Shot Clock:</strong> Each serve counts down 5 seconds of read time with a soft tick before the 25-second shot clock starts (you can answer early too!). The final 5 seconds flash red and beep on each second.</li>
+        <li><strong>7 Mixed ATP &amp; WTA Serves:</strong> Every match mixes ATP &amp; WTA prompts spanning Year-End Top 50 rankings (ATP 1973&ndash;2026, WTA 1984&ndash;2026), Open Era Grand Slams (1968&ndash;2026), Masters 1000, and WTA 1000 / Tier I titles (1990&ndash;2026).</li>
+        <li><strong>5s Read Time + 25s Shot Clock:</strong> Each serve bounces through 5 seconds of read time before the 25-second shot clock starts (you can answer early too!). The final 5 seconds flash red and beep on each second.</li>
         <li><strong>Unlimited Guesses:</strong> Wrong guesses don't end your serve—keep firing answers until you land a valid player before the shot clock expires.</li>
-        <li><strong>Rarity Scoring (15&ndash;100 pts):</strong> Players with a worse career-best Year-End rank, fewer Grand Slams, and fewer Masters titles score more points—up to <strong>100 pts (Ace)</strong> per serve (<strong>700 max</strong>).</li>
-        <li><strong>Reuse Players Freely:</strong> You can enter any qualifying ATP player on each serve, even if you already used them on an earlier question.</li>
+        <li><strong>Rarity Scoring (15&ndash;100 pts):</strong> Players with a worse career-best Year-End rank, fewer Grand Slams, and fewer 1000-level titles score more points—up to <strong>100 pts (Ace)</strong> per serve (<strong>700 max</strong>).</li>
+        <li><strong>Reuse Players Freely:</strong> You can enter any qualifying player on each serve, even if you already used them on an earlier question.</li>
       </ul>
       <div class="modal-footer">
         <button type="button" class="btn-primary" data-close-modal="rules-modal">Got it, let's play</button>

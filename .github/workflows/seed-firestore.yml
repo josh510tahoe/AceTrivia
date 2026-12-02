@@ -1,8 +1,16 @@
-name: Seed Cloud Firestore (ATP Top 50 Database)
+name: Seed Cloud Firestore (ATP & WTA Top 50 Databases)
 
 on:
   workflow_dispatch:
     inputs:
+      tour:
+        description: "Which tour to seed (all, wta, atp)"
+        type: choice
+        options:
+          - all
+          - wta
+          - atp
+        default: all
       deploy_rules:
         description: "Also deploy firestore.rules (requires Firebase Rules Admin role on service account)"
         type: boolean
@@ -26,11 +34,19 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Seed ATP Top 50 collections into Cloud Firestore
+      - name: Seed ATP & WTA collections into Cloud Firestore
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           FIREBASE_PROJECT_ID: acetrivia
-        run: node scripts/seed-firestore.mjs
+          SEED_TOUR: ${{ inputs.tour || 'all' }}
+        run: |
+          if [ "$SEED_TOUR" = "wta" ]; then
+            node scripts/seed-firestore.mjs --wta-only
+          elif [ "$SEED_TOUR" = "atp" ]; then
+            node scripts/seed-firestore.mjs --atp-only
+          else
+            node scripts/seed-firestore.mjs
+          fi
 
       - name: Deploy Firestore security rules (optional)
         if: ${{ inputs.deploy_rules == true }}

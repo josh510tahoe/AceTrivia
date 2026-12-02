@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
-Compile the AceTrivia canonical database (data/*.json) into a compact,
-browser-ready JSON bundle at public/data/atp_game_data.json for fast client-side
-autocomplete, validation, and 7-prompt daily gameplay.
+Compile the AceTrivia canonical ATP & WTA databases (data/*.json) into compact,
+browser-ready JSON bundles at:
+  - public/data/atp_game_data.json
+  - public/data/wta_game_data.json
+for fast client-side autocomplete, validation, and mixed ATP + WTA 7-serve gameplay.
 """
 
 import json
@@ -21,7 +23,7 @@ GS_CODES = {
     "US Open": "USO",
 }
 
-MASTERS_CODES = {
+ATP_MASTERS_CODES = {
     "Indian Wells Masters": "IW",
     "Miami Masters": "MIA",
     "Monte Carlo Masters": "MC",
@@ -37,6 +39,46 @@ MASTERS_CODES = {
     "Essen Masters": "ESS",
 }
 
+WTA_1000_CODES = {
+    "Indian Wells WTA 1000": "IW",
+    "Miami WTA 1000": "MIA",
+    "Madrid WTA 1000": "MAD",
+    "Rome WTA 1000": "ROM",
+    "Canada WTA 1000": "CAN",
+    "Cincinnati WTA 1000": "CIN",
+    "Beijing WTA 1000": "BEI",
+    "Wuhan WTA 1000": "WUH",
+    "Doha WTA 1000": "DOH",
+    "Dubai WTA 1000": "DUB",
+    "Guadalajara WTA 1000": "GUA",
+    "Tokyo Pan Pacific": "TOK",
+    "Charleston Tier I": "CHA",
+    "Berlin Tier I": "BER",
+    "Zurich Tier I": "ZUR",
+    "Moscow Tier I": "MOS",
+    "San Diego Tier I": "SD",
+    "Chicago Tier I": "CHI",
+    "Boca Raton Tier I": "BOC",
+    "Philadelphia Tier I": "PHI",
+}
+
+# Friendly search aliases for common alternate/westernized/maiden spellings
+PLAYER_ALIASES = {
+    "na li": ["li na"],
+    "qinwen zheng": ["zheng qinwen"],
+    "xinyu wang": ["wang xinyu", "xin yu wang"],
+    "shuai zhang": ["zhang shuai"],
+    "jie zheng": ["zheng jie"],
+    "shuai peng": ["peng shuai"],
+    "ashleigh barty": ["ash barty"],
+    "coco gauff": ["cori gauff"],
+    "justine henin": ["justine henin hardenne"],
+    "chris evert": ["chris evert lloyd"],
+    "evonne goolagong": ["evonne goolagong cawley"],
+    "arantxa sanchez vicario": ["arantxa sanchez"],
+    "kimiko date krumm": ["kimiko date"],
+}
+
 
 def norm(s: str) -> str:
     d = unicodedata.normalize("NFD", s)
@@ -44,14 +86,24 @@ def norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", d.lower()).strip()
 
 
-def main():
-    PUBLIC_DATA_DIR.mkdir(parents=True, exist_ok=True)
-    players_raw = json.loads((DATA_DIR / "atp_players_index.json").read_text(encoding="utf-8"))
-    titles_raw = json.loads((DATA_DIR / "atp_big_titles.json").read_text(encoding="utf-8"))
+def compile_tour(
+    *,
+    tour: str,
+    players_file: str,
+    titles_file: str,
+    output_file: str,
+    big1000_field: str,
+    big1000_count_field: str,
+    big1000_decades_field: str,
+    big1000_meta_field: str,
+    big1000_codes: dict[str, str],
+    big1000_blurb_label: str,
+):
+    players_raw = json.loads((DATA_DIR / players_file).read_text(encoding="utf-8"))
+    titles_raw = json.loads((DATA_DIR / titles_file).read_text(encoding="utf-8"))
 
     players_by_norm = {p["normalizedName"]: p["playerId"] for p in players_raw["players"]}
 
-    # Track Grand Slam finalists (win or loss) and runner-ups by playerId
     gs_final_decades: dict[str, set[int]] = {}
     gs_runner_up_count: dict[str, int] = {}
     big_title_surfaces: dict[str, set[str]] = {}
@@ -73,7 +125,9 @@ def main():
     for p in players_raw["players"]:
         pid = p["playerId"]
         gs_events = sorted({GS_CODES[t["tournament"]] for t in p["grandSlamTitles"] if t["tournament"] in GS_CODES})
-        ms_events = sorted({MASTERS_CODES[t["tournament"]] for t in p["mastersTitles"] if t["tournament"] in MASTERS_CODES})
+        ms_events = sorted(
+            {big1000_codes[t["tournament"]] for t in p[big1000_field] if t["tournament"] in big1000_codes}
+        )
         surfaces = sorted(big_title_surfaces.get(pid, set()))
         gsf_decades = sorted(gs_final_decades.get(pid, set()))
         ru_count = gs_runner_up_count.get(pid, 0)
@@ -82,7 +136,6 @@ def main():
         if p.get("birthdate") and len(p["birthdate"]) >= 4 and p["birthdate"][:4].isdigit():
             birth_decade = (int(p["birthdate"][:4]) // 10) * 10
 
-        # Build concise factual blurb for post-answer feedback
         parts = [p["country"]]
         if p["bestYearEndRank"] is not None:
             parts.append(f"Best YE #{p['bestYearEndRank']}")
@@ -91,57 +144,90 @@ def main():
         if p["grandSlamTitlesCount"] > 0:
             s = "Slam" if p["grandSlamTitlesCount"] == 1 else "Slams"
             parts.append(f"{p['grandSlamTitlesCount']} {s}")
-        if p["mastersTitlesCount"] > 0:
-            parts.append(f"{p['mastersTitlesCount']} Masters")
+        if p[big1000_count_field] > 0:
+            parts.append(f"{p[big1000_count_field]} {big1000_blurb_label}")
         if p["yearEndTop50Count"] > 0:
             parts.append(f"{p['yearEndTop50Count']}× Top 50")
         blurb = " · ".join(parts)
 
-        compact_players.append(
-            {
-                "id": pid,
-                "n": p["name"],
-                "k": p["normalizedName"],
-                "c": p["country"],
-                "h": p["hand"],
-                "ht": p["heightCm"],
-                "bd": birth_decade,
-                "r": p["bestYearEndRank"],
-                "t50": p["yearEndTop50Years"],
-                "d50": p["top50Decades"],
-                "t10": p["yearEndTop10Count"],
-                "n1": p["yearEndNo1Count"],
-                "gs": p["grandSlamTitlesCount"],
-                "gsd": p["grandSlamTitleDecades"],
-                "gse": gs_events,
-                "gsf": gsf_decades,
-                "gsru": ru_count,
-                "ms": p["mastersTitlesCount"],
-                "msd": p["mastersTitleDecades"],
-                "mse": ms_events,
-                "sf": surfaces,
-                "rar": p["rarityScore"],
-                "b": blurb,
-            }
-        )
+        entry = {
+            "id": pid,
+            "tour": tour,
+            "n": p["name"],
+            "k": p["normalizedName"],
+            "c": p["country"],
+            "h": p["hand"],
+            "ht": p["heightCm"],
+            "bd": birth_decade,
+            "r": p["bestYearEndRank"],
+            "t50": p["yearEndTop50Years"],
+            "d50": p["top50Decades"],
+            "t10": p["yearEndTop10Count"],
+            "n1": p["yearEndNo1Count"],
+            "gs": p["grandSlamTitlesCount"],
+            "gsd": p["grandSlamTitleDecades"],
+            "gse": gs_events,
+            "gsf": gsf_decades,
+            "gsru": ru_count,
+            "ms": p[big1000_count_field],
+            "msd": p[big1000_decades_field],
+            "mse": ms_events,
+            "sf": surfaces,
+            "rar": p["rarityScore"],
+            "b": blurb,
+        }
+        aliases = PLAYER_ALIASES.get(p["normalizedName"])
+        if aliases:
+            entry["al"] = aliases
+        compact_players.append(entry)
 
     out = {
         "meta": {
+            "tour": tour,
             "yearStart": players_raw["metadata"]["yearStart"],
             "yearEnd": players_raw["metadata"]["yearEnd"],
             "totalPlayers": len(compact_players),
             "grandSlams": players_raw["metadata"]["grandSlamTitlesTotal"],
-            "masters": players_raw["metadata"]["mastersTitlesTotal"],
+            "masters": players_raw["metadata"][big1000_meta_field],
             "generatedAt": players_raw["metadata"]["generatedAt"],
         },
         "players": compact_players,
     }
 
-    target = PUBLIC_DATA_DIR / "atp_game_data.json"
+    target = PUBLIC_DATA_DIR / output_file
     target.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     size_kb = target.stat().st_size / 1024
-    print(f"Wrote {target} ({size_kb:.1f} KB, {len(compact_players)} players)")
-    print("GS finalists who never won a GS:", sum(1 for x in compact_players if x["gs"] == 0 and x["gsru"] > 0))
+    print(f"Wrote {target} ({size_kb:.1f} KB, {len(compact_players)} {tour} players)")
+    print(f"  {tour} GS finalists who never won a GS:", sum(1 for x in compact_players if x["gs"] == 0 and x["gsru"] > 0))
+
+
+def main():
+    PUBLIC_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    compile_tour(
+        tour="ATP",
+        players_file="atp_players_index.json",
+        titles_file="atp_big_titles.json",
+        output_file="atp_game_data.json",
+        big1000_field="mastersTitles",
+        big1000_count_field="mastersTitlesCount",
+        big1000_decades_field="mastersTitleDecades",
+        big1000_meta_field="mastersTitlesTotal",
+        big1000_codes=ATP_MASTERS_CODES,
+        big1000_blurb_label="Masters",
+    )
+    if (DATA_DIR / "wta_players_index.json").exists():
+        compile_tour(
+            tour="WTA",
+            players_file="wta_players_index.json",
+            titles_file="wta_big_titles.json",
+            output_file="wta_game_data.json",
+            big1000_field="wta1000Titles",
+            big1000_count_field="wta1000TitlesCount",
+            big1000_decades_field="wta1000TitleDecades",
+            big1000_meta_field="wta1000TitlesTotal",
+            big1000_codes=WTA_1000_CODES,
+            big1000_blurb_label="WTA 1000",
+        )
 
 
 if __name__ == "__main__":

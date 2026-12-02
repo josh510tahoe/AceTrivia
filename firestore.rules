@@ -36,8 +36,26 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Open Era Grand Slam & Masters 1000 titles grouped by decade.
+    // Open Era Grand Slam & Masters 1000 titles grouped by decade (ATP).
     match /atpBigTitlesByDecade/{decade} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Official Year-End WTA Top 50 rankings (1984–2026).
+    match /wtaRankingsByYear/{year} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Deduplicated WTA player directory enriched with Grand Slam & WTA 1000 titles.
+    match /wtaPlayers/{playerId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Open Era Grand Slam & WTA 1000 / Tier I titles grouped by decade (WTA).
+    match /wtaBigTitlesByDecade/{decade} {
       allow read: if true;
       allow write: if false;
     }
