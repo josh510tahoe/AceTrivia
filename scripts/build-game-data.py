@@ -86,6 +86,59 @@ def norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", d.lower()).strip()
 
 
+# Players whose given (first) name spans two words, so their surname begins at token index 2.
+# All other 3+ token names (after stripping Sr./Jr.) have a 1-word first name and multi-word surname.
+TWO_WORD_FIRST_NAMES = {
+    # ATP
+    "juan carlos ferrero",
+    "juan martin del potro",
+    "buster c mottram",
+    "juan ignacio chela",
+    "tomas martin etcheverry",
+    "ove nils bengtson",
+    "thiago agustin tirante",
+    "juan ignacio londero",
+    # WTA
+    "billie jean king",
+    "mary joe fernandez",
+    "maria jose martinez sanchez",
+    "irina camelia begu",
+    "shi ting wang",
+    "anne gaelle sidot",
+    "su wei hsieh",
+    "anna lena groenefeld",
+    "maria elena camerin",
+    "anna karolina schmiedlova",
+    "marie gaiane mikaelian",
+    "catherine cartan bellis",
+}
+
+
+def extract_name_initials(name: str, normalized_name: str) -> tuple[str, str]:
+    """Return uppercase ASCII (first_initial, last_initial) for a player."""
+    # Decompose accents while keeping hyphenated tokens intact for splitting
+    ascii_name = "".join(
+        ch for ch in unicodedata.normalize("NFD", name) if unicodedata.category(ch) != "Mn"
+    )
+    tokens = [t for t in ascii_name.strip().split() if t]
+    # Drop generational suffixes like Sr. / Jr.
+    while len(tokens) > 2 and tokens[-1].rstrip(".").lower() in {"sr", "jr"}:
+        tokens.pop()
+
+    first_token = tokens[0]
+    if len(tokens) <= 1:
+        last_token = first_token
+    elif normalized_name in TWO_WORD_FIRST_NAMES and len(tokens) >= 3:
+        last_token = tokens[2]
+    else:
+        last_token = tokens[1]
+
+    fi = re.sub(r"[^A-Za-z]", "", first_token)[:1].upper()
+    li = re.sub(r"[^A-Za-z]", "", last_token)[:1].upper()
+    return fi, li
+
+
+
 def compile_tour(
     *,
     tour: str,
@@ -150,11 +203,15 @@ def compile_tour(
             parts.append(f"{p['yearEndTop50Count']}× Top 50")
         blurb = " · ".join(parts)
 
+        fi, li = extract_name_initials(p["name"], p["normalizedName"])
+
         entry = {
             "id": pid,
             "tour": tour,
             "n": p["name"],
             "k": p["normalizedName"],
+            "fi": fi,
+            "li": li,
             "c": p["country"],
             "h": p["hand"],
             "ht": p["heightCm"],

@@ -125,9 +125,11 @@ const resultPointsEl = document.getElementById("result-points");
 const resultDetailEl = document.getElementById("result-detail");
 const answerKeyEl = document.getElementById("answer-key");
 const answerKeyToggleBtn = document.getElementById("answer-key-toggle");
+const akCommonTagEl = document.getElementById("ak-common-tag");
 const akCommonNameEl = document.getElementById("ak-common-name");
 const akCommonPtsEl = document.getElementById("ak-common-pts");
 const akCommonMetaEl = document.getElementById("ak-common-meta");
+const akRarestTagEl = document.getElementById("ak-rarest-tag");
 const akRarestNameEl = document.getElementById("ak-rarest-name");
 const akRarestPtsEl = document.getElementById("ak-rarest-pts");
 const akRarestMetaEl = document.getElementById("ak-rarest-meta");
@@ -1235,6 +1237,14 @@ function renderAnswerKey(prompt, userPlayerId = null) {
   if (!answerKeyEl || !prompt || !prompt.validPlayers || prompt.validPlayers.length === 0) {
     if (answerKeyEl) answerKeyEl.hidden = true;
     return;
+  }
+
+  const isRankScored = prompt.scoringMode === "rank";
+  if (akCommonTagEl) {
+    akCommonTagEl.textContent = isRankScored ? "Highest Ranked" : "Most Common";
+  }
+  if (akRarestTagEl) {
+    akRarestTagEl.textContent = isRankScored ? "Deepest Ranked" : "Rarest (Ace)";
   }
 
   const mostCommon = getMostCommonAnswers(prompt, 1)[0];

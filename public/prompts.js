@@ -419,12 +419,48 @@ function buildTourPools(tour, players) {
     });
   }
 
-  return [decadeTitle, tournament, country, withoutPool, yearTop50, traitsSurface, longevity];
+  // Category 8: Decade + First/Last Name Initial (scored strictly by career-best rank)
+  const nameInitial = [];
+  const initialDecades = isWta ? [1980, 1990, 2000, 2010, 2020] : [1970, 1980, 1990, 2000, 2010, 2020];
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (const decade of initialDecades) {
+    for (const letter of alphabet) {
+      register(nameInitial, {
+        id: `${prefix}-initial-first-${decade}-${letter}`,
+        category: "name_initial",
+        categoryLabel: "Name Initials",
+        scoringMode: "rank",
+        text: `Name ${tourArt} ${tourLabel} player in the ${decade}s whose first name starts with the letter ${letter}.`,
+        hint: `Year-End Top 50 in the ${decade}s (${decade}–${decade + 9}). Points follow career-best rank — closer to #1 scores fewer points.`,
+        match: (p) => p.d50.includes(decade) && p.fi === letter
+      });
+      register(nameInitial, {
+        id: `${prefix}-initial-last-${decade}-${letter}`,
+        category: "name_initial",
+        categoryLabel: "Name Initials",
+        scoringMode: "rank",
+        text: `Name ${tourArt} ${tourLabel} player in the ${decade}s whose last name starts with the letter ${letter}.`,
+        hint: `Year-End Top 50 in the ${decade}s (${decade}–${decade + 9}). Points follow career-best rank — closer to #1 scores fewer points.`,
+        match: (p) => p.d50.includes(decade) && p.li === letter
+      });
+    }
+  }
+
+  return [
+    decadeTitle,
+    tournament,
+    country,
+    withoutPool,
+    yearTop50,
+    traitsSurface,
+    longevity,
+    nameInitial
+  ];
 }
 
 /**
- * Build the 7 balanced category pools containing both ATP and WTA prompts.
- * Returns an array of 7 objects: { atp: Prompt[], wta: Prompt[] }.
+ * Build the 8 balanced category pools containing both ATP and WTA prompts.
+ * Returns an array of 8 objects: { atp: Prompt[], wta: Prompt[] }.
  */
 export function buildPromptCatalog(atpPlayers, wtaPlayers = []) {
   const atpPools = buildTourPools("ATP", atpPlayers);
@@ -432,27 +468,30 @@ export function buildPromptCatalog(atpPlayers, wtaPlayers = []) {
   return atpPools.map((atp, idx) => ({ atp, wta: wtaPools[idx] }));
 }
 
+const SLATE_SIZE = 7;
+
 /**
  * Generate a balanced 7-prompt ATP + WTA slate for a given seed string
  * (e.g., "daily:2026-12-01" or "openplay:...").
- * Picks 1 prompt per category with a 4 ATP + 3 WTA or 3 ATP + 4 WTA split.
+ * Picks 7 distinct categories from the catalog with a 4 ATP + 3 WTA or 3 ATP + 4 WTA split.
  */
 export function generateSlate(catalog, seedKey) {
-  const rng = mulberry32(hashString(`acetrivia-v2:${seedKey}`));
-  const hasWta = catalog.every((cat) => cat.wta.length > 0);
+  const rng = mulberry32(hashString(`acetrivia-v3:${seedKey}`));
+  const selectedCats = shuffle(catalog, rng).slice(0, Math.min(SLATE_SIZE, catalog.length));
+  const hasWta = selectedCats.every((cat) => cat.wta.length > 0);
 
   if (!hasWta) {
-    const picked = catalog.map((cat) => pickOne(cat.atp, rng));
+    const picked = selectedCats.map((cat) => pickOne(cat.atp, rng));
     return shuffle(picked, rng);
   }
 
   const atpCount = rng() < 0.5 ? 4 : 3;
   const tourSlots = shuffle(
-    [...Array(atpCount).fill("atp"), ...Array(catalog.length - atpCount).fill("wta")],
+    [...Array(atpCount).fill("atp"), ...Array(selectedCats.length - atpCount).fill("wta")],
     rng
   );
 
-  const picked = catalog.map((cat, idx) => {
+  const picked = selectedCats.map((cat, idx) => {
     const tourKey = tourSlots[idx];
     const pool = cat[tourKey].length > 0 ? cat[tourKey] : cat.atp;
     return pickOne(pool, rng);
@@ -462,22 +501,30 @@ export function generateSlate(catalog, seedKey) {
 }
 
 /**
- * Compute per-question rarity points (15–100) for a valid player answer.
- * Worse best ranking + fewer Grand Slams/1000s/Top 50 seasons => higher points.
+ * Compute per-question points (15–100) for a valid player answer.
+ * - For rank-scored prompts (Name Initials): strictly dictated by career-best Year-End rank (#1 => 15 pts, #50 => 100 pts).
+ * - For all other prompts: worse best ranking + fewer Grand Slams/1000s/Top 50 seasons => higher points.
  */
 export function scorePromptAnswer(prompt, player) {
-  const pool = prompt.validPlayers;
-  const rars = pool.map((p) => p.rar).sort((a, b) => a - b);
-  const minRar = rars[0];
-  const maxRar = rars[rars.length - 1];
+  let points;
 
-  const normalizedRar = maxRar === minRar ? 1 : (player.rar - minRar) / (maxRar - minRar);
-  const strictlyLower = rars.filter((r) => r < player.rar).length;
-  const percentile =
-    pool.length <= 1 || player.rar === maxRar ? 1 : strictlyLower / (pool.length - 1);
+  if (prompt.scoringMode === "rank") {
+    const rank = Math.max(1, Math.min(50, player.r ?? 50));
+    points = Math.max(15, Math.min(100, Math.round(15 + ((rank - 1) / 49) * 85)));
+  } else {
+    const pool = prompt.validPlayers;
+    const rars = pool.map((p) => p.rar).sort((a, b) => a - b);
+    const minRar = rars[0];
+    const maxRar = rars[rars.length - 1];
 
-  const blended = 0.7 * normalizedRar + 0.3 * percentile;
-  const points = Math.max(15, Math.min(100, Math.round(15 + blended * 85)));
+    const normalizedRar = maxRar === minRar ? 1 : (player.rar - minRar) / (maxRar - minRar);
+    const strictlyLower = rars.filter((r) => r < player.rar).length;
+    const percentile =
+      pool.length <= 1 || player.rar === maxRar ? 1 : strictlyLower / (pool.length - 1);
+
+    const blended = 0.7 * normalizedRar + 0.3 * percentile;
+    points = Math.max(15, Math.min(100, Math.round(15 + blended * 85)));
+  }
 
   let tier = "Household Name";
   let tierKey = "common";
@@ -496,12 +543,17 @@ export function scorePromptAnswer(prompt, player) {
 }
 
 /**
- * Return up to `count` rarest valid answers for a prompt (excluding optional playerId).
+ * Return up to `count` highest-scoring (rarest / deepest-ranked) valid answers for a prompt.
  */
 export function getRarestAnswers(prompt, excludeId = null, count = 3) {
+  const isRank = prompt.scoringMode === "rank";
   const sorted = [...prompt.validPlayers]
     .filter((p) => p.id !== excludeId)
-    .sort((a, b) => b.rar - a.rar || (b.r ?? 99) - (a.r ?? 99) || a.n.localeCompare(b.n));
+    .sort((a, b) =>
+      isRank
+        ? (b.r ?? 0) - (a.r ?? 0) || b.rar - a.rar || a.n.localeCompare(b.n)
+        : b.rar - a.rar || (b.r ?? 99) - (a.r ?? 99) || a.n.localeCompare(b.n)
+    );
 
   return sorted.slice(0, count).map((p) => ({
     player: p,
@@ -510,16 +562,22 @@ export function getRarestAnswers(prompt, excludeId = null, count = 3) {
 }
 
 /**
- * Return up to `count` most common (most prominent) valid answers for a prompt.
+ * Return up to `count` lowest-scoring (most common / highest-ranked) valid answers for a prompt.
  */
 export function getMostCommonAnswers(prompt, count = 1) {
-  const sorted = [...prompt.validPlayers].sort(
-    (a, b) =>
-      a.rar - b.rar ||
-      b.gs - a.gs ||
-      b.ms - a.ms ||
-      (a.r ?? 99) - (b.r ?? 99) ||
-      a.n.localeCompare(b.n)
+  const isRank = prompt.scoringMode === "rank";
+  const sorted = [...prompt.validPlayers].sort((a, b) =>
+    isRank
+      ? (a.r ?? 99) - (b.r ?? 99) ||
+        a.rar - b.rar ||
+        b.gs - a.gs ||
+        b.ms - a.ms ||
+        a.n.localeCompare(b.n)
+      : a.rar - b.rar ||
+        b.gs - a.gs ||
+        b.ms - a.ms ||
+        (a.r ?? 99) - (b.r ?? 99) ||
+        a.n.localeCompare(b.n)
   );
 
   return sorted.slice(0, count).map((p) => ({
@@ -529,15 +587,17 @@ export function getMostCommonAnswers(prompt, count = 1) {
 }
 
 /**
- * Return the full answer key for a prompt sorted from rarest (100 pts) to most common (15 pts).
+ * Return the full answer key for a prompt sorted from highest points to lowest points.
  */
 export function getAnswerKey(prompt) {
+  const isRank = prompt.scoringMode === "rank";
   return [...prompt.validPlayers]
     .map((p) => ({ player: p, ...scorePromptAnswer(prompt, p) }))
     .sort(
       (a, b) =>
         b.points - a.points ||
-        b.player.rar - a.player.rar ||
+        (isRank ? (b.player.r ?? 0) - (a.player.r ?? 0) : b.player.rar - a.player.rar) ||
         a.player.n.localeCompare(b.player.n)
     );
 }
+
