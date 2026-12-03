@@ -121,9 +121,10 @@ function buildTourPools(tour, players) {
   const rankSpan = `${yearStart}–2026`;
   const events1000 = isWta ? WTA_1000_EVENTS : ATP_MASTERS_EVENTS;
 
-  const register = (pool, prompt, minAnswers = 6) => {
+  const MIN_ANSWERS = 20;
+  const register = (pool, prompt, minAnswers = MIN_ANSWERS) => {
     const valid = players.filter(prompt.match);
-    if (valid.length >= minAnswers) {
+    if (valid.length >= Math.max(MIN_ANSWERS, minAnswers)) {
       pool.push({
         ...prompt,
         tour: tourLabel,
@@ -188,44 +189,40 @@ function buildTourPools(tour, players) {
   const country = [];
   for (const [ioc, demonym] of Object.entries(COUNTRY_NAMES)) {
     const art = article(demonym);
-    register(
-      country,
-      {
-        id: `${prefix}-country-top10-${ioc}`,
-        category: "country",
-        categoryLabel: "Country Spotlight",
-        text: `Name ${art} ${demonym} ${tourLabel} player who finished Year-End Top 10.`,
-        hint: `Represented ${ioc} and finished at least one year ranked #1–#10 (${rankSpan}).`,
-        match: (p) => p.c === ioc && p.t10 > 0
-      },
-      7
-    );
-    register(
-      country,
-      {
-        id: `${prefix}-country-bigtitle-${ioc}`,
-        category: "country",
-        categoryLabel: "Country Spotlight",
-        text: `Name ${art} ${demonym} ${tourLabel} player who won a Grand Slam or ${big1000Short} title.`,
-        hint: `Represented ${ioc} and won an Open Era Slam or ${big1000Name} singles title.`,
-        match: (p) => p.c === ioc && (p.gs > 0 || p.ms > 0)
-      },
-      6
-    );
+    register(country, {
+      id: `${prefix}-country-top50-${ioc}`,
+      category: "country",
+      categoryLabel: "Country Spotlight",
+      text: `Name ${art} ${demonym} ${tourLabel} player who finished Year-End Top 50.`,
+      hint: `Represented ${ioc} and finished at least one year ranked #1–#50 (${rankSpan}).`,
+      match: (p) => p.c === ioc && p.t50.length > 0
+    });
+    register(country, {
+      id: `${prefix}-country-top10-${ioc}`,
+      category: "country",
+      categoryLabel: "Country Spotlight",
+      text: `Name ${art} ${demonym} ${tourLabel} player who finished Year-End Top 10.`,
+      hint: `Represented ${ioc} and finished at least one year ranked #1–#10 (${rankSpan}).`,
+      match: (p) => p.c === ioc && p.t10 > 0
+    });
+    register(country, {
+      id: `${prefix}-country-bigtitle-${ioc}`,
+      category: "country",
+      categoryLabel: "Country Spotlight",
+      text: `Name ${art} ${demonym} ${tourLabel} player who won a Grand Slam or ${big1000Short} title.`,
+      hint: `Represented ${ioc} and won an Open Era Slam or ${big1000Name} singles title.`,
+      match: (p) => p.c === ioc && (p.gs > 0 || p.ms > 0)
+    });
     const decades = isWta ? [1980, 1990, 2000, 2010, 2020] : [1970, 1980, 1990, 2000, 2010, 2020];
     for (const decade of decades) {
-      register(
-        country,
-        {
-          id: `${prefix}-country-top50-${ioc}-${decade}`,
-          category: "country",
-          categoryLabel: "Country Spotlight",
-          text: `Name ${art} ${demonym} ${tourLabel} player who finished Year-End Top 50 in the ${decade}s.`,
-          hint: `Represented ${ioc} with a Year-End Top 50 finish between ${decade} and ${decade + 9}.`,
-          match: (p) => p.c === ioc && p.d50.includes(decade)
-        },
-        9
-      );
+      register(country, {
+        id: `${prefix}-country-top50-${ioc}-${decade}`,
+        category: "country",
+        categoryLabel: "Country Spotlight",
+        text: `Name ${art} ${demonym} ${tourLabel} player who finished Year-End Top 50 in the ${decade}s.`,
+        hint: `Represented ${ioc} with a Year-End Top 50 finish between ${decade} and ${decade + 9}.`,
+        match: (p) => p.c === ioc && p.d50.includes(decade)
+      });
     }
   }
 
@@ -419,10 +416,30 @@ function buildTourPools(tour, players) {
     });
   }
 
-  // Category 8: Decade + First/Last Name Initial (scored strictly by career-best rank)
+  // Category 8: Name Initials (decade-specific + all-time Top 50, scored strictly by career-best rank)
   const nameInitial = [];
   const initialDecades = isWta ? [1980, 1990, 2000, 2010, 2020] : [1970, 1980, 1990, 2000, 2010, 2020];
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (const letter of alphabet) {
+    register(nameInitial, {
+      id: `${prefix}-initial-first-all-${letter}`,
+      category: "name_initial",
+      categoryLabel: "Name Initials",
+      scoringMode: "rank",
+      text: `Name ${tourArt} ${tourLabel} player whose first name starts with the letter ${letter}.`,
+      hint: `Year-End Top 50 (${rankSpan}). Points follow career-best rank — closer to #1 scores fewer points.`,
+      match: (p) => p.t50.length > 0 && p.fi === letter
+    });
+    register(nameInitial, {
+      id: `${prefix}-initial-last-all-${letter}`,
+      category: "name_initial",
+      categoryLabel: "Name Initials",
+      scoringMode: "rank",
+      text: `Name ${tourArt} ${tourLabel} player whose last name starts with the letter ${letter}.`,
+      hint: `Year-End Top 50 (${rankSpan}). Points follow career-best rank — closer to #1 scores fewer points.`,
+      match: (p) => p.t50.length > 0 && p.li === letter
+    });
+  }
   for (const decade of initialDecades) {
     for (const letter of alphabet) {
       register(nameInitial, {
