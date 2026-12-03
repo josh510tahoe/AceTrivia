@@ -135,7 +135,9 @@ function buildTourPools(tour, players) {
     }
   };
 
-  // Category 1: Decade Big Title (Grand Slam or Masters 1000 / WTA 1000)
+  const tourDecades = isWta ? [1980, 1990, 2000, 2010, 2020] : [1970, 1980, 1990, 2000, 2010, 2020];
+
+  // Category 1: Big Titles, Slam Pedigree & Rivalries
   const decadeTitle = [];
   for (const decade of [1970, 1980, 1990, 2000, 2010, 2020]) {
     register(decadeTitle, {
@@ -157,8 +159,58 @@ function buildTourPools(tour, players) {
       match: (p) => p.msd.includes(decade)
     });
   }
+  register(decadeTitle, {
+    id: `${prefix}-gs-exact-one`,
+    category: "decade_title",
+    categoryLabel: "One-Slam Wonder",
+    text: `Name ${tourArt} ${tourLabel} player who won exactly 1 Open Era Grand Slam singles title.`,
+    hint: `Career total of exactly 1 Open Era ${singlesWord} Grand Slam title (1968–2026).`,
+    match: (p) => p.gs === 1
+  });
+  register(decadeTitle, {
+    id: `${prefix}-gs-multi`,
+    category: "decade_title",
+    categoryLabel: "Multi-Slam Champ",
+    text: `Name ${tourArt} ${tourLabel} player who won 2 or more Open Era Grand Slam singles titles.`,
+    hint: `Won at least 2 Open Era ${singlesWord} Grand Slam titles (1968–2026).`,
+    match: (p) => p.gs >= 2
+  });
+  register(decadeTitle, {
+    id: `${prefix}-gs-five-set-final`,
+    category: "decade_title",
+    categoryLabel: "Grand Slam Epic",
+    text: `Name ${tourArt} ${tourLabel} player who won a 5-set Grand Slam singles final.`,
+    hint: `Won an Open Era ${singlesWord} Grand Slam final that went all 5 sets.`,
+    match: (p) => (p.fl || []).includes("gs5")
+  });
+  register(decadeTitle, {
+    id: `${prefix}-gs-back-to-back`,
+    category: "decade_title",
+    categoryLabel: "Title Defender",
+    text: `Name ${tourArt} ${tourLabel} player who won the same Grand Slam in back-to-back years.`,
+    hint: `Successfully defended a ${singlesWord} Grand Slam title in consecutive years (1968–2026).`,
+    match: (p) => (p.fl || []).includes("gsb2b")
+  });
+  const legends = isWta
+    ? [{ code: "SERENA", name: "Serena Williams" }]
+    : [
+        { code: "DJOKOVIC", name: "Novak Djokovic" },
+        { code: "NADAL", name: "Rafael Nadal" },
+        { code: "FEDERER", name: "Roger Federer" },
+        { code: "AGASSI", name: "Andre Agassi" }
+      ];
+  for (const leg of legends) {
+    register(decadeTitle, {
+      id: `${prefix}-lost-final-${leg.code.toLowerCase()}`,
+      category: "decade_title",
+      categoryLabel: "Finals Rivalry",
+      text: `Name ${tourArt} ${tourLabel} player who lost to ${leg.name} in a Grand Slam or ${big1000Short} final.`,
+      hint: `Finished runner-up to ${leg.name} in at least one Open Era Slam or ${big1000Name} final.`,
+      match: (p) => (p.lt || []).includes(leg.code)
+    });
+  }
 
-  // Category 2: Specific Tournament Champion
+  // Category 2: Specific Tournament Champion & Finalist
   const tournament = [];
   for (const gs of GRAND_SLAMS) {
     register(tournament, {
@@ -168,6 +220,14 @@ function buildTourPools(tour, players) {
       text: `Name an Open Era ${singlesWord} champion of ${gs.label}.`,
       hint: `Won ${gs.label} (${singlesWord}) in the Open Era (1968–2026).`,
       match: (p) => p.gse.includes(gs.code)
+    });
+    register(tournament, {
+      id: `${prefix}-gs-finalist-event-${gs.code}`,
+      category: "tournament",
+      categoryLabel: "Grand Slam Final",
+      text: `Name an Open Era ${singlesWord} finalist (winner or runner-up) at ${gs.label}.`,
+      hint: `Reached the ${gs.label} ${singlesWord} final in the Open Era (1968–2026).`,
+      match: (p) => (p.gsfe || []).includes(gs.code)
     });
   }
   for (const ev of events1000) {
@@ -185,7 +245,7 @@ function buildTourPools(tour, players) {
     });
   }
 
-  // Category 3: Country Spotlight
+  // Category 3: Country & Region Spotlight
   const country = [];
   for (const [ioc, demonym] of Object.entries(COUNTRY_NAMES)) {
     const art = article(demonym);
@@ -213,8 +273,7 @@ function buildTourPools(tour, players) {
       hint: `Represented ${ioc} and won an Open Era Slam or ${big1000Name} singles title.`,
       match: (p) => p.c === ioc && (p.gs > 0 || p.ms > 0)
     });
-    const decades = isWta ? [1980, 1990, 2000, 2010, 2020] : [1970, 1980, 1990, 2000, 2010, 2020];
-    for (const decade of decades) {
+    for (const decade of tourDecades) {
       register(country, {
         id: `${prefix}-country-top50-${ioc}-${decade}`,
         category: "country",
@@ -222,6 +281,35 @@ function buildTourPools(tour, players) {
         text: `Name ${art} ${demonym} ${tourLabel} player who finished Year-End Top 50 in the ${decade}s.`,
         hint: `Represented ${ioc} with a Year-End Top 50 finish between ${decade} and ${decade + 9}.`,
         match: (p) => p.c === ioc && p.d50.includes(decade)
+      });
+    }
+  }
+  const regions = [
+    {
+      code: "EUR",
+      textFor: (dec) => `Name a European ${tourLabel} player who finished Year-End Top 50 in the ${dec}s.`,
+      hintFor: (dec) => `Represented a European nation with a Year-End Top 50 finish (${dec}–${dec + 9}).`
+    },
+    {
+      code: "AME",
+      textFor: (dec) => `Name ${tourArt} ${tourLabel} player from the Americas who finished Year-End Top 50 in the ${dec}s.`,
+      hintFor: (dec) => `Represented a North, Central, or South American nation with a Top 50 finish (${dec}–${dec + 9}).`
+    },
+    {
+      code: "APAC",
+      textFor: (dec) => `Name an Asia-Pacific ${tourLabel} player who finished Year-End Top 50 in the ${dec}s.`,
+      hintFor: (dec) => `Represented an Asian or Oceanic nation (incl. Australia/NZ) with a Top 50 finish (${dec}–${dec + 9}).`
+    }
+  ];
+  for (const reg of regions) {
+    for (const decade of tourDecades) {
+      register(country, {
+        id: `${prefix}-region-${reg.code.toLowerCase()}-${decade}`,
+        category: "country",
+        categoryLabel: "Region Spotlight",
+        text: reg.textFor(decade),
+        hint: reg.hintFor(decade),
+        match: (p) => p.reg === reg.code && p.d50.includes(decade)
       });
     }
   }
@@ -252,6 +340,16 @@ function buildTourPools(tour, players) {
     hint: `Open Era ${singlesWord} Grand Slam runner-up with 0 career Slam titles.`,
     match: (p) => p.gsru > 0 && p.gs === 0
   });
+  for (const gs of GRAND_SLAMS) {
+    register(withoutPool, {
+      id: `${prefix}-without-win-${gs.code}`,
+      category: "without",
+      categoryLabel: "Close Call",
+      text: `Name ${tourArt} ${tourLabel} player who reached the ${gs.label} final, without ever winning ${gs.label}.`,
+      hint: `Open Era ${singlesWord} runner-up at ${gs.label} with 0 titles there.`,
+      match: (p) => (p.gsfe || []).includes(gs.code) && !p.gse.includes(gs.code)
+    });
+  }
   for (const decade of [1990, 2000, 2010, 2020]) {
     register(withoutPool, {
       id: `${prefix}-without-top50-no-big-${decade}`,
@@ -296,6 +394,45 @@ function buildTourPools(tour, players) {
     hint: `Left-handed ${tourLabel} player with at least one Year-End Top 10 finish (${rankSpan}).`,
     match: (p) => p.h === "L" && p.t10 > 0
   });
+  for (const decade of tourDecades) {
+    register(traitsSurface, {
+      id: `${prefix}-trait-lefty-${decade}`,
+      category: "traits_surface",
+      categoryLabel: "Playstyle & Surface",
+      text: `Name a left-handed ${tourLabel} player who finished Year-End Top 50 in the ${decade}s.`,
+      hint: `Left-handed ${tourLabel} player with a Year-End Top 50 finish between ${decade} and ${decade + 9}.`,
+      match: (p) => p.h === "L" && p.d50.includes(decade)
+    });
+  }
+
+  if (!isWta) {
+    register(traitsSurface, {
+      id: "atp-trait-ohbh-top50",
+      category: "traits_surface",
+      categoryLabel: "Playstyle & Surface",
+      text: "Name an ATP player with a one-handed backhand who finished Year-End Top 50.",
+      hint: `ATP one-handed backhand player with at least one Year-End Top 50 finish (${rankSpan}).`,
+      match: (p) => p.bh === "1H" && p.t50.length > 0
+    });
+    register(traitsSurface, {
+      id: "atp-trait-ohbh-top10",
+      category: "traits_surface",
+      categoryLabel: "Playstyle & Surface",
+      text: "Name an ATP player with a one-handed backhand who finished Year-End Top 10.",
+      hint: `ATP one-handed backhand player with at least one Year-End Top 10 finish (${rankSpan}).`,
+      match: (p) => p.bh === "1H" && p.t10 > 0
+    });
+    for (const decade of tourDecades) {
+      register(traitsSurface, {
+        id: `atp-trait-ohbh-${decade}`,
+        category: "traits_surface",
+        categoryLabel: "Playstyle & Surface",
+        text: `Name an ATP player with a one-handed backhand who finished Year-End Top 50 in the ${decade}s.`,
+        hint: `ATP one-handed backhand player with a Year-End Top 50 finish (${decade}–${decade + 9}).`,
+        match: (p) => p.bh === "1H" && p.d50.includes(decade)
+      });
+    }
+  }
 
   if (isWta) {
     register(traitsSurface, {
@@ -343,8 +480,24 @@ function buildTourPools(tour, players) {
       match: (p) => p.sf.includes(surface)
     });
   }
+  register(traitsSurface, {
+    id: `${prefix}-surface-multi`,
+    category: "traits_surface",
+    categoryLabel: "All-Surface Star",
+    text: `Name ${tourArt} ${tourLabel} player who won Grand Slam or ${big1000Short} titles on 2 or more different surfaces.`,
+    hint: `Won Open Era Slams or ${big1000Name} titles across at least 2 surfaces (Clay, Hard, Grass, Carpet).`,
+    match: (p) => p.sf.length >= 2
+  });
+  register(traitsSurface, {
+    id: `${prefix}-surface-clay-hard`,
+    category: "traits_surface",
+    categoryLabel: "All-Surface Star",
+    text: `Name ${tourArt} ${tourLabel} player who won Grand Slam or ${big1000Short} titles on both Clay and Hard courts.`,
+    hint: `Won at least one Big Title on Clay and at least one on Hard courts.`,
+    match: (p) => p.sf.includes("Clay") && p.sf.includes("Hard")
+  });
 
-  // Category 7: Longevity, Era Bridges & Milestones
+  // Category 7: Age, Longevity, Era Bridges & Career Arc
   const longevity = [];
   register(longevity, {
     id: `${prefix}-milestone-3-decades`,
@@ -394,8 +547,82 @@ function buildTourPools(tour, players) {
     hint: `Finished ranked #1 in the official Year-End ${tourLabel} Rankings (${rankSpan}).`,
     match: (p) => p.n1 > 0
   });
-  const birthDecades = isWta ? [1970, 1980, 1990, 2000] : [1970, 1980, 1990];
-  for (const bDecade of birthDecades) {
+  register(longevity, {
+    id: `${prefix}-age-teen-top50`,
+    category: "longevity",
+    categoryLabel: "Teen Prodigy",
+    text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 50 as a teenager (age 19 or younger).`,
+    hint: `Finished ranked #1–#50 in a calendar year at age 19 or younger (${rankSpan}).`,
+    match: (p) => (p.fl || []).includes("t50_19")
+  });
+  register(longevity, {
+    id: `${prefix}-age-teen-top10`,
+    category: "longevity",
+    categoryLabel: "Teen Prodigy",
+    text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 10 as a teenager (age 19 or younger).`,
+    hint: `Finished ranked #1–#10 in a calendar year at age 19 or younger (${rankSpan}).`,
+    match: (p) => (p.fl || []).includes("t10_19")
+  });
+  register(longevity, {
+    id: `${prefix}-age-30plus-top50`,
+    category: "longevity",
+    categoryLabel: "30+ Veteran",
+    text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 50 at age 30 or older.`,
+    hint: `Finished ranked #1–#50 in a calendar year at age 30 or older (${rankSpan}).`,
+    match: (p) => (p.fl || []).includes("t50_30")
+  });
+  register(longevity, {
+    id: `${prefix}-age-30plus-top10`,
+    category: "longevity",
+    categoryLabel: "30+ Veteran",
+    text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 10 at age 30 or older.`,
+    hint: `Finished ranked #1–#10 in a calendar year at age 30 or older (${rankSpan}).`,
+    match: (p) => (p.fl || []).includes("t10_30")
+  });
+  register(longevity, {
+    id: `${prefix}-age-33plus-top50`,
+    category: "longevity",
+    categoryLabel: "30+ Veteran",
+    text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 50 at age 33 or older.`,
+    hint: `Finished ranked #1–#50 in a calendar year at age 33 or older (${rankSpan}).`,
+    match: (p) => (p.fl || []).includes("t50_33")
+  });
+  register(longevity, {
+    id: `${prefix}-one-season-top50-all`,
+    category: "longevity",
+    categoryLabel: "One-Season Flash",
+    text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 50 in only 1 season of their career.`,
+    hint: `Exactly 1 Year-End Top 50 finish across ${rankSpan}.`,
+    match: (p) => p.t50.length === 1
+  });
+  for (const decade of tourDecades) {
+    register(longevity, {
+      id: `${prefix}-one-season-top50-${decade}`,
+      category: "longevity",
+      categoryLabel: "One-Season Flash",
+      text: `Name ${tourArt} ${tourLabel} player whose lone career Year-End Top 50 finish came in the ${decade}s.`,
+      hint: `Exactly 1 career Year-End Top 50 finish, occurring between ${decade} and ${decade + 9}.`,
+      match: (p) => p.t50.length === 1 && p.d50.includes(decade)
+    });
+  }
+  const allBirthDecades = [1940, 1950, 1960, 1970, 1980, 1990, 2000];
+  for (const bDecade of allBirthDecades) {
+    register(longevity, {
+      id: `${prefix}-born-${bDecade}-top50`,
+      category: "longevity",
+      categoryLabel: "Generation",
+      text: `Name ${tourArt} ${tourLabel} player born in the ${bDecade}s who finished Year-End Top 50.`,
+      hint: `Born between ${bDecade} and ${bDecade + 9}, with at least 1 Year-End Top 50 finish.`,
+      match: (p) => p.bd === bDecade && p.t50.length > 0
+    });
+    register(longevity, {
+      id: `${prefix}-born-${bDecade}-top10`,
+      category: "longevity",
+      categoryLabel: "Generation",
+      text: `Name ${tourArt} ${tourLabel} player born in the ${bDecade}s who finished Year-End Top 10.`,
+      hint: `Born between ${bDecade} and ${bDecade + 9}, with at least 1 Year-End Top 10 finish.`,
+      match: (p) => p.bd === bDecade && p.t10 > 0
+    });
     register(longevity, {
       id: `${prefix}-born-${bDecade}-big`,
       category: "longevity",
@@ -418,7 +645,6 @@ function buildTourPools(tour, players) {
 
   // Category 8: Name Initials (decade-specific + all-time Top 50, scored strictly by career-best rank)
   const nameInitial = [];
-  const initialDecades = isWta ? [1980, 1990, 2000, 2010, 2020] : [1970, 1980, 1990, 2000, 2010, 2020];
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   for (const letter of alphabet) {
     register(nameInitial, {
@@ -440,7 +666,7 @@ function buildTourPools(tour, players) {
       match: (p) => p.t50.length > 0 && p.li === letter
     });
   }
-  for (const decade of initialDecades) {
+  for (const decade of tourDecades) {
     for (const letter of alphabet) {
       register(nameInitial, {
         id: `${prefix}-initial-first-${decade}-${letter}`,
@@ -463,6 +689,59 @@ function buildTourPools(tour, players) {
     }
   }
 
+  // Category 9: Ranking Tiers, Bands & Big Climbers
+  const rankingTier = [];
+  for (const decade of tourDecades) {
+    register(rankingTier, {
+      id: `${prefix}-tier-top10-${decade}`,
+      category: "ranking_tier",
+      categoryLabel: "Decade Top 10",
+      text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 10 in the ${decade}s.`,
+      hint: `Ranked #1–#10 in at least one Year-End ${tourLabel} Ranking between ${decade} and ${decade + 9}.`,
+      match: (p) => (p.d10 || []).includes(decade)
+    });
+    register(rankingTier, {
+      id: `${prefix}-tier-top20-${decade}`,
+      category: "ranking_tier",
+      categoryLabel: "Decade Top 20",
+      text: `Name ${tourArt} ${tourLabel} player who finished Year-End Top 20 in the ${decade}s.`,
+      hint: `Ranked #1–#20 in at least one Year-End ${tourLabel} Ranking between ${decade} and ${decade + 9}.`,
+      match: (p) => (p.d20 || []).includes(decade)
+    });
+    register(rankingTier, {
+      id: `${prefix}-band-11-30-${decade}`,
+      category: "ranking_tier",
+      categoryLabel: "Ranking Band",
+      text: `Name ${tourArt} ${tourLabel} player in the ${decade}s whose career-best Year-End rank was between #11 and #30.`,
+      hint: `Finished Year-End Top 50 in the ${decade}s with a career-best Year-End rank of #11–#30 (never Top 10).`,
+      match: (p) => p.d50.includes(decade) && p.r !== null && p.r >= 11 && p.r <= 30
+    });
+    register(rankingTier, {
+      id: `${prefix}-band-21-50-${decade}`,
+      category: "ranking_tier",
+      categoryLabel: "Ranking Band",
+      text: `Name ${tourArt} ${tourLabel} player in the ${decade}s whose career-best Year-End rank was between #21 and #50.`,
+      hint: `Finished Year-End Top 50 in the ${decade}s with a career-best Year-End rank of #21–#50 (never Top 20).`,
+      match: (p) => p.d50.includes(decade) && p.r !== null && p.r >= 21 && p.r <= 50
+    });
+  }
+  register(rankingTier, {
+    id: `${prefix}-tier-jump-20`,
+    category: "ranking_tier",
+    categoryLabel: "Big Climber",
+    text: `Name ${tourArt} ${tourLabel} player who jumped 20 or more spots in the Year-End Top 50 from one season to the next.`,
+    hint: `Improved their Year-End Top 50 ranking by at least 20 places in consecutive seasons (${rankSpan}).`,
+    match: (p) => (p.fl || []).includes("j20")
+  });
+  register(rankingTier, {
+    id: `${prefix}-tier-5plus-top10`,
+    category: "ranking_tier",
+    categoryLabel: "Perennial Top 10",
+    text: `Name ${tourArt} ${tourLabel} player with 5 or more Year-End Top 10 finishes.`,
+    hint: `Finished ranked #1–#10 at year-end in at least 5 different seasons (${rankSpan}).`,
+    match: (p) => p.t10 >= 5
+  });
+
   return [
     decadeTitle,
     tournament,
@@ -471,13 +750,14 @@ function buildTourPools(tour, players) {
     yearTop50,
     traitsSurface,
     longevity,
-    nameInitial
+    nameInitial,
+    rankingTier
   ];
 }
 
 /**
- * Build the 8 balanced category pools containing both ATP and WTA prompts.
- * Returns an array of 8 objects: { atp: Prompt[], wta: Prompt[] }.
+ * Build the 9 balanced category pools containing both ATP and WTA prompts.
+ * Returns an array of 9 objects: { atp: Prompt[], wta: Prompt[] }.
  */
 export function buildPromptCatalog(atpPlayers, wtaPlayers = []) {
   const atpPools = buildTourPools("ATP", atpPlayers);

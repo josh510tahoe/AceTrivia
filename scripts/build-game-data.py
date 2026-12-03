@@ -79,6 +79,41 @@ PLAYER_ALIASES = {
     "kimiko date krumm": ["kimiko date"],
 }
 
+EUROPE_IOC = {
+    "ARM", "AUT", "BEL", "BIH", "BLR", "BUL", "CRO", "CYP", "CZE", "DEN",
+    "ESP", "EST", "FIN", "FRA", "GBR", "GEO", "GER", "GRE", "HUN", "ITA",
+    "LAT", "LUX", "MDA", "MON", "NED", "NOR", "POL", "POR", "ROU", "RUS",
+    "SLO", "SRB", "SUI", "SVK", "SWE", "UKR",
+}
+AMERICAS_IOC = {
+    "ARG", "BOL", "BRA", "CAN", "CHI", "COL", "ECU", "HAI", "MEX", "PAR",
+    "PER", "PUR", "URU", "USA", "VEN",
+}
+APAC_IOC = {
+    "AUS", "CHN", "INA", "IND", "ISR", "JPN", "KAZ", "KOR", "NZL", "PAK",
+    "PHI", "THA", "TPE", "UZB",
+}
+
+# Legends who defeated >=20 unique opponents across Grand Slam & 1000-level finals
+BIG_FINAL_LEGENDS = {
+    "Novak Djokovic": "DJOKOVIC",
+    "Rafael Nadal": "NADAL",
+    "Roger Federer": "FEDERER",
+    "Andre Agassi": "AGASSI",
+    "Serena Williams": "SERENA",
+}
+
+
+def country_region(ioc: str) -> str | None:
+    if ioc in EUROPE_IOC:
+        return "EUR"
+    if ioc in AMERICAS_IOC:
+        return "AME"
+    if ioc in APAC_IOC:
+        return "APAC"
+    return None
+
+
 
 def norm(s: str) -> str:
     d = unicodedata.normalize("NFD", s)
@@ -158,7 +193,11 @@ def compile_tour(
     players_by_norm = {p["normalizedName"]: p["playerId"] for p in players_raw["players"]}
 
     gs_final_decades: dict[str, set[int]] = {}
+    gs_final_events: dict[str, set[str]] = {}
     gs_runner_up_count: dict[str, int] = {}
+    gs_win_years_by_event: dict[str, dict[str, set[int]]] = {}
+    gs_five_set_winners: set[str] = set()
+    lost_to_legends: dict[str, set[str]] = {}
     big_title_surfaces: dict[str, set[str]] = {}
 
     for t in titles_raw["titles"]:
@@ -166,13 +205,32 @@ def compile_tour(
         surf = t.get("surface")
         if surf:
             big_title_surfaces.setdefault(wid, set()).add(surf)
+        ru_name = t.get("runnerUpName") or ""
+        ru_id = players_by_norm.get(norm(ru_name))
+        legend_code = BIG_FINAL_LEGENDS.get(t.get("winnerName") or "")
+        if ru_id and legend_code:
+            lost_to_legends.setdefault(ru_id, set()).add(legend_code)
+
         if t["category"] == "grand_slam":
+            gs_code = GS_CODES.get(t["tournament"])
             gs_final_decades.setdefault(wid, set()).add(t["decade"])
-            ru_name = t.get("runnerUpName") or ""
-            ru_id = players_by_norm.get(norm(ru_name))
+            if gs_code:
+                gs_final_events.setdefault(wid, set()).add(gs_code)
+                gs_win_years_by_event.setdefault(wid, {}).setdefault(gs_code, set()).add(t["year"])
+            score = t.get("score") or ""
+            sets = [tok for tok in score.split() if "-" in tok]
+            if len(sets) >= 5:
+                gs_five_set_winners.add(wid)
             if ru_id:
                 gs_final_decades.setdefault(ru_id, set()).add(t["decade"])
+                if gs_code:
+                    gs_final_events.setdefault(ru_id, set()).add(gs_code)
                 gs_runner_up_count[ru_id] = gs_runner_up_count.get(ru_id, 0) + 1
+
+    gs_b2b_winners: set[str] = set()
+    for pid, ev_map in gs_win_years_by_event.items():
+        if any((yr + 1) in yrs for yrs in ev_map.values() for yr in yrs):
+            gs_b2b_winners.add(pid)
 
     compact_players = []
     for p in players_raw["players"]:
@@ -183,11 +241,50 @@ def compile_tour(
         )
         surfaces = sorted(big_title_surfaces.get(pid, set()))
         gsf_decades = sorted(gs_final_decades.get(pid, set()))
+        gsf_events = sorted(gs_final_events.get(pid, set()))
         ru_count = gs_runner_up_count.get(pid, 0)
 
+        birth_year = None
         birth_decade = None
         if p.get("birthdate") and len(p["birthdate"]) >= 4 and p["birthdate"][:4].isdigit():
-            birth_decade = (int(p["birthdate"][:4]) // 10) * 10
+            birth_year = int(p["birthdate"][:4])
+            birth_decade = (birth_year // 10) * 10
+
+        ranks = p.get("yearEndRanks") or {}
+        d10_set: set[int] = set()
+        d20_set: set[int] = set()
+        flags: set[str] = set()
+        prev_y = None
+        prev_r = None
+        for y_str in sorted(ranks.keys()):
+            y = int(y_str)
+            r = ranks[y_str]
+            dec = (y // 10) * 10
+            if r <= 10:
+                d10_set.add(dec)
+            if r <= 20:
+                d20_set.add(dec)
+            if birth_year is not None:
+                age = y - birth_year
+                if age <= 19:
+                    flags.add("t50_19")
+                    if r <= 10:
+                        flags.add("t10_19")
+                if age >= 30:
+                    flags.add("t50_30")
+                    if r <= 10:
+                        flags.add("t10_30")
+                if age >= 33:
+                    flags.add("t50_33")
+            if prev_y == y - 1 and prev_r is not None and (prev_r - r) >= 20:
+                flags.add("j20")
+            prev_y = y
+            prev_r = r
+
+        if pid in gs_five_set_winners:
+            flags.add("gs5")
+        if pid in gs_b2b_winners:
+            flags.add("gsb2b")
 
         parts = [p["country"]]
         if p["bestYearEndRank"] is not None:
@@ -213,23 +310,30 @@ def compile_tour(
             "fi": fi,
             "li": li,
             "c": p["country"],
+            "reg": country_region(p["country"]),
             "h": p["hand"],
+            "bh": p.get("backhand"),
             "ht": p["heightCm"],
             "bd": birth_decade,
             "r": p["bestYearEndRank"],
             "t50": p["yearEndTop50Years"],
             "d50": p["top50Decades"],
+            "d20": sorted(d20_set),
+            "d10": sorted(d10_set),
             "t10": p["yearEndTop10Count"],
             "n1": p["yearEndNo1Count"],
             "gs": p["grandSlamTitlesCount"],
             "gsd": p["grandSlamTitleDecades"],
             "gse": gs_events,
             "gsf": gsf_decades,
+            "gsfe": gsf_events,
             "gsru": ru_count,
             "ms": p[big1000_count_field],
             "msd": p[big1000_decades_field],
             "mse": ms_events,
             "sf": surfaces,
+            "lt": sorted(lost_to_legends.get(pid, set())),
+            "fl": sorted(flags),
             "rar": p["rarityScore"],
             "b": blurb,
         }
