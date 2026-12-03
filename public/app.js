@@ -92,6 +92,7 @@ const clockEl = document.getElementById("shot-clock");
 const clockStateEl = document.getElementById("clock-state");
 const clockBarEl = document.getElementById("clock-bar");
 const clockTrackEl = document.querySelector(".clock-track");
+const ballStageEls = Array.from(document.querySelectorAll("[data-ball-stage]"));
 const statScoreEl = document.getElementById("stat-score");
 const statStreakEl = document.getElementById("stat-streak");
 const statBestEl = document.getElementById("stat-best");
@@ -217,6 +218,7 @@ let timerId = null;
 let lastTick = 0;
 let lastGraceBeepSecond = null;
 let lastBeepSecond = null;
+let lastBounceSecond = null;
 let audioCtx = null;
 let soundEnabled = (() => {
   try {
@@ -627,11 +629,26 @@ function playFaultTick() {
 }
 
 // Shot clock (5s read grace → 25s shot clock)
+function stopBallBounce() {
+  for (const stage of ballStageEls) {
+    stage.classList.remove("is-bouncing");
+  }
+}
+
+function triggerBallBounce() {
+  for (const stage of ballStageEls) {
+    stage.classList.remove("is-bouncing");
+    void stage.offsetWidth;
+    stage.classList.add("is-bouncing");
+  }
+}
+
 function stopClock() {
   if (timerId !== null) {
     clearInterval(timerId);
     timerId = null;
   }
+  stopBallBounce();
 }
 
 function syncClockStateText(text) {
@@ -810,6 +827,13 @@ function startClock() {
     if (initialGraceSec >= 1 && initialGraceSec <= READ_GRACE_SECONDS && initialGraceSec !== lastGraceBeepSecond) {
       lastGraceBeepSecond = initialGraceSec;
       playReadCountdownTick(initialGraceSec);
+      triggerBallBounce();
+    }
+  } else if (remainingMs > 0) {
+    const initialActiveSec = Math.ceil(remainingMs / 1000);
+    if (initialActiveSec >= 1) {
+      lastBounceSecond = initialActiveSec;
+      triggerBallBounce();
     }
   }
 
@@ -840,6 +864,7 @@ function startClock() {
       if (graceSec >= 1 && graceSec <= READ_GRACE_SECONDS && graceSec !== lastGraceBeepSecond) {
         lastGraceBeepSecond = graceSec;
         playReadCountdownTick(graceSec);
+        triggerBallBounce();
       }
       return;
     }
@@ -855,8 +880,12 @@ function startClock() {
       resolveServe(null, "Time Violation");
     } else {
       const seconds = remainingMs / 1000;
+      const ceilSec = Math.ceil(seconds);
+      if (ceilSec >= 1 && ceilSec !== lastBounceSecond) {
+        lastBounceSecond = ceilSec;
+        triggerBallBounce();
+      }
       if (seconds <= DANGER_SECONDS) {
-        const ceilSec = Math.ceil(seconds);
         if (ceilSec >= 1 && ceilSec <= DANGER_SECONDS && ceilSec !== lastBeepSecond) {
           lastBeepSecond = ceilSec;
           playCountdownBeep(ceilSec);
@@ -1002,6 +1031,7 @@ function renderStartScreen() {
   remainingMs = SHOT_CLOCK_SECONDS * 1000;
   lastGraceBeepSecond = null;
   lastBeepSecond = null;
+  lastBounceSecond = null;
   wrongGuessesThisServe = [];
   clearFaultFeedback();
 
@@ -1052,6 +1082,7 @@ function renderActiveServe() {
   remainingMs = SHOT_CLOCK_SECONDS * 1000;
   lastGraceBeepSecond = null;
   lastBeepSecond = null;
+  lastBounceSecond = null;
   wrongGuessesThisServe = [];
   clearFaultFeedback();
 
